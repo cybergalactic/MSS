@@ -12,7 +12,7 @@ See the [textbook](DOCS/TEXTBOOK.md), [handbook lecture notes](https://wiley.fos
 
 **Use at your own risk.** This software is supplied without warranty or guarantee of accuracy, reliability, safety or fitness for a particular purpose. Users are responsible for validating results and ensuring safe application. To the extent permitted by law, the author and contributors accept no liability for accidents, personal injury, property damage or other loss arising from its use. See the [MIT license](LICENSE).
 
-### Release 2.0
+### Release 2.3
 
 This release substantially expands the CRAFT library with new vessel models and a unified workflow for building 6-DOF vessel models from WAMIT and Capytaine seakeeping data. The new [`hydroVessel.m`](CRAFT/hydroVessel.m) function implements the 12-state, 6-DOF equations of motion, while the editable [`SIMhydroVessel.m`](CRAFT/SIMhydroVessel.m) simulator provides a reusable template for building a user-defined surface vessel, USV, AUV, or ship.
 
