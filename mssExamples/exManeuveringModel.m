@@ -9,10 +9,12 @@ function exManeuveringModel()
 %
 % where
 %
-%   S(ω)                 : Wave energy spectrum
+%   S(ω)                 : Pierson–Moskowitz spectrum, Fossen (2025), Eq. (7)
 %   S_N(ω) = S(ω) / m_0  : Normalized wave spectrum
 %   m_0 = ∫ S(ω) dω      : Zero spectral moment
 %   A_U(ω) and B_U(ω)    : Added mass and damping matrices at speed U
+%
+% Both models are excited by the same JONSWAP wave loads.
 %
 % The integrals are evaluated numerically using trapezoidal integration.
 % This ensures that the kinetic energy and power dissipation properties
@@ -91,8 +93,8 @@ beta_wave = deg2rad(135); % Wave direction, 0 for following sea, 180 for head se
 numFreqIntervals = 100; % Resolve the JONSWAP peak over the automatic wave band
 
 % Sea state
-Hs = 3;         % Significant wave height (m), consistent with the reference peak
-omega_p = 1.0;  % Fixed reference peak for excitation and averaging (rad/s)
+Hs = 3;         % Significant wave height (m)
+omega_p = 1.0;  % JONSWAP excitation peak and PM weighting parameter (rad/s)
 
 % Spectrum for wave excitation through the force RAOs.
 spectrumType = 'JONSWAP';
@@ -123,7 +125,7 @@ end
 % ------------------------------------------------------------------------------
 %% Compute Aeq and Beq
 % ------------------------------------------------------------------------------
-% Use the fixed reference peak; speed affects the wave encounter phase.
+% Use the fixed PM frequency parameter. Speed affects the wave encounter phase.
 % Viscous damping Bv is computed by computeManeuveringModel.m.
 vessel = computeManeuveringModel(vessel, omega_p, T_126, delta_zeta_345, 0);
 Bv_baseline = vessel.powerBased.Bv; % Shared by both comparison methods
