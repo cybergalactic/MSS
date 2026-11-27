@@ -92,9 +92,8 @@ function vessel = computeManeuveringModel(vessel, omega_p, ...
 %   plotFlag       - Set to 1 to plot A(omega) and B(omega), 0 otherwise
 %
 % Outputs:
-%   vessel.powerBased.omega_p - Wave spectrum peak frequency used for
-%                               power-based weighting
-%   vessel.powerBased.A_eq    - 6x6x equivalent added mass matrix
+%   vessel.powerBased.omega_p - PM frequency parameter used for weighting
+%   vessel.powerBased.A_eq    - 6x6 equivalent added mass matrix
 %   vessel.powerBased.B_eq    - 6x6 equivalent damping matrix
 %   vessel.powerBased.Bv      - 6x6 viscous damping matrix
 %
