@@ -66,7 +66,7 @@ function vessel = computeManeuveringModel(vessel, omega_p, ...
 %   S_N(ω) = S(ω) / m_0  : Normalized wave spectrum
 %   m_0 = ∫ S(ω) dω      : Zero spectral moment
 %   A_U(ω) and B_U(ω)    : Added mass and damping matrices at speed U
-%   S uses a common JONSWAP baseline with gamma = 3.3 and peak omega_p.
+%   S uses the Pierson-Moskowitz spectrum in Fossen (2025), Eq. (7).
 %  
 % The integrals are evaluated numerically using trapezoidal integration.
 % This ensures that the kinetic energy and power dissipation properties 
@@ -75,7 +75,9 @@ function vessel = computeManeuveringModel(vessel, omega_p, ...
 %
 % Inputs:
 %   vessel         - Structure containing vessel hydrodynamic data
-%   omega_p        - Reference wave peak frequency (rad/s), default 1.0.
+%   omega_p        - Frequency parameter in Fossen (2025), Eq. (7),
+%                    in rad/s (default 1.0). The spectral peak is
+%                    (4*0.74/5)^(1/4) times this parameter.
 %   aperiodicDamping - Floating vessel: T_126, positive target time constants
 %                     [s] for DOFs 1, 2 and 6. There is no universal default;
 %                     choose values feasible for the equivalent model.
@@ -147,7 +149,7 @@ function vessel = computeManeuveringModel(vessel, omega_p, ...
 %      with a warning for backward compatibility.
 
 % ------------------------------------------------------------------------------
-% Use one fixed reference peak unless the caller explicitly supplies another.
+% Use the fixed PM frequency parameter unless the caller supplies another.
 % ------------------------------------------------------------------------------
 if nargin < 2 || isempty(omega_p)
     omega_p = 1.0;
@@ -300,19 +302,18 @@ if omega_min == 0
     omega_min = 1e-6;
 end
 
-% Resolve the JONSWAP peak; the spectrum scale cancels on normalization.
+% Pierson-Moskowitz spectrum parameters from Fossen (2025), Eq. (7).
 freqs_fine = linspace(omega_min, omega_max, 1000)';
-gamma = 3.3;
-sigma = 0.09 * ones(size(freqs_fine));
-sigma(freqs_fine < omega_p) = 0.07;
-peak = exp(-0.5 * ((freqs_fine - omega_p) ./ (sigma * omega_p)).^2);
+constant = mssConstants();
+alpha = 8.1e-3;
+beta = 0.74;
 
 % Initialize equivalent matrices
 A_eq = zeros(6);
 B_eq = zeros(6);
 
 % Zero spectral moment m_0
-S = freqs_fine.^(-5) .* exp(-1.25 * (omega_p ./ freqs_fine).^4) .* gamma.^peak;
+S = alpha * constant.g^2 ./ freqs_fine.^5 .* exp(-beta * (omega_p ./ freqs_fine).^4);
 m_0 = trapz(freqs_fine, S);
 if ~isfinite(m_0) || m_0 <= 0
     error('MSS:InvalidSpectrum', ...
@@ -338,8 +339,8 @@ end
 
 % Power-based equivalent matrices
 vessel.powerBased.omega_p = omega_p;
-vessel.powerBased.spectrumType = 'JONSWAP';
-vessel.powerBased.gamma = gamma;
+vessel.powerBased.spectrumType = 'PM';
+vessel.powerBased.gamma = []; % Legacy output field used by wamit2vessel.
 vessel.powerBased.A_eq = A_eq;
 vessel.powerBased.B_eq = B_eq;
 
