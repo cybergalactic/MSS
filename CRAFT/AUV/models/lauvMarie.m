@@ -11,8 +11,9 @@ function xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
 %
 %     M = MRB + A_eq,                 D = B_eq + Bv
 %
-% A_eq and B_eq are weighted by a normalized wave spectrum with peak
-% angular frequency w0_spectrum. The reduction preserves the spectrum-
+% A_eq and B_eq are weighted by the normalized Pierson–Moskowitz spectrum
+% in Fossen (2025), Eq. (7), with frequency parameter w0_spectrum.
+% The reduction preserves the spectrum-
 % weighted kinetic-energy and dissipation properties of the original
 % frequency-dependent model. This supplies a maneuvering model that remains
 % consistent with the selected seakeeping condition without introducing a
@@ -83,8 +84,9 @@ function xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
 %   Vc            Horizontal ocean-current speed (m/s).
 %   betaVc        Horizontal current direction in NED coordinates (rad).
 %   vD_c          NED vertical ocean-current velocity, positive down (m/s).
-%   w0_spectrum   Wave-spectrum peak angular frequency (rad/s) used for the
-%                 power-based reduction of added mass and potential damping.
+%   w0_spectrum   PM frequency parameter (rad/s) used for the power-based
+%                 reduction of added mass and potential damping. The
+%                 simulator also uses this input as its JONSWAP excitation peak.
 %
 % The current is constant in NED. Its horizontal speed and positive-down
 % vertical component are converted to total speed and elevation for
