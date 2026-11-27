@@ -9,8 +9,9 @@ The file includes rigid-body properties, frequency-dependent added mass and
 radiation damping, hydrostatic restoring, force and motion RAOs, and mean
 wave-drift loads. Data use forward-starboard-down axes at the center of gravity.
 Stored damping inputs are `T_126 = [6.4 2.4 3.3]` s and
-`delta_zeta_345 = [0 0.1 0]`. Default power-based averaging uses a JONSWAP
-reference at 1.0 rad/s with gamma 3.3.
+`delta_zeta_345 = [0 0.1 0]`. MSS computes the power-based model using the
+Pierson–Moskowitz spectrum in Fossen (2025), Eq. (7), with `omega_p = 1.0`
+rad/s by default.
 
 Select **Supply vessel** under **Capytaine** in `SIMhydroVessel`, or load the
 file directly:

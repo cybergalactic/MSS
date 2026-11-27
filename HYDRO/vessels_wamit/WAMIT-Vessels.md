@@ -99,15 +99,15 @@ vessel = computeManeuveringModel(vessel,omega_p,T_126,delta_zeta_345,plotFlag);
 
 - `vessel` is the frequency-dependent structure returned by
   `wamit2vessel`.
-- `omega_p` is the reference JONSWAP peak frequency in rad/s; omitted or empty uses 1.0 rad/s, with gamma 3.3.
+- `omega_p` is the Pierson–Moskowitz frequency parameter in Fossen (2025), Eq. (7). An omitted or empty value uses 1.0 rad/s. The spectrum peaks at approximately `0.877 * omega_p`.
 - `T_126` contains positive total velocity-decay time constants in seconds for surge, sway, and yaw (DOFs 1, 2, and 6). There is no universal default.
 - `delta_zeta_345` contains the additional viscous damping ratios for heave, roll, and pitch (DOFs 3, 4, and 5). The default is `[0 0.1 0]`.
 - `plotFlag` is `1` to plot the frequency-dependent matrices together with their power-based equivalent values, or `0` for no plots.
 
 All three bundled WAMIT vessels store damping inputs in `vessel.powerBased`.
-`wamit2vessel` proposes the following defaults at the JONSWAP reference
-`omega_p = 1.0` rad/s and zero speed. Press Return to accept each proposal,
-or enter another vector:
+`wamit2vessel` checks the following defaults at zero speed with the PM
+frequency parameter `omega_p = 1.0` rad/s. Press Return to accept each
+proposal or enter another vector.
 
 | Vessel | `T_126` (s) |
 | --- | --- |
@@ -127,8 +127,11 @@ vessel = wamit2vessel('tanker',10,246,46,'0000', ...
     [49.6 3.6 4.5],[0 0.1 0],[5 0 0]);
 ```
 
-The saved `powerBased` field contains these inputs and the reference spectrum;
-`A_eq`, `B_eq`, `Bv`, `M`, `D` and `G` are calculated separately at runtime.
+The importer saves the damping inputs and the PM reference metadata under
+`powerBased`, including an empty legacy `gamma` field. At runtime,
+`computeManeuveringModel` selects the PM weighting from its frequency
+argument or its default. Existing WAMIT MAT-files can be used directly.
+The function computes `A_eq`, `B_eq`, `Bv`, `M`, `D` and `G` in memory.
 
 For example, for the tanker:
 
@@ -173,7 +176,7 @@ If omitted, the default is `'1000'`.
 `wamit2vessel` saves the imported frequency-dependent vessel data and chosen damping inputs. The subsequent call to `computeManeuveringModel` updates the vessel structure
 in the MATLAB or GNU Octave workspace. Save it again if the derived power-based model should be retained on disk.
 
-MSS includes only the WAMIT tanker dataset, named `tanker.mat`. Load it with
-`load tanker`; `load(resolveHydroVesselFile('tanker.mat'),'vessel')` also
-selects this dataset. The Capytaine tanker is kept in MSS-Capytaine for
-validation against the WAMIT results.
+`load tanker.mat` and `load(resolveHydroVesselFile('tanker.mat'),'vessel')`
+select the WAMIT tanker. To compare with the Capytaine tanker, load
+[`tanker_capytaine.mat`](../vessels_capytaine/tanker/tanker_capytaine.mat)
+or select it as a custom vessel in `SIMhydroVessel`.

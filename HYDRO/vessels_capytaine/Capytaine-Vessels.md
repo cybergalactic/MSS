@@ -12,6 +12,7 @@ Octave; Python and Capytaine are needed only to regenerate them.
 | [Supply vessel](supply/Supply.md) | Surface monohull | [`supply/supply.mat`](supply/supply.mat) |
 | [Wigley](wigley/Wigley.md) | Benchmark hull | [`wigley/wigley.mat`](wigley/wigley.mat) |
 | [S175](S175/S175.md) | Container ship | [`S175/s175.mat`](S175/s175.mat) |
+| Capytaine tanker | Tanker for comparison with WAMIT | [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat) |
 | [Otter USV](#otter-usv) | Twin-hull surface craft, 55 kg and 80 kg load conditions | [`otter/otter_55kg.mat`](otter/otter_55kg.mat), [`otter/otter_80kg.mat`](otter/otter_80kg.mat) |
 
 The data use MSS forward-starboard-down body axes and are referenced to the
@@ -40,10 +41,15 @@ Surface vessels use `T_126 = [T_surge T_sway T_yaw]` in seconds and
 `delta_zeta_345`; submerged vehicles use `T_1236` in seconds and
 `delta_zeta_45`. Surface time constants replace the former `kappa_126`
 percentages and must not require negative additional viscous damping.
-Simulation-specific overrides can be set in `hydroVesselConfig.m`. All three
-WAMIT vessels also store their damping inputs, collected by `wamit2vessel`. Power-based averaging defaults to a JONSWAP
-reference with peak 1.0 rad/s and gamma 3.3. An explicitly supplied peak
-overrides this reference; the excitation spectrum is configured separately.
+Simulation-specific overrides can be set in `hydroVesselConfig.m`. The
+S175, supply and Capytaine tanker exports store the damping inputs
+with the frequency-dependent data. MSS supplies the weighting at runtime,
+so these files omit `gamma`, `spectrumType` and `omega_p`.
+MSS computes the equivalent matrices
+at runtime using the Pierson–Moskowitz spectrum in Fossen (2025), Eq. (7),
+with `omega_p = 1.0` rad/s by default. Pass another frequency parameter to
+`computeManeuveringModel` to change the weighting. Choose the excitation
+spectrum in the simulation configuration.
 
 These Capytaine files contain a single zero-speed hydrodynamic dataset.
 They do not replace speed-dependent radiation matrices for forward-speed
@@ -78,6 +84,7 @@ python main.py testShip_csv
 python main.py LAUV_marie_csv
 python main.py supply_mgf
 python main.py s175_mgf
+python main.py tanker_gdf
 ```
 
 MSS-Capytaine 1.2 writes each main vessel MAT-file beside its `config.json`
@@ -104,6 +111,7 @@ This updates the existing MAT-file without rerunning Capytaine. Copy the
 updated file into MSS afterwards; equivalent matrices are computed when MSS
 loads and processes the vessel.
 
-MSS includes the WAMIT tanker as `tanker.mat`. The Capytaine tanker remains
-in MSS-Capytaine as a validation case against WAMIT and is not copied into
-the MSS catalogue.
+The **Tanker** preset loads the WAMIT `tanker.mat`. To compare it with the
+Capytaine tanker, use **Load vessel MAT-file** and select
+`tanker_capytaine.mat`. To refresh the Capytaine copy, copy the
+`tanker_gdf/tanker.mat` export to [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat).

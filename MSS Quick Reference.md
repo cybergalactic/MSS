@@ -389,8 +389,10 @@ and must not require negative additional viscous damping. The surface-vessel
 GUI displays these time constants in seconds. Stored MAT-file inputs supply
 the defaults for all catalogue vessels. `wamit2vessel` collects and saves
 these inputs, with Return accepting its vessel-specific proposals.
-Averaging uses JONSWAP with gamma 3.3 and a fixed peak `omega_p = 1.0` rad/s
-when the peak argument is omitted or empty. Pass another peak explicitly.
+Power-based averaging uses the Pierson–Moskowitz spectrum in Fossen (2025),
+Eq. (7). The frequency parameter `omega_p` defaults to 1.0 rad/s when omitted
+or empty. The spectrum peaks at approximately `0.877 * omega_p`. Set the
+spectrum for wave excitation in the simulation settings.
 
 Old saved `vessel.powerBased.kappa_126` percentages are reused with a warning
 only when the damping arguments are omitted. Explicit three-element damping
@@ -417,9 +419,10 @@ The dedicated [`lauvMarie.m`](CRAFT/AUV/models/lauvMarie.m) and
 standalone, wave-enabled craft model with vehicle-specific nonlinear and
 calibratable terms. `SIMhydroVessel` provides a generic hydrodynamic test tool:
 use **Load vessel MAT-file** to load exports from
-`MSS-Capytaine/vessels_capytaine/<vessel>_<format>/`. Test ship, Supply and S175
-are bundled Capytaine cases; Tanker, FPSO and Semisubmersible are WAMIT cases. LAUV Marie can be
-loaded manually; use `SIMlauvMarie` for its dedicated simulation.
+`MSS-Capytaine/vessels_capytaine/<vessel>_<format>/` or open the bundled
+`tanker_capytaine.mat` as a custom vessel. Test ship, Supply and S175 are
+Capytaine presets. Tanker, FPSO and Semisubmersible are WAMIT presets.
+Use `SIMlauvMarie` for the dedicated LAUV Marie simulation.
 Their JSON-selected linear damping inputs are stored in `vessel.powerBased`
 and used as the defaults by `hydroVesselConfig.m`. Simulation-specific overrides can be set there. All three WAMIT vessels also store their selected damping inputs.
 
@@ -431,6 +434,7 @@ LAUV_marie           % Capytaine data for NTNU's submerged LAUV Marie case
 fpso, fpsoABC       % WAMIT data for a FPSO
 semisub, semisubABC % WAMIT data for a semisubmersible
 tanker, tankerABC   % WAMIT data for a tanker
+tanker_capytaine     % Capytaine tanker for comparison with WAMIT
 s175                 % Capytaine zero-speed S175 container ship
 supply               % Capytaine zero-speed supply vessel
 otter_55kg, otter_80kg % Capytaine Otter USV load conditions
@@ -470,8 +474,11 @@ read the removed `vessel.driftfrc` fields.
 The ShipX importer and catalogue have been removed. Supply and S175 now use
 Capytaine data. The speed-dependent S175 required by the 2025 comparison is
 retained only in [`mssExamples/data`](mssExamples/data/README.md).
-`exManeuveringModel` uses a common JONSWAP baseline, identical additive
-viscous damping in both methods, and a 300 s default duration.
+`exManeuveringModel` opens one response window each for Supply, the
+forward-speed S175, and the WAMIT tanker. Both models use the same JONSWAP
+wave loads and additive viscous damping. Each window shows the 300 s run
+and reports signed standard-deviation differences versus Cummins over
+50–300 s.
 
 Run `mssCraft` to display both the hydrodynamic MAT-file catalogue and all
 CRAFT dynamics models, with companion simulation scripts and locations.
