@@ -150,6 +150,10 @@ k_grad = 0.1;                  % Gain for computation of theta_d
 % Closed-loop pitch and heading control parameters (rad/s)
 zeta_theta = 0.8;              % Damping ratio for pitch control (-)
 wn_theta = 0.6;                % Natural frequency for pitch control (rad/s)
+if ControlFlag == 2
+    wn_theta = 0.8;            % Pitch natural frequency for 3-D ALOS (rad/s)
+    zeta_theta = 1.0;          % Nominal critically damped pitch tuning
+end
 zeta_psi = 0.8;                % Damping ratio for yaw control (-)
 wn_psi = 1.0;                  % Natural frequency for yaw control (rad/s)
 
