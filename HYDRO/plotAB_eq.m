@@ -1,6 +1,7 @@
 function plotAB_eq(vessel, mtrx, velNo)
-% plotAB_eq plots all elements A_ij or B_ij versus frequency ω = vessel.freqs 
-% and overlays A_eq or B_eq for each wave spectrum peak frequency ω_p = vessel.omega_p. 
+% plotAB_eq plots A_ij or B_ij versus frequency ω = vessel.freqs.
+% Equivalent values are marked at the PM frequency parameter
+% vessel.powerBased.omega_p. The PM spectrum peaks at about 0.877*omega_p.
 % The equivalent added mass A_eq and damping B_eq matrices are computed by 
 % integrating the frequency-dependent hydrodynamic coefficients A(ω) and B(ω) 
 % using the wave spectrum S(ω, ω_p) as a weighting function, 
@@ -65,13 +66,12 @@ for i = 1:2:5
     for j = 1:2:5
         subplot(3,3,k);
         
-        % Frequency-dependent matrix element and interpolation onto omega_p
+        % Frequency-dependent matrix element
         Hij = squeeze(H_w(i,j,:));
 
-        % Plot interpolated H_w at omega_p
+        % Plot the raw coefficient and the equivalent value.
         plot(freqs, Hij, 'b-o', 'LineWidth', 1.5); hold on;
 
-        % Plot equivalent H_eq values
         Hij_eq = squeeze(H_eq(i,j,:));
         plot(omega_p, Hij_eq, 'r-s', 'LineWidth', 1.5);
 
