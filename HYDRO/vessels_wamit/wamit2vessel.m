@@ -22,8 +22,9 @@ function vessel = wamit2vessel(filename,T_draught,Lpp,Boa,plot_flag, ...
 %
 % The equivalent maneuvering matrices are computed separately after import:
 %       vessel = computeManeuveringModel(vessel)
-% This reuses the saved damping inputs with the default JONSWAP reference
-% at 1 rad/s. Pass another peak explicitly to change the reference.
+% This reuses the saved damping inputs with the Pierson–Moskowitz weighting
+% in Fossen (2025), Eq. (7), at omega_p = 1.0 rad/s by default. Pass another
+% frequency parameter explicitly to change the weighting.
 %
 % Inputs:
 %    filename (without extension, optionally including its folder) reads
