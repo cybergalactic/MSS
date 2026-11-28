@@ -21,11 +21,6 @@ function exManeuveringModel()
 % of the frequency-dependent system are preserved in the equivalent
 % constant matrices.
 %
-% Each response subplot reports the signed relative difference in standard
-% deviation after the radiation-memory window has elapsed.
-% STD vs. Cummins (%) = 100 * (STD_approximation / STD_Cummins - 1).
-% This compares the size of the fluctuations about each response's own mean.
-%
 % References:
 %   Cummins, W. E. (1962). The impulse response function and ship motions.
 %     Schiffstechnik, 9(47), 101–109.
@@ -240,7 +235,7 @@ eta_dot_eq(:,4:6) = rad2deg(eta_dot_eq(:,4:6));
 % ------------------------------------------------------------------------------
 %% Plot Results
 % ------------------------------------------------------------------------------
-figureName = sprintf('%s at %.2f m/s | STD from %g s', vesselType, U, T_memory);
+figureName = sprintf('%s at %.2f m/s', vesselType, U);
 responseFigure = figure('Name', figureName, 'NumberTitle', 'off', 'WindowStyle', 'normal');
 
 % Mapping of DOFs to subplot positions
@@ -249,23 +244,6 @@ posDOFs = [3 4 5];          % positions  → right column
 responseTitles = {'Surge velocity (m/s)', 'Sway velocity (m/s)', ...
     'Vertical (heave) position (m)', 'Roll angle (deg)', ...
     'Pitch angle (deg)', 'Yaw velocity (deg/s)'};
-
-% Compare responses after the initial radiation-memory window.
-comparisonSamples = t >= T_memory;
-reference = eta_cummins(comparisonSamples,:);
-reference(:,velDOFs) = eta_dot(comparisonSamples,velDOFs);
-approximation = eta_eq(comparisonSamples,:);
-approximation(:,velDOFs) = eta_dot_eq(comparisonSamples,velDOFs);
-
-stdCummins = std(reference, 1, 1);
-stdApproximation = std(approximation, 1, 1);
-validStd = stdCummins > 0 & isfinite(stdCummins) & isfinite(stdApproximation);
-stdDifferencePercent = NaN(1,6);
-stdDifferencePercent(validStd) = 100 * ...
-    (stdApproximation(validStd) ./ stdCummins(validStd) - 1);
-stdLabel = repmat({'STD vs. Cummins N/A'}, 1, 6);
-stdLabel(validStd) = arrayfun(@(difference) sprintf('STD vs. Cummins %+.1f%%', difference), ...
-    stdDifferencePercent(validStd), 'UniformOutput', false);
 
 % Add cruise speed to surge velocity for plotting.
 eta_dot(:,1)    = U + eta_dot(:,1);
@@ -283,7 +261,7 @@ for k = 1:3
     legend('Cummins equation', ...
            'A_{eq} and B_{eq} approx.');
 
-    title({responseTitles{DOF}, stdLabel{DOF}});
+    title(responseTitles{DOF});
 
     xlabel('Time (s)');
     grid on;
@@ -301,7 +279,7 @@ for k = 1:3
     legend('Cummins equation', ...
            'A_{eq} and B_{eq} approx.');
 
-    title({responseTitles{DOF}, stdLabel{DOF}});
+    title(responseTitles{DOF});
 
     xlabel('Time (s)');
     grid on;
