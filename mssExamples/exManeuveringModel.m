@@ -1,8 +1,10 @@
 function exManeuveringModel()
 % Compare the Cummins (1962) equation with the equivalent maneuvering model
-% of Fossen (2025) in one response window per vessel. First-order force RAOs
-% provide the wave loads for both models. The approximation uses constant
-% equivalent added mass and damping matrices computed as
+% of Fossen (2025) in one response window per vessel. Both models simulate
+% six uncoupled degrees of freedom with the same diagonal viscous damping
+% and the same first-order JONSWAP wave loads computed from force RAOs.
+% The approximation uses constant equivalent added mass and potential
+% damping matrices computed as
 %
 %   A_eq = ∫ A_U(ω) S_N(ω) dω
 %   B_eq = ∫ B_U(ω) S_N(ω) dω
@@ -14,12 +16,12 @@ function exManeuveringModel()
 %   m_0 = ∫ S(ω) dω      : Zero spectral moment
 %   A_U(ω) and B_U(ω)    : Added mass and damping matrices at speed U
 %
-% Both models are excited by the same JONSWAP wave loads.
+% The weighted averages are evaluated by trapezoidal integration over the
+% available finite hydrodynamic frequency range. The equivalence in kinetic
+% energy and dissipated power is defined with respect to this weighting.
 %
-% The integrals are evaluated numerically using trapezoidal integration.
-% This ensures that the kinetic energy and power dissipation properties
-% of the frequency-dependent system are preserved in the equivalent
-% constant matrices.
+% Hydrodynamic data are from MSS-Capytaine for the supply vessel, legacy
+% ShipX for the S175 container ship, and WAMIT for the tanker.
 %
 % References:
 %   Cummins, W. E. (1962). The impulse response function and ship motions.
@@ -29,13 +31,15 @@ function exManeuveringModel()
 %     Dependent Added Mass and Damping: A Power-Based Approach.
 %     Ocean Engineering, 341, 122494.
 %
+%   Hasselmann, K., et al. (1973). Measurements of wind-wave growth and swell
+%     decay during the Joint North Sea Wave Project (JONSWAP).
+%     Deutsches Hydrographisches Institut, Hamburg.
+%
 % Author:    Thor I. Fossen
 % Date:      2025-03-10
 % Revisions:
 %   2026-10-28 Keep infinite-frequency limits out of the Cummins integration
 %              grid and use the stored limits separately when available.
-%              Use MSS-Capytaine generated MAT-files for hydrodynamic
-%              computations.
 
 close all;
 compareVessel(1); % Supply vessel
