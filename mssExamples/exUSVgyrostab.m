@@ -29,7 +29,7 @@ function results = exUSVgyrostab()
 h = 0.01;                       % Integration and DP sample time (s)
 T_final = 120;                  % Simulation duration (s)
 rmsStart = 30;                  % Roll RMS evaluation starts here (s)
-plotDuration = 30;              % Time shown in the motion plots (s)
+plotDuration = T_final;         % Time shown in the motion plots (s)
 waveSeed = 1;
 dp.etaRef = [0; 0; 0];          % North (m), east (m), heading (rad)
 dp.wn = diag([0.3 0.3 0.6]);    % DP natural frequencies (rad/s)
@@ -106,33 +106,40 @@ on  = simulate(t, h, waves(:,2:7), vessel, environment, dp, gyro, true);
 evaluation = t >= rmsStart;
 rollRMS = [NaN NaN];
 reduction = NaN;
+
 if ~on.travelLimitReached && any(evaluation)
     rollRMS = sqrt(mean(rad2deg([off.x(evaluation,10), on.x(evaluation,10)]).^2, 1));
+    
     if rollRMS(1) > 0
         reduction = 100 * (1 - rollRMS(2) / rollRMS(1));
     end
 end
+
 results = struct('gyroOff', off, 'gyroOn', on, 'rollRMS', rollRMS, ...
     'rollReductionPercent', reduction, 't', t, 'waveElevation', waves(:,1), ...
     'waveLoads', waves(:,2:7), 'environment', environment, 'vessel', vessel, ...
     'gyro', gyro);
 
 if nargout == 0
+
     if isfinite(reduction)
         fprintf('Roll RMS over %.0f–%.0f s, gyro off/on: %.2f / %.2f deg\n', ...
             t(find(evaluation,1)), t(end), rollRMS);
         fprintf('Roll RMS reduction: %.1f%%\n', reduction);
     end
+
     fprintf('Peak gimbal excursion: %.1f deg. Peak applied torque: %.1f N m\n', ...
         max(abs(rad2deg(on.x(:,13)))), max(abs(on.tauApplied)));
     plotMotions(off, on, gyro.alphaMax, plotDuration, rmsStart, reduction);
 end
+
 end
 
 % ------------------------------------------------------------------------------
 %% SIMULATION LOOP
 % ------------------------------------------------------------------------------
 function run = simulate(t, h, waveLoads, vessel, environment, dp, gyro, gyroEnabled)
+
 clear PIDnonlinearMIMO;          % Reset the DP controller for each run.
 x = zeros(14,1);                % [nu; eta; gimbal angle; gimbal rate]
 x([7 8 12]) = dp.etaRef;
@@ -140,7 +147,9 @@ trace = zeros(numel(t), 14);
 torque = zeros(numel(t), 2);
 last = numel(t);
 travelLimitReached = false;
+
 for j = 1:numel(t)
+    
     if abs(x(13)) >= gyro.alphaMax
         warning('exUSVgyrostab:TravelLimit', ...
             'Gimbal travel reached its limit near t = %.2f s.', t(j));
@@ -148,37 +157,46 @@ for j = 1:numel(t)
         travelLimitReached = true;
         break;
     end
+
     tauDP = PIDnonlinearMIMO(x(7:12), x(1:6), dp.etaRef, vessel.M, ...
         dp.wn, dp.zeta, dp.T_f, h);
     tauExt = tauDP + waveLoads(j,:)';
     [~, torque(j,1), torque(j,2)] = hullWithGyro(x, tauExt, vessel, ...
         environment.Vc, environment.betaVc, gyro, gyroEnabled);
     trace(j,:) = x';
+
     if j < numel(t)
         x = rk4(@hullWithGyro, h, x, tauExt, vessel, ...
             environment.Vc, environment.betaVc, gyro, gyroEnabled);
     end
 end
+
 run = struct('t', t(1:last), 'x', trace(1:last,:), ...
     'tauCommand', torque(1:last,1), 'tauApplied', torque(1:last,2), ...
     'travelLimitReached', travelLimitReached);
+
 end
 
 % ------------------------------------------------------------------------------
 %% USV HULL WITH GYRO
 % ------------------------------------------------------------------------------
-function [xdot, tauCommand, tauApplied] = hullWithGyro(x, tauExt, vessel, Vc, betaVc, gyro, gyroEnabled)
+function [xdot, tauCommand, tauApplied] = hullWithGyro(x, tauExt, vessel, ...
+    Vc, betaVc, gyro, gyroEnabled)
+
 alpha = x(13);
 v = x(14);
 p = x(4);
 c = cos(alpha);
+
 if gyroEnabled
     tauExt(4) = tauExt(4) - gyro.K_g * c * v;
 end
+
 hullDot = hydroVessel(x(1:12), tauExt, vessel, Vc, betaVc);
 gimbalDot = zeros(2,1);
 tauCommand = 0;
 tauApplied = 0;
+
 if gyroEnabled
     % Roll-rate feedback with gimbal recentering and viscous bearing friction.
     sigma = (gyro.k / gyro.K_g) * c * p;
@@ -191,6 +209,7 @@ if gyroEnabled
     tauApplied = sat(tauCommand, gyro.tauMax);
     gimbalDot = [v; (gyro.K_g * c * p + tauApplied - gravity - d * v) / gyro.I_g];
 end
+
 xdot = [hullDot; gimbalDot];
 end
 
@@ -198,22 +217,28 @@ end
 %% PLOT MOtIONS
 % ------------------------------------------------------------------------------
 function plotMotions(off, on, alphaMax, plotDuration, rmsStart, reduction)
+
 timeLimit = min(plotDuration, off.t(end));
 figure('Name', 'Survey USV gyrostabilization', 'NumberTitle', 'off');
 subplot(3,1,1);
-plot(off.t, rad2deg(off.x(:,10)), 'r-', on.t, rad2deg(on.x(:,10)), 'b-', 'LineWidth', 1.4);
+plot(off.t, rad2deg(off.x(:,10)), 'r-', on.t, rad2deg(on.x(:,10)), ...
+    'b-', 'LineWidth', 1.4);
 ylabel('Roll (deg)');
+
 if isfinite(reduction)
-    title(sprintf('Roll RMS reduction %.1f%% (%g–%g s)', reduction, rmsStart, off.t(end)));
+    title(sprintf('Roll RMS reduction %.1f%% (%g–%g s)', reduction, ...
+        rmsStart, off.t(end)));
 else
     title('Roll RMS reduction unavailable');
 end
+
 legend('Gyro off', 'Gyro on', 'Location', 'best');
 xlim([0 timeLimit]);
 grid on;
 
 subplot(3,1,2);
-plot(off.t, rad2deg(off.x(:,12)), 'r-', on.t, rad2deg(on.x(:,12)), 'b-', 'LineWidth', 1.4);
+plot(off.t, rad2deg(off.x(:,12)), 'r-', on.t, rad2deg(on.x(:,12)), 'b-', ...
+    'LineWidth', 1.4);
 ylabel('Yaw (deg)');
 xlim([0 timeLimit]);
 grid on;
@@ -227,4 +252,5 @@ ylabel('Gimbal (deg)');
 xlabel('Time (s)');
 xlim([0 timeLimit]);
 grid on;
+
 end
