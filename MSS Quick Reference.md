@@ -69,10 +69,10 @@ SIMotter        % Otter heading/path-following simulation with currents, waves, 
 SIMosv          % Simulate osv.m under nonlinear DP control with constrained control allocation (dynamic optimization)
 SIMcontainer    % Simulate container.m and Lcontainer.m under PD control
 SIMnavalvessel  % Simulate navalvessel.m under PD control
+SIMnorthernClipper % Simulate the 76.2 m Northern Clipper model under DP control
 SIMnpsauv       % Simulate npsauv.m with MIMO PID autopilots for depth and heading control, and 3-D straight-line path following using ALOS
 SIMremus100     % Simulate remus100.m with autopilots for depth and heading control, and 3-D straight-line path following using ALOS
 SIMsemisub      % Simulate the 6-DOF semisubmersible model under PID control
-SIMsupply       % Simulate the linear supply vessel model under DP control
 SIMtanker       % Simulate tanker.m under PD control
 SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 ```
@@ -90,13 +90,13 @@ lauvMarie       % Unified nonlinear seakeeping/maneuvering model of LAUV Marie b
 Lcontainer      % Linearized model of a high-speed container ship, L = 175 m, including the roll mode (Son and Nomoto 1982)
 mariner         % Nonlinear maneuvering model for the Mariner class vessel, L = 160 m 
 navalvessel     % Nonlinear maneuvering model of a multipurpose naval vessel, L = 51.5 m
+northernClipper % Linear low-speed DP model based on Northern Clipper trials, L = 76.2 m
 npsauv          % Naval Postgraduate School Autonomous Underwater Vehicle (AUV), L = 5.3 m (Healey and Lienard 1993)
 osv             % Nonlinear model of an Offshore Supply Vessel (OSV), L = 83.0 m
 otter           % Unified 6-DOF Otter USV maneuvering/seakeeping model using MSS-Capytaine data, L = 2.0 m
 otter_legacy    % First-principles Otter USV model developed in 2019-2026
 remus100        % REMUS 100 Autonomous Underwater Vehicle (AUV), L = 1.6 m
 rig             % Semisubmersible linear mass-damper-spring model, L = 84.6 m
-supply          % Linear DP model of a supply vessel, L = 76.2 m
 tanker          % Nonlinear course unstable maneuvering model of a tanker, L = 304 m 
 zeefakkel       % Nonlinear autopilot model of a recreational craft, L = 45 m
 ```
@@ -329,7 +329,7 @@ exMDS              % Plots the step response of a 2nd-order mass-damper system
 exMovingMass       % AUV pitch control using an internal moving mass, reference clipping, and a soft-wall force
 exMSI              % Plots the ISO 2631-1 (1997) and O'Hanlon and McCauley (1974) Motion Sickness Incidence (MSI) curves
 exNomoto           % Bode plots of ships parametrized by Nomoto’s 1st- and 2nd-order models
-exObsCtr           % Observability and controllability matrices of a supply vessel
+exObsCtr           % Observability and controllability of the 76.2 m Northern Clipper example
 exOtterEKF         % Five-state EKF/course-control example using the MSS-Capytaine otter model
 exPassiveObs       % Plots the loop transfer function of the passive observer used for heading control
 exPassiveWavefilterAutopilot % Passive wave filtering and PID heading control using estimated or measured yaw rate
@@ -356,7 +356,7 @@ exWaveFreqObserver % Nonlinear observer for estimation of the wave encounter fre
 exWaveForceRAO     % Wave elevation and generalized 1st-order wave forces from force RAOs using different wave spectra 
 exWaveMotionRAO    % Wave elevation and ship wave-frequency (WF) motions from motion RAOs using different wave spectra
 exWindForce        % Plots the wind coefficients by Isherwood (1972) 
-exWOPC             % Fully and underactuated weather-optimal positioning control
+exWOPC             % Fully and underactuated WOPC for the 76.2 m Northern Clipper model
 exZigZag           % Generates zigzag maneuvers for two different ships and the Remus 100 AUV
 ```
 
@@ -420,7 +420,7 @@ standalone, wave-enabled craft model with vehicle-specific nonlinear and
 calibratable terms. `SIMhydroVessel` provides a generic hydrodynamic test tool:
 use **Load vessel MAT-file** to load exports from
 `MSS-Capytaine/vessels_capytaine/<vessel>_<format>/` or open the bundled
-`tanker_capytaine.mat` as a custom vessel. Test ship, Supply and S175 are
+`tanker_capytaine.mat` as a custom vessel. Test ship, Supply vessel (82.8 m) and S175 are
 Capytaine presets. Tanker, FPSO and Semisubmersible are WAMIT presets.
 Use `SIMlauvMarie` for the dedicated LAUV Marie simulation.
 Their JSON-selected linear damping inputs are stored in `vessel.powerBased`
@@ -436,7 +436,7 @@ semisub, semisubABC % WAMIT data for a semisubmersible
 tanker, tankerABC   % WAMIT data for a tanker
 tanker_capytaine     % Capytaine tanker for comparison with WAMIT
 s175                 % Capytaine zero-speed S175 container ship
-supply               % Capytaine zero-speed supply vessel
+supply               % Capytaine zero-speed hydrodynamics for the 82.8 m supply vessel
 otter_55kg, otter_80kg % Capytaine Otter USV load conditions
 wigley               % Capytaine benchmark hull
 s175_speedDependent  % Legacy S175, only in mssExamples/data for exManeuveringModel

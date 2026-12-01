@@ -59,8 +59,8 @@ T_memory = 50; % Radiation-memory duration (s)
 
 switch vesselChoice
     case 1
-        load supply;
-        vesselType = 'Supply Vessel';
+        load(resolveHydroVesselFile('supply.mat'), 'vessel');
+        vesselType = 'Supply vessel (82.8 m)';
         U = vessel.velocities(1); % Zero speed (m/s)
     case 2
         % Preserve the speed-dependent ShipX data used by this example.

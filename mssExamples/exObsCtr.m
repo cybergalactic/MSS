@@ -1,5 +1,6 @@
-% The script computes the observability and controllability matrices of a 
-% supply vessel (supply.m).
+% The script computes observability and controllability matrices for
+% the 76.2 m Northern Clipper example. It uses the nondimensional
+% coefficients documented in northernClipper.m with its own scaling.
 %
 % Author:    Thor I. Fossen
 % Date:      11 July 2002
@@ -7,7 +8,7 @@
 %   20 Dec 2009   - Minor modifications
 
 format compact
-disp('Controllability and observability of offShore supply vessel length 76 m')
+disp('Controllability and observability of the 76.2 m Northern Clipper model')
 
 % Normalization variables
 L   =  76.2;           % Length of ship (m)

@@ -37,9 +37,9 @@
 %   SIMfrigate      - Frigate heading-autopilot simulation.
 %   SIMmariner      - Mariner heading and path-following simulation.
 %   SIMnavalvessel  - Multipurpose naval-vessel simulation.
+%   SIMnorthernClipper - Northern Clipper low-speed DP simulation.
 %   SIMosv          - Offshore supply vessel DP and control-allocation simulation.
 %   SIMsemisub      - Semisubmersible 6-DOF control simulation.
-%   SIMsupply       - Linear supply-vessel DP simulation.
 %   SIMtanker       - Course-unstable tanker heading-control simulation.
 %   SIMzeefakkel    - Zeefakkel heading-autopilot simulation.
 %
@@ -50,9 +50,9 @@
 %   frigate         - Nonlinear frigate heading model.
 %   mariner         - Nonlinear Mariner-class ship model.
 %   navalvessel     - Nonlinear multipurpose naval-vessel model.
+%   northernClipper - Linear 76.2 m Northern Clipper low-speed DP model.
 %   osv             - Nonlinear offshore supply vessel model.
 %   rig             - Linear semisubmersible mass-spring-damper model.
-%   supply          - Linear supply-vessel DP model.
 %   tanker          - Nonlinear course-unstable tanker model.
 %   zeefakkel       - Nonlinear Zeefakkel recreational-craft model.
 %

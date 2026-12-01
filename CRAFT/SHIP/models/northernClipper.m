@@ -1,12 +1,13 @@
-function [xdot, U, M, D] = supply(x, tau)
-% [xdot, U, M, D] = supply(x, tau) returns the time derivative 
-% xdot = A * x + B * tau of the state vector: x = [ x y psi u v r ]' and 
-% the speed U = sqrt( u^2 + v^2 ) for a supply vessel length L = 76 m. 
-% The 3x3 mass matrix M and 3x3 damping matrix D are optionally outputs, 
-% which can be used for control design.
+function [xdot, U, M, D] = northernClipper(x, tau)
+% northernClipper is a linear 3-DOF model for stationkeeping and
+% low-speed maneuvering (U < 3 m/s). Its coefficients originate from
+% full-scale trials of Northern Clipper. The model uses a length of
+% 76.2 m and a mass of 6000 tonnes to dimensionalize the coefficients.
 %
-% The model is only valid for staionkeeping (dynamic positioning) and 
-% low speed, that is U < 3 m/s. The states are:
+% [xdot, U, M, D] = northernClipper(x, tau) returns the state derivative
+% xdot = A * x + B * tau, speed U = sqrt(u^2 + v^2), and optional
+% 3x3 mass and damping matrices M and D for control design.
+% The state is x = [x y psi u v r]' with components:
 %
 %   u:   surge velocity                    (m/s)     
 %   v:   sway velocity                     (m/s)
@@ -18,9 +19,9 @@ function [xdot, U, M, D] = supply(x, tau)
 % The control forces and moment are given by tau = [X, Y, N]'.
 %
 % Example usage:
-%   [~,~,M,D] = supply()      : Return the 3x3 mass ans damping matrices 
-%   [xdot, U] = supply(x,tau) : Return xdot and U
-%   xdot = supply(x,tau)      : Return xdot and U
+%   [~,~,M,D] = northernClipper()      % Return the mass and damping matrices
+%   [xdot,U] = northernClipper(x,tau)  % Return the state derivative and speed
+%   xdot = northernClipper(x,tau)      % Return the state derivative
 %
 % Reference: 
 %   T. I. Fossen, S. I. Sagatun and A. J. Sørensen (1996). Identification 

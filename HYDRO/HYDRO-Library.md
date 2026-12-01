@@ -11,7 +11,7 @@ HYDRO imports, processes, inspects, and converts seakeeping data for use in MSS.
 
 [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine) computes 6-DOF linear potential-flow hydrodynamics with the open-source Capytaine solver and exports the results in the MSS `vessel` format. Pre-generated Capytaine examples are included and do not require Python unless they are regenerated.
 
-The ShipX importer and catalogue have been removed. Supply and S175 now use Capytaine data. The legacy speed-dependent S175 file is retained only for [`exManeuveringModel`](../mssExamples/exManeuveringModel.m); see [`mssExamples/data`](../mssExamples/data/README.md).
+The ShipX importer and catalogue have been removed. The 82.8 m supply vessel and S175 now use Capytaine data. The legacy speed-dependent S175 file is retained only for [`exManeuveringModel`](../mssExamples/exManeuveringModel.m); see [`mssExamples/data`](../mssExamples/data/README.md).
 
 ## Typical Workflow
 
@@ -63,7 +63,7 @@ The supply-vessel case uses wave amplitude `A = 1 m` and period `T = 20 s`, repr
 Run `mssCraft` to list the included vessel-structure MAT-files and all CRAFT dynamics models. For example:
 
 ```matlab
-load supply.mat vessel
+load(resolveHydroVesselFile('supply.mat'), 'vessel');
 plotRAO(vessel)                     % Default: [0 30 60 90] degrees, colored lines
 plotRAO(vessel,[0 30 60 90],false)   % Explicit headings and color setting
 plotRAO(vessel,0:30:180,true)        % Seven headings, black-and-white lines

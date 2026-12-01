@@ -21,11 +21,16 @@ Each established model is paired with an editable `SIM*.m` script that demonstra
 | Ship | [`frigate.m`](SHIP/models/frigate.m) | [`SIMfrigate.m`](SHIP/SIMfrigate.m) |
 | Ship | [`mariner.m`](SHIP/models/mariner.m) | [`SIMmariner.m`](SHIP/SIMmariner.m) |
 | Ship | [`navalvessel.m`](SHIP/models/navalvessel.m) | [`SIMnavalvessel.m`](SHIP/SIMnavalvessel.m) |
+| Ship | [`northernClipper.m`](SHIP/models/northernClipper.m) | [`SIMnorthernClipper.m`](SHIP/SIMnorthernClipper.m) |
 | Ship | [`osv.m`](SHIP/models/osv.m) | [`SIMosv.m`](SHIP/SIMosv.m) |
 | Floating structure | [`rig.m`](SHIP/models/semisubModels/rig.m) | [`SIMsemisub.m`](SHIP/SIMsemisub.m) |
-| Ship | [`supply.m`](SHIP/models/supply.m) | [`SIMsupply.m`](SHIP/SIMsupply.m) |
 | Ship | [`tanker.m`](SHIP/models/tanker.m) | [`SIMtanker.m`](SHIP/SIMtanker.m) |
 | Craft | [`zeefakkel.m`](SHIP/models/zeefakkel.m) | [`SIMzeefakkel.m`](SHIP/SIMzeefakkel.m) |
+
+The 76.2 m low-speed model called `supply.m` in the published WOPC paper is
+now `northernClipper.m`. Run [`exWOPC`](../mssExamples/exWOPC.m) for the WOPC
+case study. The Capytaine preset **Supply vessel (82.8 m)** in `SIMhydroVessel`
+loads the [82.8 m hydrodynamic dataset](../HYDRO/vessels_capytaine/supply/Supply.md).
 
 The AUV models `remus100`, `npsauv`, and `lauvMarie` specify ocean currents
 using horizontal speed `Vc`, NED azimuth `betaVc`, and positive-down NED
@@ -101,7 +106,7 @@ parameters, controls, guidance, and wave-depth behavior.
 
 [`hydroVessel.m`](hydroVessel.m) implements a 12-state, nonlinear 6-DOF model using the common MSS `vessel` structure. [`SIMhydroVessel.m`](SIMhydroVessel.m) is an editable simulation template that can be adapted to a user-defined USV, AUV, ship, or floating structure.
 
-The simulator includes a hydrodynamic model test GUI for quickly checking MSS-Capytaine exports. Use **Load vessel MAT-file** to open an MSS-compatible `vessel` structure directly from `MSS-Capytaine/vessels_capytaine/<vessel>_<format>/`. The GUI groups Test ship, Supply vessel and S175 under Capytaine, and Tanker, FPSO and Semisubmersible under WAMIT. Other exported cases are opened through the file picker. Review irregular seas, wave spectra, directional spreading, first-order wave forces, ocean currents, viscous damping, initial conditions, and heading-autopilot or dynamic-positioning settings, then click **Run simulation**. Develop vessel-specific nonlinear terms and sea-trial calibration in dedicated craft models such as `lauvMarie`. The GUI initially loads `LAUV_marie.mat` as a generic custom model and offers it as the default file-picker selection. Only the vessel MAT-file is needed; verify geometry in MSS-Capytaine before testing in MSS. Custom vessels receive conservative editable simulation defaults, including editable controller gains, while their linear damping inputs are read from `vessel.powerBased`.
+The simulator includes a hydrodynamic model test GUI for quickly checking MSS-Capytaine exports. Use **Load vessel MAT-file** to open an MSS-compatible `vessel` structure directly from `MSS-Capytaine/vessels_capytaine/<vessel>_<format>/`. The GUI groups Test ship, Supply vessel (82.8 m) and S175 under Capytaine, and Tanker, FPSO and Semisubmersible under WAMIT. Other exported cases are opened through the file picker. Review irregular seas, wave spectra, directional spreading, first-order wave forces, ocean currents, viscous damping, initial conditions, and heading-autopilot or dynamic-positioning settings, then click **Run simulation**. Develop vessel-specific nonlinear terms and sea-trial calibration in dedicated craft models such as `lauvMarie`. The GUI initially loads `LAUV_marie.mat` as a generic custom model and offers it as the default file-picker selection. Only the vessel MAT-file is needed; verify geometry in MSS-Capytaine before testing in MSS. Custom vessels receive conservative editable simulation defaults, including editable controller gains, while their linear damping inputs are read from `vessel.powerBased`.
 
 Hydrodynamic vessel data and processing instructions are organized by source:
 

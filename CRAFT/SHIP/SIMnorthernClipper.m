@@ -1,11 +1,10 @@
-function SIMsupply()
-% This script simulates a linear supply vessel model, [xdot, U] = supply(x,tau),
-% which returns the speed and the time  derivative xdot = A * x + B * tau 
-% of the state vector: x = [ x y psi u v r ]' for a supply vessel of length
-% L = 76 m.
+function SIMnorthernClipper()
+% SIMnorthernClipper simulates nonlinear PID dynamic positioning with
+% the 76.2 m Northern Clipper low-speed model and example thruster
+% parameters.
 %
 % Dependencies:  
-%   supply.m             - Supply vessel dynamics.
+%   northernClipper.m   - Northern Clipper low-speed dynamics.
 %   PIDnonlinearMIMO.m   - Implements the MIMO nonlinear PID controller.
 %
 % Author:     Thor I. Fossen
@@ -30,9 +29,9 @@ eta_ref = [ 5 5 psi_ref ]';     % DP setpoint
 wn = diag([0.1, 0.1, 0.2]);     % Closed-loop natural frequencies
 zeta = diag([1, 1, 1]);         % Closed-loop relative damping ratios
 T_f = 10;                       % Setpoint LP-filter time constant
-[~,~,M] = supply();             % Supply vessel mass matrix
+[~,~,M] = northernClipper();    % Mass matrix for gain initialization
 
-% Thrust coefficient and configuration matrices (Fossen 2027, Ch. 11.2)
+% Example thrust coefficients and configuration (Fossen 2027, Ch. 11.2)
 %   #1 Bow tunnel thruster (RPM)
 %   #2 Bow tunnel thruster (RPM)
 %   #3 Stern tunnel thruster (RPM)
@@ -98,7 +97,7 @@ for i=1:nTimeSteps
     % Ship and propeller dynamics 
     u_thr = abs(n) .* n;
     tau = T_thr * K_thr * u_thr;
-    xdot = supply([eta; nu_r], tau);
+    xdot = northernClipper([eta; nu_r], tau);
     ndot = (n_c - n) / T_n;
 
     % Store data for presentation
@@ -194,14 +193,14 @@ vesselData = {...
     'Length', '76.2 m', ...
     'Mass', '6000 tonnes', ...
     'Low speed model', '< 3.0 m/s'};
-displayVehicleData('Supply Vessel', vesselData, 'supply.jpg', 4);
+displayVehicleData('Northern Clipper', vesselData, 'supply.jpg', 4);
 
 end
 
 %% DISPLAY CONTROL METHOD
 function displayControlMethod()
     disp('--------------------------------------------------------------------');
-    disp('MSS toolbox: Supply Vessel');
+    disp('MSS toolbox: Northern Clipper');
     disp('Linear model for stationkeeping and low-speed maneuvering');    
     disp('DP system: MIMO nonlinear PID controller for stationkeeping')
     disp('--------------------------------------------------------------------');

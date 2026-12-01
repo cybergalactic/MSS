@@ -9,7 +9,7 @@ Octave; Python and Capytaine are needed only to regenerate them.
 | --- | --- | --- |
 | [`testShip`](testShip/Test-Ship.md) | Synthetic surface monohull | `testShip/testShip.mat` |
 | [`LAUV_marie`](LAUV_marie/LAUV-Marie.md) | Idealized submerged LAUV Marie model | `LAUV_marie/LAUV_marie.mat` |
-| [Supply vessel](supply/Supply.md) | Surface monohull | [`supply/supply.mat`](supply/supply.mat) |
+| [Supply vessel (82.8 m)](supply/Supply.md) | Surface monohull | [`supply/supply.mat`](supply/supply.mat) |
 | [Wigley](wigley/Wigley.md) | Benchmark hull | [`wigley/wigley.mat`](wigley/wigley.mat) |
 | [S175](S175/S175.md) | Container ship | [`S175/s175.mat`](S175/s175.mat) |
 | Capytaine tanker | Tanker for comparison with WAMIT | [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat) |
@@ -97,7 +97,7 @@ exporting; the MSS test GUI does not require geometry files or plot the mesh.
 For a newly developed vessel, run `SIMhydroVessel` and click
 **Load vessel MAT-file** to open the generated vessel file directly from
 `MSS-Capytaine/vessels_capytaine/<vessel>_<format>/`.
-The GUI groups Test ship, Supply vessel and S175 under Capytaine, and Tanker,
+The GUI groups Test ship, Supply vessel (82.8 m) and S175 under Capytaine, and Tanker,
 FPSO and Semisubmersible under WAMIT. The GUI loads `vessel.powerBased` and presents
 conservative simulation and controller defaults for review and editing. In
 particular, the generic constant surge force is zero and must be selected by

@@ -48,7 +48,7 @@ additional work by Thor I. Fossen.
   See [`waveresponse345`](../LIBRARY/environment/waveresponse345.m).
 - T. I. Fossen, S. I. Sagatun, and A. J. Sørensen (1996). [Identification of dynamically positioned ships](https://doi.org/10.1016/0967-0661%2896%2900014-7).
   *Control Engineering Practice*, 4(3), 369–376.
-  See the [supply vessel model](../CRAFT/SHIP/models/supply.m).
+  See the [Northern Clipper low-speed model](../CRAFT/SHIP/models/northernClipper.m).
 - K. Nomoto, T. Taguchi, K. Honda, and S. Hirano (1957). [On the steering qualities of ships](https://doi.org/10.3233/ISP-1957-43504).
   *International Shipbuilding Progress*, 4(35), 354–370.
   See [`nomoto.m`](../GNC/nomoto.m) for the first- and second-order steering models.
@@ -130,8 +130,8 @@ additional work by Thor I. Fossen.
 - T. I. Fossen and J. P. Strand (2001). [Nonlinear passive weather optimal positioning control (WOPC) system for ships and rigs: Experimental results](https://doi.org/10.1016/S0005-1098%2801%2900006-1).
   *Automatica*, 37(5), 701–715.
   Original passivity-based WOPC design.
-- T. I. Fossen (2026). [Nonlinear PID control for weather-optimal positioning of fully actuated and underactuated marine craft](https://doi.org/10.2139/ssrn.7350329).
-  SSRN preprint. See the nonlinear PID example [`exWOPC`](../mssExamples/exWOPC.m).
+- T. I. Fossen (2027). [Virtual anchor nonlinear PID control for weather-optimal positioning of fully actuated and underactuated marine craft](https://doi.org/10.1016/j.oceaneng.2026.129674).
+  *Ocean Engineering*, 374, 129674. See the nonlinear PID example [`exWOPC`](../mssExamples/exWOPC.m).
 
 ### Control allocation
 

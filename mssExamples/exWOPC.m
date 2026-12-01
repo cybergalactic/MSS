@@ -2,8 +2,8 @@ function exWOPC()
 % exWOPC simulates fully actuated and underactuated weather-optimal
 % positioning control (WOPC) for marine craft using nonlinear PID control.
 % The example is compatible with MATLAB and Octave (www.octave.org).
-% The vessel state is x = [x_n y_n psi u v r]' and supply.m is used for
-% the vessel dynamics. 
+% The vessel state is x = [x_n y_n psi u v r]'. The simulation uses
+% the 76.2 m Northern Clipper low-speed model.
 %
 % Run exWOPC with no inputs. Select the actuation configuration using
 % the flag below: 0 = fully actuated, 1 = underactuated.
@@ -15,8 +15,8 @@ function exWOPC()
 %
 % References:
 %   Fossen, T. I. (2027). Virtual Anchor Nonlinear PID Control for Weather-
-%   Optimal Positioning of Fully Actuated and Underactuated Marine Craft. 
-%   Submitted to Ocean Engineering
+%   Optimal Positioning of Fully Actuated and Underactuated Marine Craft.
+%   Ocean Engineering, 374, 129674. https://doi.org/10.1016/j.oceaneng.2026.129674
 %
 %   Fossen (2027), T. I. "Handbook of Marine Craft Hydrodynamics and Motion
 %   Control," 3rd edition, John Wiley & Sons, Ltd., Chichester, UK.
@@ -26,7 +26,7 @@ function exWOPC()
 %   Practice CEP-4(3):369-376.
 %
 % MSS dependencies:
-%   supply.m             - 76.2 m supply vessel (Fossen et. al., 1996)
+%   northernClipper.m   - 76.2 m Northern Clipper model (Fossen et al., 1996)
 %   Rzyx.m               - Rotation matrix
 %   ssa.m                - Smallest signed angle
 %
@@ -57,7 +57,7 @@ w = -1;
 w_n = 1e5 * [0; w; 0];           % Constant load in NED coordinates
 
 % WOPC GAINS 
-[~,~,M,D] = supply();               % MSS supply-vessel mass matrix
+[~,~,M,D] = northernClipper();     % Mass and damping matrices
 
 % Nonlinear PID pole-placement initialization using separate surge, sway,
 % and yaw bandwidths. The radial task uses omega_u and the angular task uses

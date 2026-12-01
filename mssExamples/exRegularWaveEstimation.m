@@ -42,8 +42,8 @@ function results = exRegularWaveEstimation
 % Revisions:
 
 % Load the two MSS-Capytaine craft and select regular-wave conditions.
-load supply
-craft(1).name = 'Supply vessel';
+load(resolveHydroVesselFile('supply.mat'), 'vessel');
+craft(1).name = 'Supply vessel (82.8 m)';
 craft(1).vessel = vessel;
 craft(1).A = 1.0;                 % Wave amplitude (m)
 craft(1).T = 20.0;                % Wave period (s)
