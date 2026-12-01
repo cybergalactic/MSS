@@ -88,12 +88,15 @@ simulation.
 ### Skywalker X8 fixed-wing UAV
 
 Run `SIMskywalkerX8` after adding MSS and its subfolders to the path. The
-90 s example trims the aircraft at 18 m/s, then uses `LOSchi` to follow a
-straight path while holding airspeed and an altitude of 100 m. The default
-wind `v_w_n = [-2; 4; 0]` m/s gives a 2 m/s headwind and a 4 m/s crosswind
-on the northbound path. The plots show both ground course `chi` and heading
-`psi`. Edit `V_a_d`, `z_d`, `v_w_n`, and the waypoints under `USER INPUTS`.
-The gains and limits are under `CONTROL SYSTEM CONFIGURATION`.
+90 s example trims the aircraft at 18 m/s, then uses `LOSchi` to follow
+four waypoints with two turns while holding airspeed and an altitude of
+100 m. `LOSobserver` smooths the command at each waypoint transition.
+The default wind `v_w_n = [-2; 4; 0]` m/s gives a 2 m/s headwind and a
+4 m/s crosswind on the northbound legs. The course plot shows the LOS
+command `chi_ref`, filtered course reference `chi_d`, ground course `chi`,
+and heading `psi`. Edit `V_a_d`, `z_d`, `v_w_n`, and the waypoints under
+`USER INPUTS`. The observer gain `K_f_chi` and the autopilot gains and limits
+are under `CONTROL SYSTEM CONFIGURATION`.
 [SIMskywalkerX8.m](UAV/SIMskywalkerX8.m)
 
 ```matlab
@@ -113,8 +116,9 @@ The main loop stores one row per sample in `simdata`, with
 | 1–14 | `data.state` | State vector `x` |
 | 15–17 | `data.input` | Control input `ui` |
 | 18–20 | `data.euler` | Roll `phi`, pitch `theta`, heading `psi` (rad) |
-| 21–23 | `data.course`, `data.courseReference`, `data.crossTrackError` | Ground course `chi` (rad), LOS course `chi_d` (rad), cross-track error `y_e` (m) |
+| 21–23 | `data.course`, `data.courseReference`, `data.crossTrackError` | Ground course `chi` (rad), filtered course reference `chi_d` (rad), cross-track error `y_e` (m) |
 | 24–26 | `data.airspeed`, `data.alpha`, `data.beta` | Airspeed `V_a` (m/s), angle of attack `alpha` (rad), sideslip `beta` (rad) |
+| 27 | `data.courseCommand` | LOS course command `chi_ref` (rad) |
 
 The plant uses the 3.364 kg flight-test configuration with a 2.10 m
 wingspan. Its state and control vectors are
