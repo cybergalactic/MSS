@@ -1,13 +1,14 @@
 function data = SIMskywalkerX8(T_final, showPlots)
-% SIMskywalkerX8 simulates LOS course following in a steady crosswind.
+% SIMskywalkerX8 simulates LOS waypoint following in a steady wind.
 %
 %   SIMskywalkerX8 runs for 90 s and plots the flight histories.
 %   data = SIMskywalkerX8(90, false) runs without graphics.
 %   Use [] for the default duration. Samples occupy rows in the returned
 %   state, input, attitude and air-data histories. Angles are in radians.
 %
-%   The example trims the nonlinear X8 model at 18 m/s, then uses MSS
-%   LOS guidance with bank-angle, altitude and airspeed feedback.
+%   The example trims the nonlinear X8 model at 18 m/s, then follows four
+%   waypoints using LOS guidance with bank-angle, altitude and airspeed
+%   feedback. LOSobserver smooths the course command at each turn.
 %
 % References
 %   Løw-Hansen, B., Hann, R., Gryte, K., Johansen, T. A., and Deiler, C. (2025).
@@ -21,7 +22,7 @@ function data = SIMskywalkerX8(T_final, showPlots)
 %     Unmanned Aircraft Systems (ICUAS), Dallas, TX, USA, pp. 826–835.
 %     https://doi.org/10.1109/ICUAS.2018.8453370
 %
-% See also skywalkerX8, LOSchi, rk4.
+% See also skywalkerX8, LOSchi, LOSobserver, rk4.
 
 clear LOSchi
 
@@ -42,8 +43,8 @@ z_d = -100;                    % Desired NED Down position (m)
 v_w_n = [-2; 4; 0];            % Steady wind velocity in NED (m/s)
 xn0 = 0; yn0 = 65;             % Initial north and east positions (m)
 
-wpt.pos.x = [0; 1600];          % North positions (m)
-wpt.pos.y = [0; 0];             % East positions (m)
+wpt.pos.x = [0; 450; 750; 1150]; % North positions (m)
+wpt.pos.y = [0;   0; 400;  400]; % East positions (m)
 Delta_h = 85;                   % LOS look-ahead distance (m)
 R_switch = 50;                  % Waypoint switching distance (m)
 
@@ -65,6 +66,7 @@ Kp_z = 0.014;    Ki_z = 0.0007;    Kd_z = 0.055;  % Altitude PID controller
 Kp_phi = 0.63;   Kd_phi = 0.055;   % Roll PD autopilot
 Kp_theta = 0.50; Kd_theta = 0.10;  % Pitch PD autopilot
 Kp_Va = 0.07;    Ki_Va = 0.022;    % Airspeed PI controller
+K_f_chi = 0.5;                     % LOS course observer gain
 
 phi_max = deg2rad(30);          % Maximum bank command (rad)
 theta_corr_max = deg2rad(12);   % Maximum altitude correction in pitch (rad)
@@ -87,7 +89,7 @@ nTimeSteps = length(t);
 % ------------------------------------------------------------------------------
 % MAIN LOOP
 % ------------------------------------------------------------------------------
-simdata = zeros(nTimeSteps, 26);  % Preallocate the simulation data
+simdata = zeros(nTimeSteps, 27);  % Preallocate the simulation data
 
 for i = 1:nTimeSteps
 
@@ -101,7 +103,11 @@ for i = 1:nTimeSteps
     chi = atan2(v_n(2), v_n(1));
 
     % Guidance and control system
-    [chi_d, y_e] = LOSchi(xn, yn, Delta_h, R_switch, wpt);
+    [chi_ref, y_e] = LOSchi(xn, yn, Delta_h, R_switch, wpt);
+    if i == 1
+        chi_d = chi;
+        omega_chi_d = 0;
+    end
     e_chi = ssa(chi_d - chi);
     e_z = zn - z_d;
     e_Va = V_a_d - V_a;
@@ -120,13 +126,16 @@ for i = 1:nTimeSteps
 
     % Store states, inputs, attitude, guidance and air data.
     simdata(i,:) = [x', ui', phi, theta, psi, chi, chi_d, y_e, ...
-        V_a, air.alpha, air.beta];
+        V_a, air.alpha, air.beta, chi_ref];
     if i == nTimeSteps
         break
     end
 
-    % RK4 method x(k+1) and Euler updates for the integral states.
     h_i = t(i+1) - t(i);
+    % Propagate the course reference model (k+1).
+    [chi_d, omega_chi_d] = LOSobserver(chi_d, omega_chi_d, chi_ref, h_i, K_f_chi);
+
+    % RK4 method x(k+1) and Euler updates for the integral states.
     x = rk4(@skywalkerX8, h_i, x, ui, v_w_n, P);
     x(10:13) = x(10:13)/norm(x(10:13));
     chi_int = sat(chi_int + h_i*e_chi, 1.5);
@@ -147,6 +156,7 @@ data.crossTrackError = simdata(:,23);
 data.airspeed = simdata(:,24);
 data.alpha = simdata(:,25);
 data.beta = simdata(:,26);
+data.courseCommand = simdata(:,27);
 data.airspeedReference = V_a_d;
 data.altitudeReference = -z_d;
 data.windNED = v_w_n;
@@ -194,11 +204,12 @@ t = data.time;
 xn = data.state(:,7); yn = data.state(:,8); zn = data.state(:,9);
 chi = data.course;
 chi_d = data.courseReference;
+chi_ref = data.courseCommand;
 psi = data.euler(:,3);
 figure('Name','Skywalker X8 flight','NumberTitle','off');
 
 subplot(2,3,1);
-plot(data.waypointsNE(:,2), data.waypointsNE(:,1), '--k', ...
+plot(data.waypointsNE(:,2), data.waypointsNE(:,1), '--ok', ...
     yn, xn, 'b', 'LineWidth',1.4);
 xlabel('East (m)'); ylabel('North (m)'); grid on; axis equal;
 legend('Reference path','Flight path','Location','best');
@@ -208,10 +219,12 @@ plot(t, data.crossTrackError, 'LineWidth',1.4);
 xlabel('Time (s)'); ylabel('Cross-track error (m)'); grid on;
 
 subplot(2,3,3);
+plot(t, rad2deg(chi_ref), '-.', 'Color',[0.5 0.5 0.5], 'LineWidth',1.2);
+hold on;
 plot(t, rad2deg(chi_d), '--k', t, rad2deg(chi), 'b', ...
     t, rad2deg(psi), ':r', 'LineWidth',1.4);
 xlabel('Time (s)'); ylabel('Angle (deg)'); grid on;
-legend('LOS course','Ground course','Heading','Location','best');
+legend('LOS command','Filtered course','Ground course','Heading','Location','best');
 
 subplot(2,3,4);
 plot(t, data.altitudeReference*ones(size(t)), '--k', t, -zn, ...
