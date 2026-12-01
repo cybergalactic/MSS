@@ -29,8 +29,8 @@
 %   eelume           - Nine-link Eelume articulated-body dynamics.
 %
 % Fixed-wing UAV:
-%   SIMskywalkerX8   - Skywalker X8 trim, LOS course following in a crosswind,
-%                      and altitude and airspeed control.
+%   SIMskywalkerX8   - Skywalker X8 trim, LOS waypoint following with filtered
+%                      course commands, and altitude and airspeed control.
 %   skywalkerX8      - Nonlinear 6-DOF flying-wing model with electric propulsion.
 %
 % USV simulation scripts and models:
