@@ -74,7 +74,7 @@ SIMnorthernClipper % Simulate the 76.2 m Northern Clipper model under DP control
 SIMnpsauv       % Simulate npsauv.m with MIMO PID autopilots for depth and heading control, and 3-D straight-line path following using ALOS
 SIMremus100     % Simulate remus100.m with autopilots for depth and heading control, and 3-D straight-line path following using ALOS
 SIMsemisub      % Simulate the 6-DOF semisubmersible model under PID control
-SIMskywalkerX8  % Fly the Skywalker X8 under LOS course guidance in a crosswind
+SIMskywalkerX8  % Fly the Skywalker X8 along four waypoints using LOSchi and LOSobserver
 SIMtanker       % Simulate tanker.m under PD control
 SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 ```
