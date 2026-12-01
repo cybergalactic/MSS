@@ -71,6 +71,8 @@ Craft models and editable time-domain simulation scripts are located under the c
 
 See the [CRAFT Library documentation](CRAFT/CRAFT-Library.md) for the available models, simulation scripts, and hydrodynamic-vessel workflow.
 
+Run `SIMeelume` to animate the nine-link Eelume underwater robot as it tracks base-pose and joint-angle commands in an ocean current. [Eelume simulation and model guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot)
+
 ![SIMremus100.m](CRAFT/AUV/models/figs/SIMremus100.jpg)
 Figure 1. The user-editable script 'SIMremus100.m' is used to simulate the Remus 100 AUV ('remus100.m') during 3-D path following.
 

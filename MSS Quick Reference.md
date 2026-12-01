@@ -61,6 +61,7 @@ the [HYDRO](#hydro) catalog.
 ```matlab
 SIMclarke83     % Simulate a generic ship model characterized by L, B, and T under PD control.
 SIMdsrv         % Simulate DSRV.m with an autopilot for depth control using successive-loop closure.
+SIMeelume       % Simulate the Eelume snake robot with base-pose and joint control in a current
 SIMfrigate      % Simulate frigate.m using a PID heading autopilot
 SIMhydroVessel  % Simulate a 6-DOF vessel model generated from WAMIT or Capytaine data
 SIMlauvMarie    % Simulate LAUV Marie with currents, directional waves, depth/heading control, and 3-D ALOS guidance
@@ -84,6 +85,7 @@ SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 clarke83        % Linear maneuvering model parametrized using (L,B,T) found from linear regression of model tests (Clarke et al. 1983)
 container       % Nonlinear maneuvering model of a high-speed container ship, L = 175 m, including roll (Son and Nomoto 1982)
 DSRV            % Deep Submergence Rescue Vehicle (DSRV), L = 5.0 m (Healey 1992)
+eelume          % Nine-link Eelume articulated underwater robot with eight joints and twelve thrusters
 frigate         % Nonlinear autopilot model for a frigate, L = 100 m
 hydroVessel     % Unified nonlinear 6-DOF model for WAMIT and Capytaine vessel structures
 lauvMarie       % Unified nonlinear seakeeping/maneuvering model of LAUV Marie based on MSS-Capytaine data
@@ -104,6 +106,9 @@ zeefakkel       % Nonlinear autopilot model of a recreational craft, L = 45 m
 For `remus100`, `npsauv`, and `lauvMarie`, the current inputs are horizontal
 speed `Vc`, NED azimuth `betaVc`, and positive-down NED velocity `vD_c`.
 The BODY current components remain `u_c`, `v_c`, and `w_c`.
+
+For a short Eelume run without graphics, use `SIMeelume(10, false, false)`.
+The model calling interface is documented in the [Eelume guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot).
 
 ## GNC (m-files)
 .../MSS/GNC/

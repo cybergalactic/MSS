@@ -50,6 +50,7 @@ without the `.m` extension to run it.
 | Goal | Where to start |
 | --- | --- |
 | Simulate a ship, AUV, USV, or floating structure | [CRAFT Library](../CRAFT/CRAFT-Library.md) |
+| Simulate the Eelume articulated underwater robot | [`SIMeelume` in the CRAFT Library](../CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot) |
 | Build a simulator for your own vessel | [How to Build Your Own Marine Craft Simulator](BUILD-YOUR-OWN-SIMULATOR.md) |
 | Find guidance laws, controllers, or control allocation functions | [GNC Library](../GNC/GNC-Library.md) |
 | Try attitude estimation or aided inertial navigation | [INS Library](../INS/INS-Library.md) |

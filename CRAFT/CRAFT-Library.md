@@ -1,6 +1,6 @@
 # CRAFT Library
 
-CRAFT contains ready-to-run mathematical models and editable time-domain simulation scripts for ships, autonomous underwater vehicles (AUVs), uncrewed surface vehicles (USVs), and floating structures. It also provides a unified workflow for simulating user-defined 6-DOF marine craft from WAMIT or Capytaine seakeeping data. The files are compatible with MATLAB and GNU Octave.
+CRAFT contains ready-to-run mathematical models and editable time-domain simulation scripts for ships, autonomous underwater vehicles (AUVs), articulated underwater robots, uncrewed surface vehicles (USVs), and floating structures. It also provides a unified workflow for simulating user-defined 6-DOF marine craft from WAMIT or Capytaine seakeeping data. The files are compatible with MATLAB and GNU Octave.
 
 ## Modeling Workflows
 
@@ -14,6 +14,7 @@ Each established model is paired with an editable `SIM*.m` script that demonstra
 | AUV | [`lauvMarie.m`](AUV/models/lauvMarie.m) | [`SIMlauvMarie.m`](AUV/SIMlauvMarie.m) |
 | AUV | [`npsauv.m`](AUV/models/npsauv.m) | [`SIMnpsauv.m`](AUV/SIMnpsauv.m) |
 | AUV | [`remus100.m`](AUV/models/remus100.m) | [`SIMremus100.m`](AUV/SIMremus100.m) |
+| Snake robot | [`eelume.m`](SNAKE/models/eelume.m) | [`SIMeelume.m`](SNAKE/SIMeelume.m) |
 | USV | [`otter.m`](USV/models/otter.m) | [`SIMotter.m`](USV/SIMotter.m) |
 | USV | [`otter_legacy.m`](USV/models/otter_legacy.m) | [`SIMotter.m`](USV/SIMotter.m), with the legacy-model checkbox selected |
 | Ship | [`clarke83.m`](SHIP/models/clarke83.m) | [`SIMclarke83.m`](SHIP/SIMclarke83.m) |
@@ -37,6 +38,51 @@ using horizontal speed `Vc`, NED azimuth `betaVc`, and positive-down NED
 velocity `vD_c`. They use `oceanCurrents` to obtain the BODY current
 components `u_c`, `v_c`, and `w_c` and their derivatives. The argument
 order is unchanged.
+
+### Eelume articulated underwater robot
+
+Run `SIMeelume` after adding MSS and its subfolders to the path. The default
+500 s example animates the robot and plots base motion and joint tracking.
+The nine-link model has eight revolute joints and twelve thrusters. The
+controller uses PID feedback for base pose and joint angles, with quaternion
+hysteresis for attitude. A weighted pseudoinverse allocates joint torques
+and thrust. The default current flows at 0.3 m/s toward a NED
+azimuth of 170°. Edit the `USER INPUTS` section to change the current,
+controller gains, or setpoint sequence. [SIMeelume.m](SNAKE/SIMeelume.m)
+
+For a 10 s run, disable both animation and plotting:
+
+```matlab
+data = SIMeelume(10, false, false);
+```
+
+The returned structure includes time, state and reference histories,
+controller integral errors and hysteresis mode, and the applied joint
+torques and thrust after saturation. Samples occupy rows.
+
+For a custom simulation, build the model and evaluate the state derivative
+at the identity attitude with zero initial velocity and actuator commands:
+
+```matlab
+kc = eelume();
+x = zeros(13 + 2*kc.n_joints,1);
+x(kc.index.quaternion) = [1; 0; 0; 0];
+u = zeros(kc.n_joints + kc.n_thrusters,1);
+[xdot, uApplied] = eelume(x, u, kc, 0.3, deg2rad(170), 0);
+```
+
+The 29-state vector contains the six BODY velocities of the base, eight
+joint rates, NED base position, scalar-first base quaternion, and eight
+joint angles. The input vector contains eight joint torques in N m followed
+by twelve thrust forces in N. The optional current arguments are horizontal
+speed `Vc` in m/s, NED azimuth `betaVc` in radians, and positive-down speed
+`vD_c` in m/s. They default to zero when omitted. [eelume.m](SNAKE/models/eelume.m)
+
+The implementation uses MSS kinematics (`Hmtrx`, `Smtrx`, `Rzyx`, and
+`Rquat`), Coriolis modeling (`m2c`), current kinematics (`oceanCurrents`),
+and saturation (`sat`). The cylindrical-link mass and drag models and the
+articulated-body dynamics are based on Henrik M. Schmidt-Didlaukies's Eelume
+simulation.
 
 ### Otter maneuvering and seakeeping model
 

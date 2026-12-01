@@ -24,6 +24,10 @@
 %   npsauv          - Naval Postgraduate School AUV model.
 %   remus100        - REMUS 100 AUV model.
 %
+% Articulated underwater robot:
+%   SIMeelume        - Eelume pose and joint control in an ocean current.
+%   eelume           - Nine-link Eelume articulated-body dynamics.
+%
 % USV simulation scripts and models:
 %   SIMotter        - Otter heading/path-following simulation with currents,
 %                     waves, an integrated GUI, and a legacy-model option.
