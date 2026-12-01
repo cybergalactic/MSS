@@ -16,15 +16,15 @@ function [xdot, uApplied] = eelume(x,u,kc,Vc,betaVc,vD_c)
 % Author: Henrik M. Schmidt-Didlaukies
 % Date:   2024-06-19
 % Revisions:
-%   2026-12-01: Integrated the simulation model with the MSS toolbox.
+%   2026-12-01: Integrated the simulation model with the MSS Toolbox.
 %
 % References:
 % S. McMillan, D. E. Orin, R. B. McGhee (1995). Efficient Dynamic
-% Simulation of an Underwater Vehicle with a Robotic Manipulator.
-% IEEE Transactions on Systems, Man, and Cybernetics, vol. 25, no. 8.
+%    Simulation of an Underwater Vehicle with a Robotic Manipulator.
+%    IEEE Transactions on Systems, Man, and Cybernetics, vol. 25, no. 8.
 % R. Featherstone (2008). Rigid Body Dynamics Algorithms. Springer.
-% T. I. Fossen (2021). Handbook of Marine Craft Hydrodynamics and
-% Motion Control. 2nd ed., Wiley.
+% T. I. Fossen (2027). Handbook of Marine Craft Hydrodynamics and
+%    Motion Control. 3rd ed., Wiley.
 %
 % See also SIMeelume, eelumeThrusterMatrix, eelumeLinkPoses.
 
