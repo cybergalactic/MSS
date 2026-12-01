@@ -2,7 +2,8 @@
 % compatible with MATLAB (https://www.mathworks.com) and the free software
 % GNU Octave (https://www.octave.org), facilitating broad accessibility and
 % application in marine systems simulation. It includes models for ships,
-% underwater vehicles, uncrewed surface vehicles, and floating structures.
+% underwater vehicles, uncrewed surface vehicles, and floating structures,
+% as well as the Skywalker X8 fixed-wing UAV.
 % The library also contains guidance, navigation, and control (GNC) functions
 % for time-domain simulation.
 %

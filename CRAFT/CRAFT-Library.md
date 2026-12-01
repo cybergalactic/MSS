@@ -1,6 +1,6 @@
 # CRAFT Library
 
-CRAFT contains ready-to-run mathematical models and editable time-domain simulation scripts for ships, autonomous underwater vehicles (AUVs), articulated underwater robots, uncrewed surface vehicles (USVs), and floating structures. It also provides a unified workflow for simulating user-defined 6-DOF marine craft from WAMIT or Capytaine seakeeping data. The files are compatible with MATLAB and GNU Octave.
+CRAFT contains ready-to-run mathematical models and editable time-domain simulation scripts for ships, autonomous underwater vehicles (AUVs), articulated underwater robots, uncrewed surface vehicles (USVs), floating structures, and uncrewed aerial vehicles (UAVs). It also provides a unified workflow for simulating user-defined 6-DOF marine craft from WAMIT or Capytaine seakeeping data. The files are compatible with MATLAB and GNU Octave.
 
 ## Modeling Workflows
 
@@ -15,6 +15,7 @@ Each established model is paired with an editable `SIM*.m` script that demonstra
 | AUV | [`npsauv.m`](AUV/models/npsauv.m) | [`SIMnpsauv.m`](AUV/SIMnpsauv.m) |
 | AUV | [`remus100.m`](AUV/models/remus100.m) | [`SIMremus100.m`](AUV/SIMremus100.m) |
 | Snake robot | [`eelume.m`](SNAKE/models/eelume.m) | [`SIMeelume.m`](SNAKE/SIMeelume.m) |
+| UAV | [`skywalkerX8.m`](UAV/models/skywalkerX8.m) | [`SIMskywalkerX8.m`](UAV/SIMskywalkerX8.m) |
 | USV | [`otter.m`](USV/models/otter.m) | [`SIMotter.m`](USV/SIMotter.m) |
 | USV | [`otter_legacy.m`](USV/models/otter_legacy.m) | [`SIMotter.m`](USV/SIMotter.m), with the legacy-model checkbox selected |
 | Ship | [`clarke83.m`](SHIP/models/clarke83.m) | [`SIMclarke83.m`](SHIP/SIMclarke83.m) |
@@ -83,6 +84,63 @@ The implementation uses MSS kinematics (`Hmtrx`, `Smtrx`, `Rzyx`, and
 and saturation (`sat`). The cylindrical-link mass and drag models and the
 articulated-body dynamics are based on Henrik M. Schmidt-Didlaukies's Eelume
 simulation.
+
+### Skywalker X8 fixed-wing UAV
+
+Run `SIMskywalkerX8` after adding MSS and its subfolders to the path. The
+90 s example trims the aircraft at 18 m/s, then uses `LOSchi` to follow a
+straight path while holding airspeed and an altitude of 100 m. The default
+wind `v_w_n = [-2; 4; 0]` m/s gives a 2 m/s headwind and a 4 m/s crosswind
+on the northbound path. The plots show both ground course `chi` and heading
+`psi`. Edit `V_a_d`, `z_d`, `v_w_n`, and the waypoints under `USER INPUTS`.
+The gains and limits are under `CONTROL SYSTEM CONFIGURATION`.
+[SIMskywalkerX8.m](UAV/SIMskywalkerX8.m)
+
+```matlab
+data = SIMskywalkerX8(90, false);  % Run without graphics
+P = skywalkerX8();                % Get the X8 parameters
+x = data.trim.state;
+ui = data.trim.input;
+[xdot, air] = skywalkerX8(x, ui, [], P);  % Evaluate the still-air trim
+```
+
+The main loop stores one row per sample in `simdata`, with
+`nTimeSteps = length(t)`. The function returns the logged quantities in
+`data` with sample times in `data.time`.
+
+| `simdata` columns | Returned fields | Quantities |
+| --- | --- | --- |
+| 1–14 | `data.state` | State vector `x` |
+| 15–17 | `data.input` | Control input `ui` |
+| 18–20 | `data.euler` | Roll `phi`, pitch `theta`, heading `psi` (rad) |
+| 21–23 | `data.course`, `data.courseReference`, `data.crossTrackError` | Ground course `chi` (rad), LOS course `chi_d` (rad), cross-track error `y_e` (m) |
+| 24–26 | `data.airspeed`, `data.alpha`, `data.beta` | Airspeed `V_a` (m/s), angle of attack `alpha` (rad), sideslip `beta` (rad) |
+
+The plant uses the 3.364 kg flight-test configuration with a 2.10 m
+wingspan. Its state and control vectors are
+
+```matlab
+x  = [u v w p q r xn yn zn eta eps1 eps2 eps3 Omega_p]';
+ui = [delta_e delta_a delta_t]';
+```
+
+`nu1 = [u v w]'` and `nu2 = [p q r]'` are the BODY linear and angular
+velocities. `[xn yn zn]'` is position in NED, `[eta eps1 eps2 eps3]'` is the
+scalar-first BODY-to-NED quaternion, and `Omega_p` is propeller speed in
+rad/s. The effective elevator and aileron angles `delta_e` and `delta_a`
+are in radians, and `delta_t` is the applied throttle fraction from 0 to 1.
+The model accepts those surface angles and throttle directly. Servo dynamics
+and command delays can be applied upstream. Use `[]` for `v_w_n` in still
+air. The model uses constant air density and battery voltage by default and
+caps the propeller advance ratio near zero thrust.
+[skywalkerX8.m](UAV/models/skywalkerX8.m)
+
+The flight-test configuration, stability-axis aerodynamics, and electric
+propulsion coefficients are from Løw-Hansen et al. (2025), Tables 1 and 6–8.
+The article is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The original wind-tunnel and numerical aerodynamic study is Gryte et al.
+(2018). [2025 flight-test model](https://doi.org/10.1007/s13272-025-00816-3) ·
+[2018 aerodynamic study](https://doi.org/10.1109/ICUAS.2018.8453370)
 
 ### Otter maneuvering and seakeeping model
 

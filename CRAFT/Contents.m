@@ -1,4 +1,4 @@
-% CRAFT - Marine craft models and time-domain simulation scripts
+% CRAFT - Marine craft and UAV models and time-domain simulation scripts
 %
 % CRAFT provides established craft models and a unified workflow for
 % user-defined 6-DOF vessels generated from WAMIT or Capytaine
@@ -27,6 +27,11 @@
 % Articulated underwater robot:
 %   SIMeelume        - Eelume pose and joint control in an ocean current.
 %   eelume           - Nine-link Eelume articulated-body dynamics.
+%
+% Fixed-wing UAV:
+%   SIMskywalkerX8   - Skywalker X8 trim, LOS course following in a crosswind,
+%                      and altitude and airspeed control.
+%   skywalkerX8      - Nonlinear 6-DOF flying-wing model with electric propulsion.
 %
 % USV simulation scripts and models:
 %   SIMotter        - Otter heading/path-following simulation with currents,

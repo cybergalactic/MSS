@@ -74,6 +74,7 @@ SIMnorthernClipper % Simulate the 76.2 m Northern Clipper model under DP control
 SIMnpsauv       % Simulate npsauv.m with MIMO PID autopilots for depth and heading control, and 3-D straight-line path following using ALOS
 SIMremus100     % Simulate remus100.m with autopilots for depth and heading control, and 3-D straight-line path following using ALOS
 SIMsemisub      % Simulate the 6-DOF semisubmersible model under PID control
+SIMskywalkerX8  % Fly the Skywalker X8 under LOS course guidance in a crosswind
 SIMtanker       % Simulate tanker.m under PD control
 SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 ```
@@ -99,6 +100,7 @@ otter           % Unified 6-DOF Otter USV maneuvering/seakeeping model using MSS
 otter_legacy    % First-principles Otter USV model developed in 2019-2026
 remus100        % REMUS 100 Autonomous Underwater Vehicle (AUV), L = 1.6 m
 rig             % Semisubmersible linear mass-damper-spring model, L = 84.6 m
+skywalkerX8     % Nonlinear 6-DOF flying-wing UAV with a 2.10 m wingspan
 tanker          % Nonlinear course unstable maneuvering model of a tanker, L = 304 m 
 zeefakkel       % Nonlinear autopilot model of a recreational craft, L = 45 m
 ```
@@ -109,6 +111,12 @@ The BODY current components remain `u_c`, `v_c`, and `w_c`.
 
 For a short Eelume run without graphics, use `SIMeelume(10, false, false)`.
 The model calling interface is documented in the [Eelume guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot).
+
+For a short Skywalker X8 run without graphics, use `data = SIMskywalkerX8(10, false)`.
+The model call is `[xdot, air] = skywalkerX8(x, ui, v_w_n, P)`, where `ui`
+contains the effective elevator and aileron angles and the applied throttle.
+`v_w_n` is the wind velocity in NED.
+See the [Skywalker X8 guide](CRAFT/CRAFT-Library.md#skywalker-x8-fixed-wing-uav) for the state and input vectors and simulation outputs.
 
 ## GNC (m-files)
 .../MSS/GNC/

@@ -73,6 +73,8 @@ See the [CRAFT Library documentation](CRAFT/CRAFT-Library.md) for the available 
 
 Run `SIMeelume` to animate the nine-link Eelume underwater robot as it tracks base-pose and joint-angle commands in an ocean current. [Eelume simulation and model guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot)
 
+Run `SIMskywalkerX8` to trim the fixed-wing UAV at 18 m/s and follow a straight path in a crosswind using LOS course guidance. Use `SIMskywalkerX8(90, false)` to run without graphics. [Skywalker X8 simulation and model guide](CRAFT/CRAFT-Library.md#skywalker-x8-fixed-wing-uav)
+
 ![SIMremus100.m](CRAFT/AUV/models/figs/SIMremus100.jpg)
 Figure 1. The user-editable script 'SIMremus100.m' is used to simulate the Remus 100 AUV ('remus100.m') during 3-D path following.
 
