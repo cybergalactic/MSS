@@ -37,12 +37,15 @@ nonlinear damping, cross-flow, lift, drag, and Coriolis terms.
 
 [`SIMlauvMarie.m`](../../../CRAFT/AUV/SIMlauvMarie.m) is the corresponding
 standalone simulation with ocean currents, directional JONSWAP waves,
-first-order wave loads, depth/heading control, and 3-D ALOS guidance. The
-1.0 m Capytaine depth is the shallow reference for the force RAOs. At greater
+first-order wave loads, mean wave drift, depth/heading control, and 3-D ALOS
+guidance. The selected wave peak is also the PM weighting parameter.
+The model caches the equivalent matrices for the controller setup and all
+integration stages and recomputes them when that parameter changes.
+
+The 1.0 m Capytaine depth is the shallow reference for the force RAOs. At greater
 vehicle depths, each wave-frequency component is attenuated according to its
-deep-water wave number; components are not amplified when the vehicle is
-shallower than the reference. This runtime correction acts on the wave forces
-only and does not change the added-mass or radiation-damping data.
+deep-water wave number. Mean drift uses the squared attenuation factor.
+Both corrections use the depth below the reference, clamped at zero.
 
 Use `SIMlauvMarie` for the dedicated vessel simulation. To inspect the
 exported hydrodynamics in the generic test tool, run `SIMhydroVessel` and
