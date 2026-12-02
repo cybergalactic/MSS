@@ -1,4 +1,4 @@
-function xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
+function [xdot, vesselOut] = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
 % lauvMarie  Unified 6-DOF seakeeping and maneuvering model for LAUV Marie.
 % xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum) returns the
 % derivative of a 12-state, 6-DOF model expressed in forward-starboard-down
@@ -87,6 +87,7 @@ function xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
 %   w0_spectrum   PM frequency parameter (rad/s) used for the power-based
 %                 reduction of added mass and potential damping. The
 %                 simulator also uses this input as its JONSWAP excitation peak.
+%                 Defaults to 1 rad/s when omitted or empty.
 %
 % The current is constant in NED. Its horizontal speed and positive-down
 % vertical component are converted to total speed and elevation for
@@ -94,12 +95,12 @@ function xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
 %
 % OUTPUT
 %   xdot          12x1 state derivative [nu_dot; eta_dot]
+%   vesselOut     Vessel structure with the cached equivalent matrices
 %
 % PERSISTENT INITIALIZATION
-%   The vessel data and power-based matrices are initialized on the first
-%   call and then cached. If w0_spectrum or any damping calibration parameter
-%   is changed between simulations, execute "clear lauvMarie" before the next
-%   call so that the equivalent model is recomputed.
+%   The vessel data are loaded on the first call. The equivalent matrices
+%   are recomputed when w0_spectrum changes. Run "clear lauvMarie" to reload
+%   an updated MAT-file.
 %
 % REFERENCES
 %   Fossen, T. I. (2025). Maneuvering Coefficient Estimation from Frequency-
@@ -115,26 +116,32 @@ function xdot = lauvMarie(x,tau_ext,Vc,betaVc,vD_c,w0_spectrum)
 %   2026-11-02: Use oceanCurrents for the full-attitude current velocity and
 %               derivative, retaining the horizontal-speed/w_c interface.
 
-persistent vessel
+persistent vessel w0_cached
 
-% If the 'vessel' strcuture is missing, the following quantities are computed once
+% Load the vessel data and set the damping calibration once.
+if nargin < 6 || isempty(w0_spectrum)
+    w0_spectrum = 1.0;
+end
 if isempty(vessel)
     matFile = resolveHydroVesselFile('LAUV_marie.mat');
     auvData = load(matFile, 'vessel');
     vessel = auvData.vessel;
 
-    % Power-based equivalent matrices and viscous damping
+    % Viscous damping inputs for the power-based equivalent model
     vessel.powerBased.T_1236 = [50 5 5 5];
     vessel.powerBased.delta_zeta_45 = [0.2 0.2];
-
-    vessel = computeManeuveringModel(vessel, w0_spectrum, ...
-        vessel.powerBased.T_1236, vessel.powerBased.delta_zeta_45, 0);
 
     % Nonlinear damping multipliers (quadratic damping) in roll, pitch, and yaw
     vessel.kappa_4 = 5;
     vessel.kappa_5 = 5;
     vessel.kappa_6 = 0;
 end
+if ~isequal(w0_spectrum, w0_cached)
+    vessel = computeManeuveringModel(vessel, w0_spectrum, ...
+        vessel.powerBased.T_1236, vessel.powerBased.delta_zeta_45, 0);
+    w0_cached = w0_spectrum;
+end
+vesselOut = vessel;
 
 % MSS global constants
 constant = mssConstants();
