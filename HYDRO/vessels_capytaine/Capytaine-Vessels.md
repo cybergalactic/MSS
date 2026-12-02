@@ -9,6 +9,7 @@ Octave; Python and Capytaine are needed only to regenerate them.
 | --- | --- | --- |
 | [`testShip`](testShip/Test-Ship.md) | Synthetic surface monohull | `testShip/testShip.mat` |
 | [`LAUV_marie`](LAUV_marie/LAUV-Marie.md) | Idealized submerged LAUV Marie model | `LAUV_marie/LAUV_marie.mat` |
+| [BlueROV2](#bluerov2) | Submerged six-thruster ROV, 1 m reference depth | [`blueROV2/blueROV2.mat`](blueROV2/blueROV2.mat) |
 | [Supply vessel (82.8 m)](supply/Supply.md) | Surface monohull | [`supply/supply.mat`](supply/supply.mat) |
 | [Wigley](wigley/Wigley.md) | Benchmark hull | [`wigley/wigley.mat`](wigley/wigley.mat) |
 | [S175](S175/S175.md) | Container ship | [`S175/s175.mat`](S175/s175.mat) |
@@ -56,6 +57,25 @@ They do not replace speed-dependent radiation matrices for forward-speed
 studies. The 2025 comparison retains its legacy S175 file separately under
 [`mssExamples/data`](../../mssExamples/data/README.md).
 
+## BlueROV2
+
+The bundled `blueROV2.mat` contains 6-DOF added mass and radiation damping,
+force and motion RAOs, and signed surge, sway, and yaw mean-drift
+coefficients. Capytaine computed the data at zero forward speed and 1 m
+submergence, with moments referenced to the vehicle's center of gravity.
+
+Below the reference depth, `SIMblueROV2` scales each first-order component by
+`exp(-k*delta_z)` and each mean-drift component by `exp(-2*k*delta_z)`, where
+`k` is the deep-water wavenumber and `delta_z` is the distance below the
+reference. The motion equations use power-based equivalent matrices computed
+from the same dataset with the simulation's `w0` as the PM weighting parameter.
+[BlueROV2 simulation guide](../../CRAFT/CRAFT-Library.md#bluerov2)
+
+To refresh this dataset, run `python main.py blueROV2_stl` from the
+MSS-Capytaine root. Copy `vessels_capytaine/blueROV2_stl/blueROV2.mat` to
+`HYDRO/vessels_capytaine/blueROV2/` in MSS and run `clear blueROV2` before
+the next simulation to reload the file. [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2_stl)
+
 ## Otter USV
 
 The Otter files contain frequency-dependent added mass and radiation damping,
@@ -82,6 +102,7 @@ desired case from the MSS-Capytaine repository root:
 ```sh
 python main.py testShip_csv
 python main.py LAUV_marie_csv
+python main.py blueROV2_stl
 python main.py supply_mgf
 python main.py s175_mgf
 python main.py tanker_gdf

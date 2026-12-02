@@ -35,7 +35,7 @@ end
 
 craftRoot = fullfile(mssRoot, 'CRAFT');
 models = struct('type', {}, 'name', {}, 'file', {}, 'simulation', {});
-craftTypes = {'AUV', 'USV', 'SHIP', 'SNAKE', 'UAV'};
+craftTypes = {'AUV', 'ROV', 'USV', 'SHIP', 'SNAKE', 'UAV'};
 for i = 1:numel(craftTypes)
     folder = fullfile(craftRoot, craftTypes{i});
     files = dir(fullfile(folder, 'models', '*.m'));

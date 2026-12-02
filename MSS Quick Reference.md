@@ -59,6 +59,7 @@ the [HYDRO](#hydro) catalog.
 .../MSS/CRAFT/
 
 ```matlab
+SIMblueROV2     % Simulate BlueROV2 with gradient depth control, ALOS, currents, and wave loads
 SIMclarke83     % Simulate a generic ship model characterized by L, B, and T under PD control.
 SIMdsrv         % Simulate DSRV.m with an autopilot for depth control using successive-loop closure.
 SIMeelume       % Simulate the Eelume snake robot with base-pose and joint control in a current
@@ -83,6 +84,7 @@ SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 .../MSS/CRAFT/
 
 ```matlab
+blueROV2        % Unified 6-DOF BlueROV2 model with direct force/moment inputs at CG
 clarke83        % Linear maneuvering model parametrized using (L,B,T) found from linear regression of model tests (Clarke et al. 1983)
 container       % Nonlinear maneuvering model of a high-speed container ship, L = 175 m, including roll (Son and Nomoto 1982)
 DSRV            % Deep Submergence Rescue Vehicle (DSRV), L = 5.0 m (Healey 1992)
@@ -105,9 +107,13 @@ tanker          % Nonlinear course unstable maneuvering model of a tanker, L = 3
 zeefakkel       % Nonlinear autopilot model of a recreational craft, L = 45 m
 ```
 
-For `remus100`, `npsauv`, and `lauvMarie`, the current inputs are horizontal
+For `remus100`, `npsauv`, `lauvMarie`, and `blueROV2`, the current inputs are horizontal
 speed `Vc`, NED azimuth `betaVc`, and positive-down NED velocity `vD_c`.
 The BODY current components remain `u_c`, `v_c`, and `w_c`.
+
+Run `SIMblueROV2` to see the 6 m dive-and-ascent example with gradient-based
+heave control, ALOS waypoint following, and depth-attenuated wave loads.
+[BlueROV2 simulation guide](CRAFT/CRAFT-Library.md#bluerov2)
 
 For a short Eelume run without graphics, use `SIMeelume(10, false, false)`.
 The model calling interface is documented in the [Eelume guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot).
@@ -423,10 +429,10 @@ and [Capytaine data](HYDRO/vessels_capytaine/Capytaine-Vessels.md).
 
 [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine) is a separate Python add-on that uses the open-source [Capytaine](https://capytaine.org/) boundary-element solver and exports the results in the MSS `vessel` structure format. Clone MSS-Capytaine separately and run `python main.py` from its project directory to regenerate the example hydrodynamic data.
 
-Pre-generated [testShip](HYDRO/vessels_capytaine/testShip/Test-Ship.md) and submerged
-[LAUV_marie](HYDRO/vessels_capytaine/LAUV_marie/LAUV-Marie.md) cases are included in MSS.
-Python and Capytaine are required only to regenerate the data; the included
-mat-files can be loaded and processed directly in MATLAB or GNU Octave.
+MSS includes pre-generated Capytaine data for testShip, LAUV Marie, BlueROV2,
+and other vessel cases. The included MAT-files can be loaded and processed
+directly in MATLAB or GNU Octave. Regeneration requires Python and Capytaine.
+[Capytaine vessel catalogue](HYDRO/vessels_capytaine/Capytaine-Vessels.md)
 The dedicated [`lauvMarie.m`](CRAFT/AUV/models/lauvMarie.m) and
 [`SIMlauvMarie.m`](CRAFT/AUV/SIMlauvMarie.m) pair uses the LAUV data as a
 standalone, wave-enabled craft model with vehicle-specific nonlinear and
@@ -436,14 +442,20 @@ use **Load vessel MAT-file** to load exports from
 `tanker_capytaine.mat` as a custom vessel. Test ship, Supply vessel (82.8 m) and S175 are
 Capytaine presets. Tanker, FPSO and Semisubmersible are WAMIT presets.
 Use `SIMlauvMarie` for the dedicated LAUV Marie simulation.
-Their JSON-selected linear damping inputs are stored in `vessel.powerBased`
-and used as the defaults by `hydroVesselConfig.m`. Simulation-specific overrides can be set there. All three WAMIT vessels also store their selected damping inputs.
+Both `SIMlauvMarie` and `SIMblueROV2` pass their selected wave peak frequency
+as the PM weighting parameter and reuse the cached matrices until that
+parameter changes.
+The Capytaine catalogue stores its JSON-selected linear damping inputs in
+`vessel.powerBased`. `hydroVesselConfig.m` uses these inputs by default and
+allows simulation-specific overrides. The WAMIT presets also store their
+selected damping inputs.
 
 ### Vessel data (mat-files for hydrodynamic simulation)
 
 ```matlab
 testShip             % Capytaine data for the synthetic MSS-Capytaine test ship
 LAUV_marie           % Capytaine data for NTNU's submerged LAUV Marie case
+blueROV2             % Capytaine data for the submerged BlueROV2 at 1 m reference depth
 fpso, fpsoABC       % WAMIT data for a FPSO
 semisub, semisubABC % WAMIT data for a semisubmersible
 tanker, tankerABC   % WAMIT data for a tanker

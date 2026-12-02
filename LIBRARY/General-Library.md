@@ -116,7 +116,8 @@ Retain the third output of `waveForceRAO` or the fifth output of
 `waveMotionRAO` to accumulate phase when operating conditions change. Calls
 that omit this output and use a fresh initialized model remain suitable for
 direct evaluation at constant speed and heading. `SIMotter`, `SIMlauvMarie`,
-`SIMhydroVessel`, and the RAO examples retain the updated model explicitly.
+`SIMblueROV2`, `SIMhydroVessel`, and the RAO examples retain the updated
+model explicitly.
 
 `waveForceRAO.m` also accepts an optional positive-down vehicle depth. For a
 submerged vessel, `waveInitialization.m` reads the RAO reference depth from

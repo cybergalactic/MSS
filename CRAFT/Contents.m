@@ -24,6 +24,11 @@
 %   npsauv          - Naval Postgraduate School AUV model.
 %   remus100        - REMUS 100 AUV model.
 %
+% ROV simulation and model:
+%   SIMblueROV2      - BlueROV2 depth control and ALOS waypoint following
+%                      with currents, first-order waves, and mean wave drift.
+%   blueROV2         - Unified 6-DOF BlueROV2 model using MSS-Capytaine data.
+%
 % Articulated underwater robot:
 %   SIMeelume        - Eelume pose and joint control in an ocean current.
 %   eelume           - Nine-link Eelume articulated-body dynamics.

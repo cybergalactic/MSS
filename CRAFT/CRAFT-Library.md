@@ -1,6 +1,6 @@
 # CRAFT Library
 
-CRAFT contains ready-to-run mathematical models and editable time-domain simulation scripts for ships, autonomous underwater vehicles (AUVs), articulated underwater robots, uncrewed surface vehicles (USVs), floating structures, and uncrewed aerial vehicles (UAVs). It also provides a unified workflow for simulating user-defined 6-DOF marine craft from WAMIT or Capytaine seakeeping data. The files are compatible with MATLAB and GNU Octave.
+CRAFT contains ready-to-run mathematical models and editable time-domain simulation scripts for ships, autonomous underwater vehicles (AUVs), remotely operated vehicles (ROVs), articulated underwater robots, uncrewed surface vehicles (USVs), floating structures, and uncrewed aerial vehicles (UAVs). It also provides a unified workflow for simulating user-defined 6-DOF marine craft from WAMIT or Capytaine seakeeping data. The files are compatible with MATLAB and GNU Octave.
 
 ## Modeling Workflows
 
@@ -14,6 +14,7 @@ Each established model is paired with an editable `SIM*.m` script that demonstra
 | AUV | [`lauvMarie.m`](AUV/models/lauvMarie.m) | [`SIMlauvMarie.m`](AUV/SIMlauvMarie.m) |
 | AUV | [`npsauv.m`](AUV/models/npsauv.m) | [`SIMnpsauv.m`](AUV/SIMnpsauv.m) |
 | AUV | [`remus100.m`](AUV/models/remus100.m) | [`SIMremus100.m`](AUV/SIMremus100.m) |
+| ROV | [`blueROV2.m`](ROV/models/blueROV2.m) | [`SIMblueROV2.m`](ROV/SIMblueROV2.m) |
 | Snake robot | [`eelume.m`](SNAKE/models/eelume.m) | [`SIMeelume.m`](SNAKE/SIMeelume.m) |
 | UAV | [`skywalkerX8.m`](UAV/models/skywalkerX8.m) | [`SIMskywalkerX8.m`](UAV/SIMskywalkerX8.m) |
 | USV | [`otter.m`](USV/models/otter.m) | [`SIMotter.m`](USV/SIMotter.m) |
@@ -180,6 +181,7 @@ against measured vessel motion remains necessary for quantitative prediction.
 Craft photographs and simulation illustrations are stored alongside the models:
 
 - [AUV images](AUV/models/figs/), including `remus100.jpg` and `SIMremus100.jpg`.
+- [ROV images](ROV/models/figs/), including the BlueROV2 photo from Blue Robotics. [Media kit](https://bluerobotics.com/press/)
 - [USV images](USV/models/figs/), including `otter.jpg`.
 - [Ship and floating-structure images](SHIP/models/figs/).
 
@@ -203,12 +205,44 @@ first-order wave loads from force RAOs with frequency-dependent depth
 attenuation, MIMO depth/heading control, and ALOS guidance for 3-D path
 following. It also provides LAUV-specific input and result windows, including
 wave-spectrum and wave-force plots.
+The selected wave peak is also the PM weighting parameter. The controller
+and all RK4 stages use the same equivalent matrices, cached by `lauvMarie`
+until the frequency changes.
 
 The same `LAUV_marie.mat` data can be opened in [`SIMhydroVessel.m`](SIMhydroVessel.m)
 using **Load vessel MAT-file** for a generic hydrodynamic test. LAUV Marie
 is not a named GUI preset; use `SIMlauvMarie` for the dedicated model. The
 standalone LAUV pair contains the vehicle-specific nonlinear terms, calibration
 parameters, controls, guidance, and wave-depth behavior.
+
+### BlueROV2
+
+Run `SIMblueROV2` to follow horizontal waypoints with ALOS heading guidance
+and track depth with gradient-based heave control. The simulation applies
+surge and heave forces and a yaw moment directly at the CG. Roll and pitch
+are passive. The depth setpoint uses eased transitions and supplies its
+rate directly to the heave controller.
+
+In the default run, the vehicle descends from 1.4 m to 6 m, holds depth,
+then ascends to 2.3 m. The environment combines a three-component current
+and directional JONSWAP waves with `Hs = 0.20` m and `w0 = 3` rad/s. The
+simulation attenuates first-order wave loads and mean drift below the 1 m
+RAO reference depth. In the default Octave run, RMS heave wave force drops
+from 2.73 N at 1.4 m (2–13 s) to 0.072 N near 6 m (130–144 s).
+
+The figures show the six total wave loads, six body velocities, Euler
+angles, depth and heading against their setpoints, the North-East path,
+and a Blue Robotics photograph with vehicle particulars.
+
+Edit the `USER INPUTS` section to change the waypoints, depth commands, or
+environment. [Simulation source](ROV/SIMblueROV2.m)
+
+The simulator passes its wave peak frequency `environment.w0` as the PM
+weighting parameter for the equivalent matrices. The model caches those
+matrices and recomputes them when the frequency changes. It uses the mass and
+displaced volume in the MSS-Capytaine export to compute weight and buoyancy.
+The export gives 2.14 N of positive buoyancy for the modeled loading.
+[Model source](ROV/models/blueROV2.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2_stl)
 
 ### User-defined hydrodynamic craft
 

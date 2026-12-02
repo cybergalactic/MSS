@@ -1,4 +1,4 @@
-function displayVehicleData(vehicleName, vehicleData, imageFile, figNo)
+function displayVehicleData(vehicleName, vehicleData, imageFile, figNo, largePhoto)
 % displayVehicleData(vehicleName, vehicleData, imageFile, figNo) displays
 % the vehicle main characteristics and an image of the vehicle.
 %
@@ -9,6 +9,7 @@ function displayVehicleData(vehicleName, vehicleData, imageFile, figNo)
 %   imageFile   - Vehicle image name or explicit path. Names are resolved in
 %                 CRAFT/<type>/models/figs/ before searching the MATLAB path.
 %   figNo       - Figure number
+%   largePhoto  - Optional flag to use a larger image and figure window
 %
 % Author:     Thor I. Fossen
 % Date:       2024-06-07
@@ -21,11 +22,18 @@ numEntries = numel(vehicleData)/2;
 formatSpec = repmat('%-25s : %s\n', 1, numEntries);
 MSS_text = sprintf(formatSpec, vehicleData{:});
 
+figureSize = [480 420];
+imagePosition = [0.15 0.10 0.70 0.33];
+if nargin >= 5 && largePhoto
+    figureSize = [660 600];
+    imagePosition = [0.08 0.06 0.84 0.49];
+end
+
 % Figure window
 figure(figNo); clf;
 set(gcf, 'Name', vehicleName, 'NumberTitle', 'off', 'Color', 'w');
 set(gcf, 'Units', 'pixels');
-set(gcf, 'Position', [100 100 480 420]);   
+set(gcf, 'Position', [100 100 figureSize]);
 set(gcf, 'Resize', 'off');
 
 % Heading (top) 
@@ -47,7 +55,7 @@ axis off;
 % Image: prefer craft assets independently of MATLAB path ordering.
 craftRoot = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 filePath = resolveVehicleImage(imageFile, craftRoot);
-axes('Position', [0.15 0.10 0.7 0.33]);  
+axes('Position', imagePosition);
 if isempty(filePath)
     text(0, 0.5, sprintf('Image not found:\n%s', imageFile), ...
         'FontSize', 11, 'Color', 'r', 'FontName', 'Courier', ...
@@ -73,7 +81,7 @@ function filePath = resolveVehicleImage(imageFile, craftRoot)
 filePath = '';
 imageFolder = fileparts(imageFile);
 if isempty(imageFolder)
-    craftTypes = {'AUV', 'USV', 'SHIP'};
+    craftTypes = {'AUV', 'USV', 'SHIP', 'ROV'};
     for k = 1:numel(craftTypes)
         candidate = fullfile(craftRoot, craftTypes{k}, 'models', 'figs', imageFile);
         if exist(candidate, 'file') == 2
