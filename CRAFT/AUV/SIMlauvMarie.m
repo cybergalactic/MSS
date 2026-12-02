@@ -51,7 +51,7 @@ function SIMlauvMarie()
 %   2026-11-14: Add desired depth-rate feedforward to the outer-loop
 %               gradient residual, consistent with SIMremus100.
 
-clear ALOS3D lauvMarie;      % Clear persistent model/controller states
+clear ALOS3D;                % Reset the active waypoint and adaptive estimates
 
 % ==============================================================================
 % SIMULATOR CONFIGURATION
@@ -114,21 +114,12 @@ environment.numDirections = 24;
 RAO_update_period = 0.1;
 rng(1); % Reproducible stochastic wave realization
 
-matFile = resolveHydroVesselFile('LAUV_marie.mat');
-auvData = load(matFile, 'vessel');
-vessel = auvData.vessel;
-
+[~, vessel] = lauvMarie(x, zeros(6,1), Vc, betaVc, vD_c, w0_spectrum);
 [environment, waveModel] = waveInitialization(vessel, environment);
 
 % ==============================================================================
 %% CONTROL SYSTEM CONFIGURATION
 % ==============================================================================
-time_constants_1236 = [50 5 5 5];
-delta_zeta_45 = [0.2 0.2];
-
-vessel = computeManeuveringModel(vessel, w0_spectrum, ...
-    time_constants_1236, delta_zeta_45, 0);
-
 % Setup for depth and heading control
 psi_step = deg2rad(-40);       % Step change in heading angle (rad)
 z_step = 30;                   % Step change in depth, max 1000 m
