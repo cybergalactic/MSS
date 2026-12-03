@@ -16,10 +16,16 @@ Octave; Python and Capytaine are needed only to regenerate them.
 | Capytaine tanker | Tanker for comparison with WAMIT | [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat) |
 | [Otter USV](#otter-usv) | Twin-hull surface craft, 55 kg and 80 kg load conditions | [`otter/otter_55kg.mat`](otter/otter_55kg.mat), [`otter/otter_80kg.mat`](otter/otter_80kg.mat) |
 
-The data use MSS forward-starboard-down body axes and are referenced to the
-center of gravity. The cases demonstrate the Capytaine-to-MSS workflow;
-their hydrodynamic data and dedicated craft models require validation against
-measurements for quantitative vessel-response prediction.
+The data use MSS forward-starboard-down body axes, with `vessel.CO = 'CG'`.
+`vessel.r_bG` and `vessel.r_bB` are 3×1 vectors in metres from `CO` to the
+centers of gravity and buoyancy. At `CO = CG`, `r_bG = [0; 0; 0]` and
+`r_bB = vessel.main.CB(:) - vessel.main.CG(:)`. The positions in `vessel.main`
+are relative to the geometry origin. BlueROV2 and LAUV Marie use the saved
+lever arms for restoring forces and moments.
+
+The cases demonstrate the Capytaine-to-MSS workflow. Their hydrodynamic data
+and dedicated craft models require validation against measurements for
+quantitative vessel-response prediction.
 
 The included vessel MAT-files contain signed mean-drift coefficients in
 `vessel.drift.w` and `vessel.drift.coeff{1:3}`, and complete damping inputs

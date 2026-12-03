@@ -126,6 +126,11 @@ if isempty(vessel)
     matFile = resolveHydroVesselFile('LAUV_marie.mat');
     auvData = load(matFile, 'vessel');
     vessel = auvData.vessel;
+    if ~isfield(vessel, 'r_bG') || ~isfield(vessel, 'r_bB')
+        % Older Capytaine files store the centers relative to the mesh origin.
+        vessel.r_bG = zeros(3,1);
+        vessel.r_bB = vessel.main.CB(:) - vessel.main.CG(:);
+    end
 
     % Viscous damping inputs for the power-based equivalent model
     vessel.powerBased.T_1236 = [50 5 5 5];
@@ -160,7 +165,7 @@ nu_r = nu - nu_c;  % Vessel velocity relative to the current
 % Coriolis-centripetal matrices. The rigid-body representation is independent
 % of the relative linear velocity [u_r, v_r, w_r]'.
 [~, CRB] = rbody(vessel.main.m, ...
-    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu(4:6), [0 0 0]');
+    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu(4:6), vessel.r_bG);
 CA = m2c(vessel.MA, nu_r);
 
 % Augment the linear damping matrix with nonlinear diagonal damping. The
@@ -199,7 +204,7 @@ tau_liftdrag = forceLiftDrag(D_auv, S, CD_0, alpha, U_r);
 
 % Restoring forces and moments
 W = vessel.main.m * constant.g;  B = W;
-g_eta = gvect(W, B, eta(5), eta(4), vessel.main.CG, vessel.main.CB);
+g_eta = gvect(W, B, eta(5), eta(4), vessel.r_bG, vessel.r_bB);
 
 % 6-DOF kinetics in body-fixed FSD coordinates
 nudot = nu_c_dot + vessel.Minv * (tau_ext + tau_crossflow + tau_liftdrag ...

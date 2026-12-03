@@ -48,10 +48,12 @@ Scaling follows the [WAMIT mean-drift normalization](https://www.wamit.com/manua
 multiply nondimensional forces by `rho*g*ULEN` and moments by `rho*g*ULEN^2`
 to obtain coefficients per squared wave amplitude.
 
-The WAMIT body origin is retained, recorded in `vessel.drift.reference`;
-these moments have not been translated to the center of gravity. Capytaine
-exports use their documented CG reference. The saved RAO and drift arrays contain
-one speed case, consistent with `vessel.velocities = 0`.
+`vessel.CO = 'Waterline'` identifies the WAMIT body origin used by the
+matrices, RAOs and drift moments. `vessel.r_bG` and `vessel.r_bB` are 3×1 FSD
+vectors in metres from that origin to the centers of gravity and buoyancy.
+The third components of `vessel.main.CG` and `vessel.main.CB` are heights
+above the keel. The saved RAO and drift arrays contain one speed case,
+consistent with `vessel.velocities = 0`.
 
 The former `vessel.driftfrc.amp` field has been removed from the bundled
 files. `plotWD` uses only the current `vessel.drift` structure. The migration

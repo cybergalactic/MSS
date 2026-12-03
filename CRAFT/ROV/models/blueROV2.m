@@ -35,7 +35,7 @@ function [xdot, vesselOut, B] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectr
 % Author:    Thor I. Fossen
 % Date:      2026-12-02
 
-persistent vessel w0_cached W buoyancy r_bG r_bB B_thruster
+persistent vessel w0_cached W buoyancy B_thruster
 
 % ------------------------------------------------------------------------------
 % PERSISTENT INITIALIZATION
@@ -50,8 +50,11 @@ if isempty(vessel)
 
     W = vessel.main.m * vessel.main.g;
     buoyancy = vessel.main.rho * vessel.main.g * vessel.main.nabla;
-    r_bG = zeros(3,1);
-    r_bB = vessel.main.CB(:) - vessel.main.CG(:); % Move CB from mesh origin to CG
+    if ~isfield(vessel, 'r_bG') || ~isfield(vessel, 'r_bB')
+        % Older Capytaine files store the centers relative to the mesh origin.
+        vessel.r_bG = zeros(3,1);
+        vessel.r_bB = vessel.main.CB(:) - vessel.main.CG(:);
+    end
 
     % Thruster centers and horizontal angle estimated from the source STL
     % of the MSS-Capytaine blueROV2_stl case. Use symmetric port and starboard
@@ -92,7 +95,7 @@ nu_r = nu - nu_c;
 % NONLINEAR 6-DOF EQUATIONS OF MOTION
 % ------------------------------------------------------------------------------
 [~, CRB] = rbody(vessel.main.m, ...
-    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu2, r_bG);
+    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu2, vessel.r_bG);
 CA = m2c(vessel.MA, nu_r);
 
 % Quadratic rotational damping in roll, pitch, and yaw.
@@ -102,7 +105,7 @@ for i = 4:6
     D_nonlinear(i,i) = vessel.D(i,i) * (1 + kappa(i-3) * abs(nu_r(i)));
 end
 
-g_eta = gvect(W, buoyancy, eta(5), eta(4), r_bG, r_bB);
+g_eta = gvect(W, buoyancy, eta(5), eta(4), vessel.r_bG, vessel.r_bB);
 nudot = nu_c_dot + vessel.Minv * (tau_ext ...
     - (CRB + CA + D_nonlinear) * nu_r - g_eta);
 

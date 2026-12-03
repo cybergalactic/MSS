@@ -70,6 +70,8 @@ function vessel = wamit2vessel(filename,T_draught,Lpp,Boa,plot_flag, ...
 %    vessel.B(6,6,freqno,velno):          damping matrix
 %    vessel.C(6,6,freqno,velno):          spring stiffness matrix
 %    vessel.MRB(6,6):                     rigid-body mass matrix
+%    vessel.CO:                           'Waterline' (WAMIT body origin)
+%    vessel.r_bG, vessel.r_bB:            3x1 FSD vectors from CO to CG and CB (m)
 %    vessel.powerBased:                  Damping inputs and reference spectrum;
 %                                        no cached equivalent matrices.
 %
@@ -189,6 +191,7 @@ vessel.main.name  = vesselfile;
 vessel.main.T     = T_draught;
 vessel.main.B     = Boa;
 vessel.main.Lpp   = Lpp;
+vessel.CO         = 'Waterline';
 vessel.velocities = 0;
 vessel.headings   = (pi/180)*(0:10:180);
 Nheadings         = length(vessel.headings);
@@ -401,10 +404,12 @@ if exist([filename '.out'])
             
         end
 
-        % CG and CB
+        % Store FSD lever arms from the waterline origin. The main structure
+        % retains the legacy vertical positions measured upward from the keel.
         if  strfind(txt,'Center of Buoyancy')
             temp = str2num(txt(33:length(txt)));
             C_B = T_gdf.*temp;   % FSD axes
+            vessel.r_bB = C_B(:);
             vessel.main.CB = [C_B(1) C_B(2) T_draught-C_B(3)];
         end
 
@@ -413,8 +418,10 @@ if exist([filename '.out'])
             
             if  FRC_ALT == 2
                 C_G = T_gdf.*temp;   % FSD axes
+                vessel.r_bG = C_G(:);
                 vessel.main.CG = [C_G(1) C_G(2) T_draught-C_G(3)];
             else  % FRC_ALT == 1
+                vessel.r_bG = [0; 0; -VCG];
                 vessel.main.CG = [0 0 T_draught+VCG];
             end
             
