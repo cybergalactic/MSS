@@ -2,13 +2,18 @@ function SIMblueROV2()
 % SIMblueROV2 simulates BlueROV2 with gradient-based depth control and
 % horizontal ALOS waypoint following in an ocean current and directional waves.
 % The controllers command body-fixed heave force and yaw moment. A constant
-% surge force drives the vehicle along the path.
+% surge force drives the vehicle along the path. The requested wrench is
+% allocated to six T200 thrusters using a minimum-norm right inverse.
+% The command is [X_d 0 Z_d 0 0 N_d]' in [X Y Z K M N] order. The allocator
+% uses the five independent axes [1 2 3 4 6]. The applied pitch moment is
+% determined by the full thruster geometry.
 %
 % SIMblueROV2 plots depth and heading tracking, the North-East path, body
-% velocities, Euler angles, and total wave loads. It also displays a vehicle
-% photograph and the main particulars.
+% velocities, Euler angles, total wave loads, and commanded and applied
+% thruster speeds. It also displays a vehicle photograph and particulars.
+% The six figures are arranged in two rows across the screen.
 % Each row of simdata stores:
-%   [z_ref z_d psi_d y_e x' tau' tau_wave1' tau_wave2']
+%   [z_ref z_d psi_d y_e x' tau_cmd' tau_wave1' tau_wave2' rpm_cmd' rpm']
 % The first two columns store the linear depth schedule and the eased depth
 % setpoint. The 12-state x and 6-DOF loads use the order given by blueROV2.
 %
@@ -53,13 +58,27 @@ RAO_update_period = 0.1;             % Wave load update interval (s)
 % ------------------------------------------------------------------------------
 psi = atan2(wpt.pos.y(2) - wpt.pos.y(1), wpt.pos.x(2) - wpt.pos.x(1));
 x = [0.2; zeros(5,1); wpt.pos.x(1); wpt.pos.y(1); depthCommand(1); 0; 0; psi];
-[~, vessel] = blueROV2(x, zeros(6,1), Vc, betaVc, vD_c, environment.w0);
+[~, vessel, B] = blueROV2(x, zeros(6,1), Vc, betaVc, vD_c, environment.w0);
 
 rng(1); % Reproducible wave realization
 [environment, waveModel] = waveInitialization(vessel, environment);
 RAO_update_steps = max(1, round(RAO_update_period / h));
 Vtotal = hypot(Vc, vD_c);
 gammaVc = atan2(vD_c, Vc);
+
+% ------------------------------------------------------------------------------
+% UNCONSTRAINED THRUST ALLOCATION
+% ------------------------------------------------------------------------------
+allocationAxes = [1 2 3 4 6];       % Surge, sway, heave, roll, and yaw
+B_c = B(allocationAxes,:);
+B_inv = B_c' * invQR(B_c * B_c');   % Equal weights on individual thrusts
+
+% Blue Robotics T200 16 V bollard-pull data, September 2019.
+% https://cad.bluerobotics.com/T200-Public-Performance-Data-10-20V-September-2019.xlsx
+k_pos = 0.01466;                    % Forward thrust coefficient (N/(rev/s)^2)
+k_neg = 0.01169;                    % Reverse thrust coefficient (N/(rev/s)^2)
+rpm_min = -3464.7;                  % Measured reverse speed limit (rpm)
+rpm_max = 3533.4;                   % Measured forward speed limit (rpm)
 
 % ------------------------------------------------------------------------------
 % CONTROL SYSTEM CONFIGURATION
@@ -94,7 +113,7 @@ nTimeSteps = length(t);
 z_ref = interp1(depthTime, depthCommand, ...
     min(max(t, depthTime(1)), depthTime(end)), 'linear');
 [z_d, zdot_d] = depthReference(t, depthTime, depthCommand, depthBlendTime);
-simdata = zeros(nTimeSteps, 34);
+simdata = zeros(nTimeSteps, 46);
 
 for i = 1:nTimeSteps
     nu = x(1:6);
@@ -118,7 +137,17 @@ for i = 1:nTimeSteps
     [psi_ref, y_e] = ALOSpsi(eta(1), eta(2), Delta_h, gamma_h, h, R_switch, wpt);
     e_psi = ssa(psi - psi_d);
     tau6 = -Kp_psi * e_psi - Kd_psi * (nu(6) - r_d) - Ki_psi * psi_int;
-    tau = [tau1; 0; tau3; 0; 0; tau6];
+    % Request zero sway and roll. Pitch moment follows from the geometry.
+    tau_cmd = [tau1; 0; tau3; 0; 0; tau6];
+
+    % Invert the signed quadratic thrust law, then clip each RPM command.
+    thrust_cmd = B_inv * tau_cmd(allocationAxes);
+    k = k_pos * ones(6,1);
+    k(thrust_cmd < 0) = k_neg;
+    rpm_cmd = 60 * sign(thrust_cmd) .* sqrt(abs(thrust_cmd) ./ k);
+    rpm = satlim(rpm_cmd, rpm_min, rpm_max);
+    n = rpm / 60;                   % Applied shaft speed (rev/s)
+    tau = B * (k .* n .* abs(n));
 
     % Evaluate first-order and mean wave-drift loads at the vehicle depth.
     if mod(i-1, RAO_update_steps) == 0
@@ -129,7 +158,8 @@ for i = 1:nTimeSteps
         tau_wave2 = waveDriftRAO(waveModel, psi, environment.beta_wave, eta(3));
     end
 
-    simdata(i,:) = [z_ref(i) z_d(i) psi_d y_e x' tau' tau_wave1' tau_wave2'];
+    simdata(i,:) = [z_ref(i) z_d(i) psi_d y_e x' tau_cmd' ...
+        tau_wave1' tau_wave2' rpm_cmd' rpm'];
     if i == nTimeSteps
         break;
     end
@@ -151,8 +181,7 @@ end
 eta = simdata(:,11:16);
 
 figure(1); clf;
-set(gcf, 'Name', 'BlueROV2 Depth and Path Following', 'NumberTitle', 'off', ...
-    'Position', [100 100 900 420]);
+set(gcf, 'Name', 'BlueROV2 Depth and Path Following', 'NumberTitle', 'off');
 subplot(1,2,1);
 plot(t, eta(:,3), 'LineWidth', 1.5);
 hold on;
@@ -186,7 +215,7 @@ plotComponents(3, 'BlueROV2 Body Velocities', t, ...
 angles = rad2deg(eta(:,4:6));
 figure(4); clf;
 set(gcf, 'Name', 'BlueROV2 Euler Angles and Heading Tracking', ...
-    'NumberTitle', 'off', 'Position', [100 100 780 540]);
+    'NumberTitle', 'off');
 subplot(3,1,1);
 plot(t, angles(:,1), 'LineWidth', 1.5);
 ylabel('Roll (deg)');
@@ -207,6 +236,21 @@ plotComponents(5, 'BlueROV2 Total Wave Loads', t, tau_wave, ...
     {'Surge force (N)', 'Sway force (N)', 'Heave force (N)', ...
      'Roll moment (N m)', 'Pitch moment (N m)', 'Yaw moment (N m)'});
 
+figure(6); clf;
+set(gcf, 'Name', 'BlueROV2 Thruster Speeds', 'NumberTitle', 'off');
+for j = 1:6
+    subplot(3,2,j);
+    plot(t, simdata(:,40+j), t, simdata(:,34+j), '--', 'LineWidth', 1.5);
+    ylabel(sprintf('Thruster %d (rpm)', j));
+    if j == 1
+        legend('Applied', 'Commanded');
+    end
+    if j >= 5
+        xlabel('Time (s)');
+    end
+    grid on;
+end
+
 vehicleData = { ...
     'Length', sprintf('%.3f m', vessel.main.Lpp), ...
     'Width', sprintf('%.3f m', vessel.main.B), ...
@@ -217,6 +261,21 @@ vehicleData = { ...
     'Hydrodynamic model', 'MSS-Capytaine', ...
     'Photo credit', 'Blue Robotics'};
 displayVehicleData('BlueROV2', vehicleData, 'BlueROV2-Iso.png', 2, true);
+
+% Tile the complete windows, including their frames, on the primary screen.
+figureLeft = [0.01 0.34 0.67];
+figureBottom = [0.50 0.04];
+for figNo = 1:6
+    col = mod(figNo - 1, 3) + 1;
+    row = floor((figNo - 1) / 3) + 1;
+    fig = findall(0, 'Type', 'figure', 'Number', figNo);
+    set(fig, 'WindowStyle', 'normal');
+    if isprop(fig, 'WindowState')
+        set(fig, 'WindowState', 'normal');
+    end
+    set(fig, 'Units', 'normalized', ...
+        'OuterPosition', [figureLeft(col) figureBottom(row) 0.32 0.44]);
+end
 
 end
 
@@ -241,8 +300,7 @@ end
 function plotComponents(figNo, figureName, t, signals, labels)
 % Put translational components on the left and rotational ones on the right.
 figure(figNo); clf;
-set(gcf, 'Name', figureName, 'NumberTitle', 'off', ...
-    'Position', [100 100 900 560]);
+set(gcf, 'Name', figureName, 'NumberTitle', 'off');
 panels = [1 3 5 2 4 6];
 for dof = 1:6
     subplot(3,2,panels(dof));
