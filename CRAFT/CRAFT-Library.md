@@ -218,21 +218,36 @@ parameters, controls, guidance, and wave-depth behavior.
 ### BlueROV2
 
 Run `SIMblueROV2` to follow horizontal waypoints with ALOS heading guidance
-and track depth with gradient-based heave control. The simulation applies
-surge and heave forces and a yaw moment directly at the CG. Roll and pitch
-are passive. The depth setpoint uses eased transitions and supplies its
-rate directly to the heave controller.
+and track depth with gradient-based heave control. The depth setpoint uses
+eased transitions and supplies its rate directly to the heave controller.
+
+The third output of `blueROV2` is the constant `6 × 6` input matrix `B` for
+the six fixed thrusters. The geometry uses lever arms and horizontal
+thruster angles estimated from the source CAD. The simulator uses a right
+inverse of the surge, sway, heave, roll, and yaw rows to minimize the sum of
+squared thruster forces. The command is `[X_d 0 Z_d 0 0 N_d]'` in
+`[X Y Z K M N]` order. The sway-force and roll-moment targets are zero.
+Roll responds passively to disturbances and to any residual moment after
+thruster saturation. The geometry couples the pitch moment to surge and
+heave through their offsets from the CG.
+
+Each force command is converted to signed RPM using separate forward and
+reverse quadratic thrust coefficients fitted to the T200 bollard-pull
+data at 16 V. The simulator clips each RPM command to the corresponding
+limit and computes the applied wrench from the clipped speeds.
+[Blue Robotics T200 performance data](https://cad.bluerobotics.com/T200-Public-Performance-Data-10-20V-September-2019.xlsx)
 
 In the default run, the vehicle descends from 1.4 m to 6 m, holds depth,
 then ascends to 2.3 m. The environment combines a three-component current
 and directional JONSWAP waves with `Hs = 0.20` m and `w0 = 3` rad/s. The
 simulation attenuates first-order wave loads and mean drift below the 1 m
 RAO reference depth. In the default Octave run, RMS heave wave force drops
-from 2.73 N at 1.4 m (2–13 s) to 0.072 N near 6 m (130–144 s).
+from 2.73 N at 1.4 m (2–13 s) to 0.059 N near 6 m (130–144 s).
 
 The figures show the six total wave loads, six body velocities, Euler
 angles, depth and heading against their setpoints, the North-East path,
-and a Blue Robotics photograph with vehicle particulars.
+commanded and applied RPM for each thruster, and a Blue Robotics photograph
+with vehicle particulars.
 
 Edit the `USER INPUTS` section to change the waypoints, depth commands, or
 environment. [Simulation source](ROV/SIMblueROV2.m)
