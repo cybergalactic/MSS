@@ -42,7 +42,7 @@ wpt.pos.x = [0  0   9  16  16];      % North waypoints (m)
 wpt.pos.y = [0  9  19  19   0];      % East waypoints (m)
 depthTime = [0 20 105 150 220];      % Depth command breakpoints (s)
 depthCommand = [1.4 1.4 6 6 2.3];    % Shallow, descend, hold, and ascend (m)
-depthBlendTime = 6;                   % Positive depth-rate blend duration (s)
+depthBlendTime = 6;                  % Positive depth-rate blend duration (s)
 
 Vc = 0.06;                           % Horizontal current speed (m/s)
 betaVc = deg2rad(30);                % Current direction in NED (rad)
