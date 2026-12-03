@@ -59,7 +59,7 @@ the [HYDRO](#hydro) catalog.
 .../MSS/CRAFT/
 
 ```matlab
-SIMblueROV2     % Simulate BlueROV2 with gradient depth control, ALOS, currents, and wave loads
+SIMblueROV2     % Simulate BlueROV2 with gradient depth control, ALOS, and T200 thruster allocation
 SIMclarke83     % Simulate a generic ship model characterized by L, B, and T under PD control.
 SIMdsrv         % Simulate DSRV.m with an autopilot for depth control using successive-loop closure.
 SIMeelume       % Simulate the Eelume snake robot with base-pose and joint control in a current
@@ -84,7 +84,7 @@ SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 .../MSS/CRAFT/
 
 ```matlab
-blueROV2        % Unified 6-DOF BlueROV2 model with direct force/moment inputs at CG
+blueROV2        % Unified 6-DOF BlueROV2 model with a six-thruster input matrix
 clarke83        % Linear maneuvering model parametrized using (L,B,T) found from linear regression of model tests (Clarke et al. 1983)
 container       % Nonlinear maneuvering model of a high-speed container ship, L = 175 m, including roll (Son and Nomoto 1982)
 DSRV            % Deep Submergence Rescue Vehicle (DSRV), L = 5.0 m (Healey 1992)
