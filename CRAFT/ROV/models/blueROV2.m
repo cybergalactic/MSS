@@ -1,7 +1,7 @@
-function [xdot, vesselOut] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
+function [xdot, vesselOut, B] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
 % blueROV2  Unified 6-DOF seakeeping and maneuvering model for BlueROV2.
 %
-% [xdot, vessel] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
+% [xdot, vessel, B] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
 %   x = [u v w p q r north east down phi theta psi]' is the state in
 %       forward-starboard-down body axes and NED coordinates (SI units).
 %   tau_ext = [X Y Z K M N]' contains the applied forces and moments at CG
@@ -10,6 +10,9 @@ function [xdot, vesselOut] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
 %       (rad), and positive-down vertical current velocity (m/s).
 %   w0_spectrum is the PM frequency parameter (rad/s) used for the
 %       power-based reduction. It defaults to 1 rad/s if omitted or empty.
+%   B maps six signed thruster forces (N) to the applied wrench at CG.
+%       Thrusters 1, 3, and 5 are starboard, and 2, 4, and 6 are port.
+%       The pairs are front horizontal, rear horizontal, and vertical.
 %
 % The MSS-Capytaine export is referenced to the center of gravity (CO = CG).
 % The viscous-damping inputs come from the MAT-file. The equivalent matrices
@@ -32,7 +35,7 @@ function [xdot, vesselOut] = blueROV2(x, tau_ext, Vc, betaVc, vD_c, w0_spectrum)
 % Author:    Thor I. Fossen
 % Date:      2026-12-02
 
-persistent vessel w0_cached W B r_bG r_bB
+persistent vessel w0_cached W buoyancy r_bG r_bB B_thruster
 
 % ------------------------------------------------------------------------------
 % PERSISTENT INITIALIZATION
@@ -46,9 +49,24 @@ if isempty(vessel)
     vessel = rovData.vessel;
 
     W = vessel.main.m * vessel.main.g;
-    B = vessel.main.rho * vessel.main.g * vessel.main.nabla;
+    buoyancy = vessel.main.rho * vessel.main.g * vessel.main.nabla;
     r_bG = zeros(3,1);
     r_bB = vessel.main.CB(:) - vessel.main.CG(:); % Move CB from mesh origin to CG
+
+    % Thruster centers and horizontal angle estimated from the source STL
+    % of the MSS-Capytaine blueROV2_stl case. Use symmetric port and starboard
+    % positions in FSD axes and shift the moment reference to CG.
+    thrusterPosition = [ ...
+        0.1558  0.1558 -0.1535 -0.1535  0.0092  0.0092
+        0.0867 -0.0867  0.0850 -0.0850  0.1109 -0.1109
+        0.0117  0.0117  0.0117  0.0117 -0.0768 -0.0768];
+    r_bT = thrusterPosition - vessel.main.CG(:);
+    c = cosd(48);
+    s = sind(48);
+    direction = [-c -c  c  c  0  0
+                  s -s  s -s  0  0
+                  0  0  0  0  1  1];
+    B_thruster = [direction; cross(r_bT, direction, 1)];
 end
 if ~isequal(w0_spectrum, w0_cached)
     vessel = computeManeuveringModel(vessel, w0_spectrum, ...
@@ -56,6 +74,7 @@ if ~isequal(w0_spectrum, w0_cached)
     w0_cached = w0_spectrum;
 end
 vesselOut = vessel;
+B = B_thruster;
 
 % ------------------------------------------------------------------------------
 % CURRENT AND RELATIVE VELOCITY
@@ -83,7 +102,7 @@ for i = 4:6
     D_nonlinear(i,i) = vessel.D(i,i) * (1 + kappa(i-3) * abs(nu_r(i)));
 end
 
-g_eta = gvect(W, B, eta(5), eta(4), r_bG, r_bB);
+g_eta = gvect(W, buoyancy, eta(5), eta(4), r_bG, r_bB);
 nudot = nu_c_dot + vessel.Minv * (tau_ext ...
     - (CRB + CA + D_nonlinear) * nu_r - g_eta);
 
