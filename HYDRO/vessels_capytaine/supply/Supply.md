@@ -14,8 +14,8 @@ Stored damping inputs are `T_126 = [6.4 2.4 3.3]` s and
 Pierson–Moskowitz spectrum in Fossen (2025), Eq. (7), with `omega_p = 1.0`
 rad/s by default.
 
-Select **Supply vessel (82.8 m)** under **Capytaine** in `SIMhydroVessel`, or
-load the file directly:
+Run `checkHydroVessel('supply.mat')` to inspect the vessel file. To plot the
+additional viscous damping, run:
 
 ```matlab
 load(resolveHydroVesselFile('supply.mat'), 'vessel');

@@ -1,7 +1,6 @@
 function cfg = hydroVesselConfig(matFile, useGenericDefaults)
-% cfg = hydroVesselConfig(matFile,useGenericDefaults) returns draft
-% simulation, environment,
-% controller, and damping parameters for the hydrodynamic vessel data file
+% cfg = hydroVesselConfig(matFile,useGenericDefaults) returns default
+% simulation, environment, controller, and damping parameters for the file
 % matFile. Common defaults are defined first and vessel-specific values are
 % applied afterwards. Damping inputs are loaded from vessel.powerBased in
 % the MAT-file for both Capytaine and WAMIT vessels.
@@ -9,11 +8,11 @@ function cfg = hydroVesselConfig(matFile, useGenericDefaults)
 % Input:
 %   matFile: Vessel data filename, for example 'supply.mat'
 %   useGenericDefaults: Optional logical flag for a custom MAT-file. When
-%                      true, editable conservative defaults are used instead
+%                      true, generic defaults are used instead
 %                      of a named vessel preset.
 %
 % Output:
-%   cfg: Configuration structure used by guiSIMhydroVessel and SIMhydroVessel
+%   cfg: Configuration structure used by SIMhydroVessel
 %
 % Author:    Thor I. Fossen
 % Date:      2026-10-04
@@ -55,7 +54,7 @@ cfg.environment.numFreqIntervals = 100;
 cfg.environment.numDirections = 24;
 
 % Generic simulation and initial-state defaults. Named vessels override
-% these values below, while a custom vessel presents them directly in the GUI.
+% these values below. Set case-specific overrides in your simulator.
 cfg.simulation.T_final = 180;
 cfg.simulation.h = 0.02;
 cfg.initial.nu = zeros(6,1);

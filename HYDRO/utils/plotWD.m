@@ -1,4 +1,4 @@
-function plotWD(vessel,x_axis,velno)
+function plotWD(vessel,x_axis,velno,targetFigure)
 % plotWD plots signed mean wave-drift coefficients in surge, sway and yaw.
 % Uses the current vessel.drift.w/coeff structure.
 % Coefficients are loads per squared incident-wave amplitude. Moments retain
@@ -14,6 +14,7 @@ function plotWD(vessel,x_axis,velno)
 %    vessel: MSS vessel structure
 %    x_axis {'rads','s','hz'}
 %    velno  (optionally): speed number
+%    targetFigure: Optional plot figure.
 %
 % Author:    Thor I. Fossen
 % Date:      2007-06-27
@@ -24,9 +25,9 @@ if nargin < 2
 end
 if nargin < 3
     velno = 1;
-elseif nargin > 3
-    disp('Error: wrong number of input arguments')
-    return
+end
+if nargin < 4
+    targetFigure = 100;
 end
 
 if isfield(vessel,'drift') && isstruct(vessel.drift) && ...
@@ -53,7 +54,6 @@ if ~any(strcmp(x_axis, {'rads','s','hz'}))
     error('x_axis must be rads, s or hz.');
 end
 txt   = 'Signed mean wave-drift coefficient:';
-figno = 100;
 ytxt11 = 'kN/m^2';
 ytxt12 = 'kNm/m^2';
 S1 = 1/1000;     % amp (N)  1-3 scaling
@@ -66,7 +66,10 @@ if dim(2) ~= 36
 end
 
 % Surge
-figure(figno)
+figure(targetFigure)
+if nargin >= 4
+    clf;
+end
 arg = S1*amp{1}(:,:,velno);
 
 if strcmp(x_axis,'rads')

@@ -1,9 +1,7 @@
-function [vessel, cfg] = guiSIMhydroVessel()
-% [vessel,cfg] = guiSIMhydroVessel() displays the hydrodynamic vessel
-% model test options. Load an MSS-Capytaine vessel MAT-file for a quick test,
-% or select bundled Capytaine and WAMIT data. Selecting a vessel
-% loads its defaults from hydroVesselConfig. Running returns the vessel data and the edited
-% configuration structure. Closing the window returns empty outputs.
+function guiSIMhydroVessel(runSimulation)
+% guiSIMhydroVessel(runSimulation) opens the hydrodynamic vessel setup.
+% Run simulation passes the vessel and the edited settings to the callback.
+% The setup stays open so another run can use the same or revised settings.
 %
 % Author:    Thor I. Fossen
 % Date:      2026-10-04
@@ -13,312 +11,274 @@ function [vessel, cfg] = guiSIMhydroVessel()
 %   2026-10-07 Added loading of custom MSS-compatible vessel MAT-files.
 %   2026-10-24 Emphasize custom model testing; keep demonstration/imported
 %              cases and use SIMlauvMarie for the dedicated LAUV model.
+%   2026-12-03 Open an MSS-Capytaine case or a standalone MAT-file.
 
-defaultMatFile = resolveHydroVesselFile('LAUV_marie.mat');
-cfg = hydroVesselConfig(defaultMatFile, true);
-vessel = [];
-accepted = false;
-selectedMatFile = defaultMatFile;
-useGenericDefaults = true;
-previousSelectedRadio = [];
-customStartFile = defaultMatFile;
+selectedMatFile = '';
+selectedConfigFile = '';
+hydroFigures = cell(1, 7);
+hydroPath = fileparts(fileparts(mfilename('fullpath')));
+customStartFile = [hydroPath filesep];
 
-f = figure('Position', [120, 60, 1200, 820], ...
-    'Name', 'Hydrodynamic Model Test Tool', ...
+f = figure('Position', [120, 60, 1084, 532], ...
+    'Name', 'Hydrodynamic vessel simulation', ...
     'MenuBar', 'none', ...
     'NumberTitle', 'off', ...
     'Resize', 'off', ...
-    'WindowStyle', 'modal', ...
-    'CloseRequestFcn', @onCancel);
+    'WindowStyle', 'normal', ...
+    'CloseRequestFcn', @onClose);
 
-% Custom MAT-file loading, followed by bundled solver data.
-bgVessel = uibuttongroup('Parent', f, ...
+% Vessel file selection and inspection.
+pVessel = uipanel('Parent', f, ...
     'Units', 'pixels', ...
-    'Position', [15 455 365 350], ...
-    'Title', 'Load and test hydrodynamic data', ...
+    'Position', [12 330 342 190], ...
+    'Title', 'Vessel data', ...
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
-radioCustom = addRadio(bgVessel, 'Custom: LAUV_marie.mat', '__custom__', ...
-    [20 292 325 26], 1);
-uicontrol('Parent', bgVessel, ...
+buttonLoad = uicontrol('Parent', pVessel, ...
     'Style', 'pushbutton', ...
-    'String', 'Load vessel MAT-file...', ...
-    'Position', [20 252 325 34], ...
+    'String', 'Open vessel...', ...
+    'Position', [14 136 312 30], ...
     'FontSize', 10, ...
     'FontWeight', 'bold', ...
-    'Callback', @onBrowseCustom);
-addText(bgVessel, ...
-    {'Find MAT-files in MSS-Capytaine:', ...
-    'vessels_capytaine/<vessel_format>/', ...
-    'Select the vessel MAT-file to test its hydrodynamics.'}, ...
-    [20 190 325 55], 'normal');
-
-addText(bgVessel, 'Capytaine', [10 163 175 22], 'bold');
-addRadio(bgVessel, 'Test ship', 'testShip.mat', ...
-    [20 137 175 26], 0);
-addRadio(bgVessel, 'Supply vessel (82.8 m)', 'supply.mat', [20 111 175 26], 0);
-radioS175 = addRadio(bgVessel, 'S175 container ship', 's175.mat', ...
-    [20 85 175 26], 0);
-try
-    resolveHydroVesselFile('s175.mat');
-catch
-    set(radioS175, 'String', 'S175 (MAT-file pending)', 'Enable', 'off');
-end
-addText(bgVessel, 'WAMIT', [190 163 150 22], 'bold');
-addRadio(bgVessel, 'Tanker', 'tanker.mat', [200 137 145 26], 0);
-addRadio(bgVessel, 'FPSO', 'fpso.mat', [200 111 145 26], 0);
-addRadio(bgVessel, 'Semisubmersible', 'semisub.mat', [200 85 150 26], 0);
-previousSelectedRadio = radioCustom;
+    'Callback', @onBrowseVessel);
+textStatus = addText(pVessel, ...
+    {'Open an MSS-Capytaine config.json'; 'or a standalone vessel MAT-file.'}, ...
+    [14 86 312 45], 'normal');
+buttonGeometry = uicontrol('Parent', pVessel, ...
+    'Style', 'pushbutton', ...
+    'String', 'View geometry', ...
+    'Position', [14 51 151 28], ...
+    'FontSize', 10, ...
+    'Enable', 'off', ...
+    'Callback', @onViewGeometry);
+buttonHydrodynamics = uicontrol('Parent', pVessel, ...
+    'Style', 'pushbutton', ...
+    'String', 'Plot hydrodynamics', ...
+    'Position', [175 51 151 28], ...
+    'FontSize', 10, ...
+    'Enable', 'off', ...
+    'Interruptible', 'off', ...
+    'BusyAction', 'cancel', ...
+    'Callback', @onPlotHydrodynamics);
+buttonCheck = uicontrol('Parent', pVessel, ...
+    'Style', 'pushbutton', ...
+    'String', 'Check MAT-file', ...
+    'Position', [14 8 101 28], ...
+    'FontSize', 10, ...
+    'Enable', 'off', ...
+    'Callback', @onCheckFile);
+buttonRun = uicontrol('Parent', pVessel, ...
+    'Style', 'pushbutton', ...
+    'String', 'Run simulation', ...
+    'Position', [125 8 120 28], ...
+    'FontSize', 10, ...
+    'FontWeight', 'bold', ...
+    'Enable', 'off', ...
+    'Interruptible', 'off', ...
+    'BusyAction', 'cancel', ...
+    'Callback', @onRun);
+uicontrol('Parent', pVessel, ...
+    'Style', 'pushbutton', ...
+    'String', 'Close', ...
+    'Position', [255 8 71 28], ...
+    'FontSize', 10, ...
+    'Callback', @onClose);
 
 % Environmental parameters
 pEnvironment = uipanel('Parent', f, ...
     'Units', 'pixels', ...
-    'Position', [395 455 360 350], ...
+    'Position', [12 12 342 306], ...
     'Title', 'Environment', ...
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
-addText(pEnvironment, 'Wave spectrum', [15 295 190 22], 'normal');
+addText(pEnvironment, 'Wave spectrum', [15 251 173 22], 'normal');
 popupSpectrum = uicontrol('Parent', pEnvironment, ...
     'Style', 'popupmenu', ...
     'String', {'Modified PM', 'JONSWAP', 'Torsethaugen'}, ...
-    'Position', [220 295 120 25], ...
+    'Position', [205 251 120 25], ...
     'FontSize', 10);
 
 checkboxSpreading = uicontrol('Parent', pEnvironment, ...
     'Style', 'checkbox', ...
     'String', 'Enable directional spreading', ...
-    'Position', [15 264 240 25], ...
+    'Position', [15 219 240 25], ...
     'FontSize', 10);
 
-editHs = addEdit(pEnvironment, 'Significant wave height Hs (m)', 230, 220, 110);
-editW0 = addEdit(pEnvironment, 'Peak frequency w0 (rad/s)', 198, 220, 110);
-editBetaWave = addEdit(pEnvironment, 'Wave direction (deg)', 166, 220, 110);
-editVc = addEdit(pEnvironment, 'Current speed Vc (m/s)', 134, 220, 110);
-editBetaVc = addEdit(pEnvironment, 'Current direction (deg)', 102, 220, 110);
-editNumFreq = addEdit(pEnvironment, 'Frequency intervals (> 50)', 70, 220, 110);
-editNumDirections = addEdit(pEnvironment, 'Wave directions (> 15)', 38, 220, 110);
+editHs = addEdit(pEnvironment, 'Significant wave height Hs (m)', 189, 190, 120);
+editW0 = addEdit(pEnvironment, 'Peak frequency w0 (rad/s)', 161, 190, 120);
+editBetaWave = addEdit(pEnvironment, 'Wave direction (deg)', 133, 190, 120);
+editVc = addEdit(pEnvironment, 'Current speed Vc (m/s)', 105, 190, 120);
+editBetaVc = addEdit(pEnvironment, 'Current direction (deg)', 77, 190, 120);
+editNumFreq = addEdit(pEnvironment, 'Frequency intervals (> 50)', 49, 190, 120);
+editNumDirections = addEdit(pEnvironment, 'Wave directions (> 15)', 21, 190, 120);
 
 % Simulation and initial state
 pSimulation = uipanel('Parent', f, ...
     'Units', 'pixels', ...
-    'Position', [770 455 415 350], ...
+    'Position', [366 274 360 246], ...
     'Title', 'Simulation and initial state', ...
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
-editTFinal = addEdit(pSimulation, 'Simulation time (s)', 295, 195, 195);
-editH = addEdit(pSimulation, 'Integration step h (s)', 263, 195, 195);
-addText(pSimulation, ...
-    sprintf('RAO update period: %g s (fixed)', cfg.RAO_update_period), ...
-    [15 231 385 22], 'normal');
-editChangeTime = addEdit(pSimulation, 'Setpoint change time (s)', 199, 195, 195);
+editTFinal = addEdit(pSimulation, 'Simulation time (s)', 198, 171, 156);
+editH = addEdit(pSimulation, 'Integration step h (s)', 166, 171, 156);
+textRAOUpdate = addText(pSimulation, '', ...
+    [15 138 327 22], 'normal');
+editChangeTime = addEdit(pSimulation, 'Setpoint change time (s)', 110, 171, 156);
 editEta0 = addEdit(pSimulation, ...
-    'eta = [xn yn zn theta psi]', 150, 195, 195);
-addText(pSimulation, 'Positions in m; angles in deg', ...
-    [15 125 195 20], 'normal');
+    'eta = [xn yn zn phi theta psi]', 78, 171, 156);
+addText(pSimulation, 'Positions in m, angles in deg', ...
+    [15 54 327 20], 'normal');
 editNu0 = addEdit(pSimulation, ...
-    'nu = [u v w p q r]', 92, 195, 195);
-addText(pSimulation, 'Linear velocities in m/s; angular rates in rad/s', ...
-    [15 60 385 22], 'normal');
+    'nu = [u v w p q r]', 27, 171, 156);
+addText(pSimulation, 'Linear velocities in m/s, angular rates in rad/s', ...
+    [15 5 327 20], 'normal');
 
 % Controller parameters
 pControl = uipanel('Parent', f, ...
     'Units', 'pixels', ...
-    'Position', [15 5 740 440], ...
+    'Position', [366 12 706 250], ...
     'Title', 'Control system', ...
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
-addText(pControl, 'Control system', [15 365 100 22], 'bold');
-addText(pControl, ...
-    'The displayed controller gains are editable starting values.', ...
-    [315 365 405 22], 'normal');
+addText(pControl, 'Controller', [15 204 100 22], 'bold');
 controlLabels = {'DP control system', 'Heading autopilot'};
 controlModes = {'DPsystem', 'headingAutopilot'};
 popupControl = uicontrol('Parent', pControl, ...
     'Style', 'popupmenu', ...
     'String', controlLabels, ...
-    'Position', [120 365 180 25], ...
+    'Position', [120 204 180 25], ...
     'FontSize', 10);
 
 pDP = uipanel('Parent', pControl, ...
     'Units', 'pixels', ...
-    'Position', [10 10 350 340], ...
+    'Position', [12 10 334 184], ...
     'Title', 'Dynamic positioning', ...
     'FontSize', 11, ...
     'FontWeight', 'bold');
 
-editEtaRef = addEdit(pDP, 'Initial eta_ref [x y psi]', 285, 175, 150);
-editEtaRefAfter = addEdit(pDP, 'After change [x y psi]', 245, 175, 150);
-addText(pDP, 'Positions in m; heading in deg', [15 218 315 20], 'normal');
-editDPWn = addEdit(pDP, 'wn [x y psi] (rad/s)', 180, 175, 150);
-editDPZeta = addEdit(pDP, 'zeta [x y psi]', 140, 175, 150);
-editTf = addEdit(pDP, 'Setpoint filter T_f (s)', 100, 175, 150);
+editEtaRef = addEdit(pDP, 'Initial eta_ref [x y psi]', 137, 160, 143);
+editEtaRefAfter = addEdit(pDP, 'After change [x y psi]', 110, 160, 143);
+addText(pDP, 'Positions in m, heading in deg', [15 86 303 20], 'normal');
+editDPWn = addEdit(pDP, 'wn [x y psi] (rad/s)', 61, 160, 143);
+editDPZeta = addEdit(pDP, 'zeta [x y psi]', 34, 160, 143);
+editTf = addEdit(pDP, 'Setpoint filter T_f (s)', 7, 160, 143);
 
 pHeading = uipanel('Parent', pControl, ...
     'Units', 'pixels', ...
-    'Position', [375 10 350 340], ...
+    'Position', [358 10 334 184], ...
     'Title', 'Heading autopilot', ...
     'FontSize', 11, ...
     'FontWeight', 'bold');
 
-editPsiRef = addEdit(pHeading, 'Initial heading (deg)', 285, 175, 150);
-editPsiRefAfter = addEdit(pHeading, 'Heading after change (deg)', 245, 175, 150);
-editRMax = addEdit(pHeading, 'Maximum yaw rate (deg/s)', 205, 175, 150);
-editHeadingWn = addEdit(pHeading, 'Natural frequency (rad/s)', 165, 175, 150);
-editHeadingZeta = addEdit(pHeading, 'Relative damping ratio', 125, 175, 150);
-editTauX = addEdit(pHeading, 'Constant surge force (N)', 85, 175, 150);
+editPsiRef = addEdit(pHeading, 'Initial heading (deg)', 137, 160, 143);
+editPsiRefAfter = addEdit(pHeading, 'Heading after change (deg)', 111, 160, 143);
+editRMax = addEdit(pHeading, 'Maximum yaw rate (deg/s)', 85, 160, 143);
+editHeadingWn = addEdit(pHeading, 'Natural frequency (rad/s)', 59, 160, 143);
+editHeadingZeta = addEdit(pHeading, 'Relative damping ratio', 33, 160, 143);
+editTauX = addEdit(pHeading, 'Constant surge force (N)', 7, 160, 143);
 
 % Damping parameters
 pDamping = uipanel('Parent', f, ...
     'Units', 'pixels', ...
-    'Position', [770 175 415 270], ...
+    'Position', [738 331 334 189], ...
     'Title', 'Viscous damping', ...
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
-editAperiodicDamping = addEdit(pDamping, 'Aperiodic damping parameters', ...
-    205, 220, 170);
+editAperiodicDamping = addEdit(pDamping, 'Aperiodic damping', ...
+    137, 160, 143);
 textAperiodicDamping = addText(pDamping, 'T_126 [s]: [surge sway yaw]', ...
-    [15 180 250 20], 'normal');
+    [15 114 303 20], 'normal');
 editDeltaZeta = addEdit(pDamping, 'Damping ratio increase', ...
-    140, 220, 170);
+    86, 160, 143);
 textDeltaZeta = addText(pDamping, 'delta_zeta_345: [heave roll pitch]', ...
-    [15 115 250 20], 'normal');
+    [15 63 303 20], 'normal');
 editNonlinear456 = addEdit(pDamping, 'Quadratic damping factors', ...
-    75, 220, 170);
+    35, 160, 143);
 addText(pDamping, 'kappa_456: [roll pitch yaw]', ...
-    [15 50 250 20], 'normal');
-addText(pDamping, ...
-    'Vessel defaults are reloaded when another craft is selected.', ...
-    [15 10 380 25], 'normal');
+    [15 12 303 20], 'normal');
 
-% Current selection and next action
-textStatus = addText(f, ...
-    {'Loaded: LAUV_marie.mat (generic model test)', ...
-    'Load another MAT-file or review settings, then run.'}, ...
-    [770 108 415 58], 'bold');
+settings = findobj([pEnvironment pSimulation pControl pDamping], 'Type', 'uicontrol');
+set(settings, 'Enable', 'off');
+matControls = [buttonCheck; buttonHydrodynamics; buttonRun; settings(:)];
 
-% Dialog buttons
-uicontrol('Parent', f, ...
-    'Style', 'pushbutton', ...
-    'String', 'Run simulation', ...
-    'FontSize', 11, ...
-    'FontWeight', 'bold', ...
-    'Position', [865 52 145 42], ...
-    'Callback', @onOK);
-
-uicontrol('Parent', f, ...
-    'Style', 'pushbutton', ...
-    'String', 'Cancel', ...
-    'FontSize', 11, ...
-    'Position', [1025 55 100 38], ...
-    'Callback', @onCancel);
-
-populateControls(cfg);
-uiwait(f);
-
-if ishandle(f)
-    delete(f);
-end
-
-if ~accepted
-    vessel = [];
-    cfg = [];
-end
-
-    function radio = addRadio(parent, label, tag, position, value)
-        radio = uicontrol('Parent', parent, ...
-            'Style', 'radiobutton', ...
-            'String', label, ...
-            'Tag', tag, ...
-            'Value', value, ...
-            'Position', position, ...
-            'FontSize', 10, ...
-            'Callback', @onVesselChanged);
-    end
-
-    function onVesselChanged(source, ~)
-        if get(source, 'Value') ~= 1
-            return
-        end
-
-        if strcmp(get(source, 'Tag'), '__custom__')
-            chooseCustomFile(source);
-            return
-        end
-
-        try
-            newMatFile = get(source, 'Tag');
-            newCfg = hydroVesselConfig(newMatFile);
-            populateControls(newCfg);
-            selectedMatFile = newMatFile;
-            useGenericDefaults = false;
-            previousSelectedRadio = source;
-            cfg = newCfg;
-            set(f, 'Name', 'Hydrodynamic Model Test Tool');
-            set(textStatus, 'String', ...
-                {['Selected: ', get(source, 'String')], ...
-                'Review settings, then run.'});
-        catch exception
-            restorePreviousSelection(source);
-            errordlg(exception.message, 'Unable to load vessel', 'modal');
-        end
-    end
-
-    function onBrowseCustom(~, ~)
-        chooseCustomFile(radioCustom);
-    end
-
-    function chooseCustomFile(source)
+    function onBrowseVessel(~, ~)
         [fileName, pathName] = uigetfile( ...
-            {'*.mat', 'MAT-files (*.mat)'}, ...
-            'Load vessel MAT-file from MSS-Capytaine', ...
+            {'*.json;*.mat', 'Vessel data (*.json, *.mat)'; ...
+             '*.json', 'MSS-Capytaine case (*.json)'; ...
+             '*.mat', 'Vessel MAT-file (*.mat)'}, ...
+            'Open vessel', ...
             customStartFile);
+        if ~ishandle(f)
+            return;
+        end
+        figure(f);
         if isequal(fileName, 0)
-            restorePreviousSelection(source);
             return
         end
 
         try
-            matPath = fullfile(pathName, fileName);
-            loadHydroVesselFile(matPath);
-            newCfg = hydroVesselConfig(matPath, true);
-            populateControls(newCfg);
-
-            selectRadio(radioCustom);
-            set(radioCustom, 'String', ['Custom: ', fileName]);
+            selection = fullfile(pathName, fileName);
+            [~, ~, extension] = fileparts(selection);
+            configPath = '';
+            label = fileName;
+            switch lower(extension)
+                case '.json'
+                    configPath = selection;
+                    [matPath, label] = capytaineCaseExport(configPath);
+                case '.mat'
+                    matPath = selection;
+                otherwise
+                    error('Select an MSS-Capytaine JSON file or an MSS vessel MAT-file.');
+            end
+            if ~isempty(configPath) && ~isfile(matPath)
+                status = {label; 'Export missing. Run MSS-Capytaine for this case.'};
+                matPath = '';
+            else
+                loadHydroVesselFile(matPath);
+                populateControls(hydroVesselConfig(matPath, true));
+                [~, stem, extension] = fileparts(matPath);
+                status = {label; ['MAT-file: ' stem extension]};
+            end
+            selectedConfigFile = configPath;
             selectedMatFile = matPath;
-            useGenericDefaults = true;
-            previousSelectedRadio = radioCustom;
-            customStartFile = matPath;
-            cfg = newCfg;
-            set(f, 'Name', ...
-                ['Hydrodynamic Model Test Tool - ', fileName]);
-            set(textStatus, 'String', ...
-                {['Loaded: ', fileName], ...
-                'Review settings, then run.'});
+            customStartFile = selection;
+            set(f, 'Name', ['Hydrodynamic vessel simulation - ', label]);
+            set(textStatus, 'String', status);
+            updateControls();
         catch exception
-            restorePreviousSelection(source);
             errordlg(exception.message, 'Unable to load vessel', 'modal');
         end
     end
 
-    function restorePreviousSelection(source)
-        if ~isempty(previousSelectedRadio) && ...
-                ishandle(previousSelectedRadio)
-            selectRadio(previousSelectedRadio);
-        elseif ishandle(source)
-            set(source, 'Value', 0);
+    function onViewGeometry(~, ~)
+        try
+            viewCapytaineGeometry(selectedConfigFile);
+        catch exception
+            errordlg(exception.message, 'Unable to view hull geometry', 'modal');
         end
     end
 
-    function selectRadio(target)
-        radios = findobj(bgVessel, 'Style', 'radiobutton');
-        set(radios, 'Value', 0);
-        set(target, 'Value', 1);
+    function onPlotHydrodynamics(~, ~)
+        try
+            [~, vessel, hasForceRAO] = checkHydroVessel(selectedMatFile);
+            hydroFigures = plotHydroVesselData(vessel, hasForceRAO, hydroFigures);
+        catch exception
+            errordlg(exception.message, 'Unable to plot hydrodynamics', 'modal');
+        end
+    end
+
+    function onCheckFile(~, ~)
+        try
+            summary = checkHydroVessel(selectedMatFile);
+            msgbox(summary, 'Vessel MAT-file check', 'none', 'modal');
+        catch exception
+            errordlg(exception.message, 'Unable to check vessel', 'modal');
+        end
     end
 
     function populateControls(defaults)
@@ -344,6 +304,8 @@ end
 
         set(editTFinal, 'String', scalarText(defaults.simulation.T_final));
         set(editH, 'String', scalarText(defaults.simulation.h));
+        set(textRAOUpdate, 'String', ...
+            sprintf('RAO update period %g s', defaults.RAO_update_period));
         set(editChangeTime, 'String', ...
             scalarText(defaults.control.setpointChangeTime));
 
@@ -404,10 +366,10 @@ end
             vectorText(defaults.damping.nonlinear_456));
     end
 
-    function onOK(~, ~)
+    function onRun(~, ~)
         try
             matFile = selectedMatFile;
-            newCfg = hydroVesselConfig(matFile, useGenericDefaults);
+            newCfg = hydroVesselConfig(matFile, true);
 
             spectrumNames = get(popupSpectrum, 'String');
             newCfg.environment.spectrumType = ...
@@ -489,20 +451,83 @@ end
             vessel.kappa_4 = newCfg.damping.nonlinear_456(1);
             vessel.kappa_5 = newCfg.damping.nonlinear_456(2);
             vessel.kappa_6 = newCfg.damping.nonlinear_456(3);
-            cfg = newCfg;
-            accepted = true;
-            uiresume(f);
-
         catch exception
             errordlg(exception.message, 'Invalid configuration', 'modal');
+            return;
+        end
+
+        set([buttonLoad; buttonGeometry; matControls], 'Enable', 'off');
+        set(buttonRun, 'String', 'Running...');
+        restoreControls = onCleanup(@restoreAfterRun); %#ok<NASGU>
+        drawnow;
+        try
+            runSimulation(vessel, newCfg);
+        catch exception
+            errordlg(exception.message, 'Simulation failed', 'modal');
         end
     end
 
-    function onCancel(~, ~)
-        accepted = false;
-        uiresume(f);
+    function restoreAfterRun()
+        if ishandle(f)
+            set(buttonLoad, 'Enable', 'on');
+            set(buttonRun, 'String', 'Run simulation');
+            updateControls();
+        end
     end
 
+    function updateControls()
+        set(buttonGeometry, 'Enable', onOff(~isempty(selectedConfigFile)));
+        set(matControls, 'Enable', onOff(~isempty(selectedMatFile)));
+    end
+
+    function onClose(~, ~)
+        delete(f);
+    end
+
+end
+
+function [matPath, caseName] = capytaineCaseExport(configPath)
+config = jsondecode(fileread(configPath));
+caseDir = fileparts(configPath);
+[~, caseName] = fileparts(caseDir);
+if ~isstruct(config) || ~isscalar(config)
+    error('The MSS-Capytaine configuration must be a JSON object.');
+end
+if isfield(config, 'output_filename')
+    matName = config.output_filename;
+elseif isfield(config, 'body_name') && ischar(config.body_name) && ...
+        isrow(config.body_name) && ~isempty(strtrim(config.body_name))
+    matName = [config.body_name '.mat'];
+else
+    error('The case JSON must specify output_filename or body_name.');
+end
+if ~ischar(matName) || ~isrow(matName) || numel(matName) < 5 || ...
+        ~strcmpi(matName(end-3:end), '.mat') || any(matName == '/' | matName == '\')
+    error('output_filename must be a MAT-file name in the case folder.');
+end
+matPath = fullfile(caseDir, matName);
+end
+
+function viewCapytaineGeometry(configPath)
+catalogue = fileparts(fileparts(configPath));
+[root, catalogueName] = fileparts(catalogue);
+viewerDir = fullfile(root, 'matlab');
+if strcmp(catalogueName, 'vessels_capytaine') && ...
+        isfile(fullfile(viewerDir, 'plotVesselGeometry.m'))
+    oldPath = path;
+    restorePath = onCleanup(@() path(oldPath)); %#ok<NASGU>
+    addpath(viewerDir, '-begin');
+elseif exist('plotVesselGeometry', 'file') ~= 2
+    error('Open the case JSON inside the MSS-Capytaine installation to find its geometry viewer.');
+end
+plotVesselGeometry(configPath);
+end
+
+function value = onOff(enabled)
+value = 'off';
+if enabled
+    value = 'on';
+end
 end
 
 function data = loadHydroVesselFile(matPath)

@@ -1,4 +1,8 @@
-function plotSIMhydroVessel(t, simdata, environment)
+function plotFigures = plotSIMhydroVessel(t, simdata, environment, plotFigures)
+
+if nargin < 4
+    plotFigures = cell(1, 6);
+end
 
 legendLocation = 'best';
 if isoctave; legendLocation = 'northeast'; end
@@ -34,8 +38,7 @@ S_M = environment.S_M;
 U = sqrt( u.^2 + v.^2 );        % Vessel speed (m/s)
 
 %% Position and Euler angle plots
-figure(2); clf;
-figure(gcf)
+plotFigures{1} = selectPlotFigure(plotFigures{1}, 'Position and attitude');
 subplot(321),plot(yn,xn)
 xlabel('East (m)')
 ylabel('North (m)')
@@ -53,8 +56,7 @@ set(findall(gcf,'type','text'),'FontSize',12)
 set(findall(gcf,'type','legend'),'FontSize',12)
 
 %% Velocity plots
-figure(3); clf;
-figure(gcf)
+plotFigures{2} = selectPlotFigure(plotFigures{2}, 'Vessel velocities');
 subplot(311),plot(t,U)
 xlabel('time (s)'),title('Speed (m/s)'),grid
 subplot(312),plot(t,u,t,v,t,w)
@@ -68,8 +70,7 @@ set(findall(gcf,'type','text'),'FontSize',12)
 set(findall(gcf,'type','legend'),'FontSize',12)
 
 %% Plot the 6-DOF control forces
-figure(4); clf;
-figure(gcf)
+plotFigures{3} = selectPlotFigure(plotFigures{3}, 'Control forces and moments');
 DOF_txt = {'Surge (N)', 'Sway (N)', 'Heave (N)',...
     'Roll (Nm)', 'Pitch (Nm)', 'Yaw (Nm)'};
 for DOF = 1:6
@@ -85,8 +86,7 @@ if ~isoctave
 end
 
 %% Plot the 6-DOF 1st-order wave forces
-figure(5); clf;
-figure(gcf)
+plotFigures{4} = selectPlotFigure(plotFigures{4}, 'First-order wave loads');
 DOF_txt = {'Surge (N)', 'Sway (N)', 'Heave (N)',...
     'Roll (Nm)', 'Pitch (Nm)', 'Yaw (Nm)'};
 for DOF = 1:6
@@ -104,8 +104,7 @@ if ~isoctave
 end
 
 %% Plot the 6-DOF 2nd-order mean wave-drift loads
-figure(6); clf;
-figure(gcf)
+plotFigures{5} = selectPlotFigure(plotFigures{5}, 'Mean wave-drift loads');
 DOF_txt = {'Surge (N)', 'Sway (N)', 'Heave (N)',...
     'Roll (Nm)', 'Pitch (Nm)', 'Yaw (Nm)'};
 for DOF = 1:6
@@ -123,8 +122,7 @@ if ~isoctave
 end
 
 %% Plot the wave spectrum and wave elevation
-figure(7); clf;
-figure(gcf)
+plotFigures{6} = selectPlotFigure(plotFigures{6}, 'Wave spectrum and elevation');
 subplot(211);
 hold on;
 
@@ -165,4 +163,13 @@ set(findall(gcf,'type','line'),'linewidth',1.5)
 set(findall(gcf,'type','text'),'FontSize',12)
 set(findall(gcf,'type','legend'),'FontSize',12)
 
+end
+
+function handle = selectPlotFigure(handle, name)
+if isempty(handle) || ~isgraphics(handle, 'figure')
+    handle = figure('Name', name, 'NumberTitle', 'off');
+else
+    figure(handle);
+    clf(handle);
+end
 end

@@ -1,4 +1,4 @@
-function plotBv(vessel)
+function plotBv(vessel, figures)
 % plotBv plots the zero-speed potential damping and the constant
 %    power-based matrices B_eq, Bv and D = B_eq + Bv.
 %
@@ -6,12 +6,17 @@ function plotBv(vessel)
 %
 % Input: 
 %    vessel:  MSS vessel structure 
+%    figures: Optional cell array of longitudinal and lateral plot figures.
 %
 % Author:    Thor I. Fossen
 % Date:      2020-03-08 
 % Revisions: 2026-09-26 Added constant power-based damping overlays.
 %            2026-09-27 Removed the separate seakeeping vessel.Bv model.
 %                       Plot B(inf) as a separate red asterisk.
+
+if nargin < 2
+    figures = {50, 51};
+end
 
 w       = vessel.freqs;
 Nfreq   = length(w);
@@ -52,11 +57,12 @@ if size(Bv_eq,1) ~= 6 || size(Bv_eq,2) ~= 6
     error('The power-based Bv matrix must have size 6-by-6.');
 end
 
-figno = 50;
-
 % Longitudinal plots
 k = 1;
-figure(figno)
+figure(figures{1})
+if nargin >= 2
+    clf;
+end
 
 for i = 1:2:5
     for j = 1:2:5
@@ -108,9 +114,11 @@ for i = 1:2:5
 end
 
 % Lateral plots
-figno = figno + 1;
 k = 1;
-figure(figno)
+figure(figures{2})
+if nargin >= 2
+    clf;
+end
 
 for i = 2:2:6
     for j = 2:2:6

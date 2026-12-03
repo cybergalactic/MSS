@@ -6,7 +6,7 @@ drift and JSON-selected damping inputs under `vessel.powerBased`.
 The saved inputs are `T_126 = [80 8 12]` s,
 `delta_zeta_345 = [0 0.1 0]` and `nonlinear_456 = [0 0 0]`.
 
-Select the file through **Load vessel MAT-file** in `SIMhydroVessel`.
+Run `checkHydroVessel('wigley.mat')` to inspect the vessel file.
 Regenerate with `python main.py wigley_stl` in MSS-Capytaine, or refresh only
 damping inputs with `python main.py wigley_stl --update-damping`, then copy
 the resulting MAT-file here.

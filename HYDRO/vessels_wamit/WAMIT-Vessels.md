@@ -177,6 +177,7 @@ If omitted, the default is `'1000'`.
 in the MATLAB or GNU Octave workspace. Save it again if the derived power-based model should be retained on disk.
 
 `load tanker.mat` and `load(resolveHydroVesselFile('tanker.mat'),'vessel')`
-select the WAMIT tanker. To compare with the Capytaine tanker, load
-[`tanker_capytaine.mat`](../vessels_capytaine/tanker/tanker_capytaine.mat)
-or select it as a custom vessel in `SIMhydroVessel`.
+select the WAMIT tanker. To inspect both datasets, run
+`checkHydroVessel('tanker.mat')` and `checkHydroVessel('tanker_capytaine.mat')`.
+The Capytaine dataset is available in the
+[`tanker_capytaine.mat`](../vessels_capytaine/tanker/tanker_capytaine.mat) file.

@@ -49,8 +49,8 @@ established craft models, their simulation scripts, and the WAMIT and
 MSS-Capytaine workflow for user-defined vessels.
 
 CRAFT includes established, ready-to-run mathematical models and a unified
-workflow for vessels built from seakeeping data. `SIMhydroVessel` accepts the
-common MSS `vessel` structure generated from WAMIT or Capytaine data.
+workflow for vessels built from seakeeping data. Use `SIMhydroVessel` to
+inspect and simulate a vessel MAT-file generated from WAMIT or Capytaine data.
 WAMIT requires a commercial license; Capytaine is a free, open-source
 alternative. Example vessel data and processing instructions are provided in
 the [HYDRO](#hydro) catalog.
@@ -64,7 +64,7 @@ SIMclarke83     % Simulate a generic ship model characterized by L, B, and T und
 SIMdsrv         % Simulate DSRV.m with an autopilot for depth control using successive-loop closure.
 SIMeelume       % Simulate the Eelume snake robot with base-pose and joint control in a current
 SIMfrigate      % Simulate frigate.m using a PID heading autopilot
-SIMhydroVessel  % Simulate a 6-DOF vessel model generated from WAMIT or Capytaine data
+SIMhydroVessel  % Load, check and simulate a vessel MAT-file
 SIMlauvMarie    % Simulate LAUV Marie with currents, directional waves, depth/heading control, and 3-D ALOS guidance
 SIMmariner      % Simulate mariner.m with heading control and 2-D LOS straight-line path course control
 SIMotter        % Otter heading/path-following simulation with currents, waves, GUI setup, and a legacy-model option
@@ -436,19 +436,21 @@ directly in MATLAB or GNU Octave. Regeneration requires Python and Capytaine.
 The dedicated [`lauvMarie.m`](CRAFT/AUV/models/lauvMarie.m) and
 [`SIMlauvMarie.m`](CRAFT/AUV/SIMlauvMarie.m) pair uses the LAUV data as a
 standalone, wave-enabled craft model with vehicle-specific nonlinear and
-calibratable terms. `SIMhydroVessel` provides a generic hydrodynamic test tool:
-use **Load vessel MAT-file** to load exports from
-`MSS-Capytaine/vessels_capytaine/<vessel>_<format>/` or open the bundled
-`tanker_capytaine.mat` as a custom vessel. Test ship, Supply vessel (82.8 m) and S175 are
-Capytaine presets. Tanker, FPSO and Semisubmersible are WAMIT presets.
-Use `SIMlauvMarie` for the dedicated LAUV Marie simulation.
+calibratable terms. Run [`SIMhydroVessel`](CRAFT/SIMhydroVessel.m) and use
+**Open vessel** to select an MSS-Capytaine case's `config.json` or a
+standalone Capytaine or WAMIT MAT-file. Choose **View geometry** for the
+case's hull geometry, **Plot hydrodynamics** for the exported data, or
+**Run simulation** to test the chosen sea state and controller. Run
+`checkHydroVessel('tanker_capytaine.mat')` to check the bundled Capytaine
+tanker from the command line. Run `SIMlauvMarie` for the dedicated LAUV
+Marie simulation.
 Both `SIMlauvMarie` and `SIMblueROV2` pass their selected wave peak frequency
 as the PM weighting parameter and reuse the cached matrices until that
 parameter changes.
-The Capytaine catalogue stores its JSON-selected linear damping inputs in
-`vessel.powerBased`. `hydroVesselConfig.m` uses these inputs by default and
-allows simulation-specific overrides. The WAMIT presets also store their
-selected damping inputs.
+The Capytaine catalogue stores its JSON-selected damping inputs in
+`vessel.powerBased`. The WAMIT catalogue also stores its selected damping
+inputs. The checker reports them as saved. Set simulation-specific overrides
+in your own simulator.
 
 ### Vessel data (mat-files for hydrodynamic simulation)
 

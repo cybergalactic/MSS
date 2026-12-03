@@ -48,9 +48,8 @@ deep-water wave number. Mean drift uses the squared attenuation factor.
 Both corrections use the depth below the reference, clamped at zero.
 
 Use `SIMlauvMarie` for the dedicated vessel simulation. To inspect the
-exported hydrodynamics in the generic test tool, run `SIMhydroVessel` and
-choose `LAUV_marie.mat` with **Load vessel MAT-file**. LAUV Marie is loaded through the custom MAT-file option; nonlinear modeling and calibration belong in the
-dedicated craft model.
+exported hydrodynamics and damping inputs, run
+`checkHydroVessel('LAUV_marie.mat')`.
 
 ## Regenerating the data
 

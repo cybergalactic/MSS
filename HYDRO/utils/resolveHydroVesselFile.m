@@ -2,9 +2,8 @@ function filePath = resolveHydroVesselFile(matFile)
 % resolveHydroVesselFile locates an MSS hydrodynamic vessel MAT-file.
 % filePath = resolveHydroVesselFile(matFile) first searches the HYDRO vessel
 % catalogues belonging to the same MSS installation as this function. It then
-% falls back to the MATLAB or GNU Octave search path. This makes the vessel GUI
-% work immediately after new catalogue directories are added, without requiring
-% the user to rebuild a previously saved MSS path.
+% falls back to the MATLAB or GNU Octave search path. New catalogue folders
+% can be found without refreshing a previously saved MSS path.
 %
 % Input:
 %   matFile: Vessel data filename, for example 'testShip.mat'
@@ -19,18 +18,14 @@ if ~ischar(matFile) || isempty(matFile)
     error('The vessel data filename must be a nonempty character vector.');
 end
 
-% A custom vessel selected in the GUI is passed with a directory component.
-% Accept that explicit path before searching the installed catalogues. Bare
-% filenames still use the deterministic catalogue search below.
+% Accept an explicit path before searching the installed catalogues.
 [matDirectory, ~, ~] = fileparts(matFile);
 if ~isempty(matDirectory) && exist(matFile, 'file') == 2
     filePath = matFile;
     return
 end
 
-utilsPath = fileparts(mfilename('fullpath'));
-mssRoot = fileparts(fileparts(utilsPath));
-hydroPath = fullfile(mssRoot, 'HYDRO');
+hydroPath = fileparts(fileparts(mfilename('fullpath')));
 catalogues = {'vessels_wamit', 'vessels_capytaine'};
 
 for i = 1:numel(catalogues)

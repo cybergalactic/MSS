@@ -32,8 +32,8 @@ Each established model is paired with an editable `SIM*.m` script that demonstra
 
 The 76.2 m low-speed model called `supply.m` in the published WOPC paper is
 now `northernClipper.m`. Run [`exWOPC`](../mssExamples/exWOPC.m) for the WOPC
-case study. The Capytaine preset **Supply vessel (82.8 m)** in `SIMhydroVessel`
-loads the [82.8 m hydrodynamic dataset](../HYDRO/vessels_capytaine/supply/Supply.md).
+case study. Run `checkHydroVessel('supply.mat')` to inspect the Capytaine
+[82.8 m hydrodynamic dataset](../HYDRO/vessels_capytaine/supply/Supply.md).
 
 The AUV models `remus100`, `npsauv`, and `lauvMarie` specify ocean currents
 using horizontal speed `Vc`, NED azimuth `betaVc`, and positive-down NED
@@ -209,11 +209,9 @@ The selected wave peak is also the PM weighting parameter. The controller
 and all RK4 stages use the same equivalent matrices, cached by `lauvMarie`
 until the frequency changes.
 
-The same `LAUV_marie.mat` data can be opened in [`SIMhydroVessel.m`](SIMhydroVessel.m)
-using **Load vessel MAT-file** for a generic hydrodynamic test. LAUV Marie
-is not a named GUI preset; use `SIMlauvMarie` for the dedicated model. The
-standalone LAUV pair contains the vehicle-specific nonlinear terms, calibration
-parameters, controls, guidance, and wave-depth behavior.
+Run `checkHydroVessel('LAUV_marie.mat')` to inspect the saved hydrodynamic
+data and damping inputs. The dedicated LAUV model supplies its own damping
+calibration.
 
 ### BlueROV2
 
@@ -261,9 +259,18 @@ The export gives 2.14 N of positive buoyancy for the modeled loading.
 
 ### User-defined hydrodynamic craft
 
-[`hydroVessel.m`](hydroVessel.m) implements a 12-state, nonlinear 6-DOF model using the common MSS `vessel` structure. [`SIMhydroVessel.m`](SIMhydroVessel.m) is an editable simulation template that can be adapted to a user-defined USV, AUV, ship, or floating structure.
+[`hydroVessel.m`](hydroVessel.m) implements a 12-state, nonlinear 6-DOF model using the common MSS `vessel` structure.
 
-The simulator includes a hydrodynamic model test GUI for quickly checking MSS-Capytaine exports. Use **Load vessel MAT-file** to open an MSS-compatible `vessel` structure directly from `MSS-Capytaine/vessels_capytaine/<vessel>_<format>/`. The GUI groups Test ship, Supply vessel (82.8 m) and S175 under Capytaine, and Tanker, FPSO and Semisubmersible under WAMIT. Other exported cases are opened through the file picker. Review irregular seas, wave spectra, directional spreading, first-order wave forces, ocean currents, viscous damping, initial conditions, and heading-autopilot or dynamic-positioning settings, then click **Run simulation**. Develop vessel-specific nonlinear terms and sea-trial calibration in dedicated craft models such as `lauvMarie`. The GUI initially loads `LAUV_marie.mat` as a generic custom model and offers it as the default file-picker selection. Only the vessel MAT-file is needed; verify geometry in MSS-Capytaine before testing in MSS. Custom vessels receive conservative editable simulation defaults, including editable controller gains, while their linear damping inputs are read from `vessel.powerBased`.
+Run [`SIMhydroVessel`](SIMhydroVessel.m) and choose **Open vessel**.
+Open an MSS-Capytaine case JSON for geometry and hydrodynamic plots, or
+open a standalone MAT-file for hydrodynamic plots. **Check MAT-file**
+reports force RAO coverage, saved damping inputs, and maneuvering matrices.
+For a time-domain test, review the waves, current, initial conditions,
+damping, and controller, then select **Run simulation**.
+
+After checking the export, use `hydroVessel` in a vessel-specific simulation.
+Set the waves, current, initial conditions, propulsion, and controller for
+the intended case. See the [guide to building a simulator](../DOCS/BUILD-YOUR-OWN-SIMULATOR.md).
 
 Hydrodynamic vessel data and processing instructions are organized by source:
 
@@ -304,7 +311,5 @@ To use the hydrodynamic workflow, run:
 ```matlab
 SIMhydroVessel
 ```
-
-The configuration and GUI helpers are located in [`utils_hydroVessel`](utils_hydroVessel/).
 
 Run `mssCraft` to list all CRAFT dynamics models with their companion simulation scripts, as well as the hydrodynamic MAT-file catalogue. The ShipX importer and general catalogue have been removed; the speed-dependent S175 file used by `exManeuveringModel` is retained separately in [`mssExamples/data`](../mssExamples/data/README.md).

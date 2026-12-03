@@ -1,4 +1,4 @@
-function plotRAO(vessel,headings,blackWhite)
+function plotRAO(vessel,headings,blackWhite,figures)
 % Function for plotting motion and force RAOs. For a list of available MSS
 % vessel names with MAT-files containing the structure 'vessel', run
 %
@@ -17,6 +17,8 @@ function plotRAO(vessel,headings,blackWhite)
 % Omitted or empty headings defaults to [0 30 60 90]. blackWhite is an
 % optional logical or 0/1 flag and defaults to false (colored lines).
 % Figures 1 and 2 show motion RAOs; figures 3 and 4 show force RAOs.
+% An optional four-element cell array specifies target figures. An empty
+% cell skips the corresponding plot.
 % Each figure has three rows (one per DOF), with amplitude on the left
 % and phase on the right. The first speed case is used.
 %
@@ -54,8 +56,15 @@ post = {' (N)',' (N)',' (N)',' (Nm)',' (Nm)',' (Nm)'};
 txtFa = strcat(pre,' Force RAO - Amplitude',post); 
 txtFp = strcat(pre,' Force RAO - Phase (deg)'); 
 
+if nargin < 4
+    figures = num2cell(1:4);
+end
+
 for figureNo = 1:4
-    figure(figureNo);
+    if isempty(figures{figureNo})
+        continue;
+    end
+    figure(figures{figureNo});
     clf;
     if figureNo <= 2
         rao = vessel.motionRAO;

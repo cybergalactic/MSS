@@ -13,6 +13,7 @@
 %
 %   >> mssHelp  - Online Quick Reference Guide
 %   >> mssCraft - List hydrodynamic MAT-files and all CRAFT models
+%   >> SIMhydroVessel - Check and simulate an exported vessel MAT-file
 %
 % Useful demonstrations and examples:
 %
@@ -27,7 +28,7 @@
 % published by John Wiley & Sons Ltd.
 %
 % CRAFT includes established, ready-to-run marine craft models and the
-% SIMhydroVessel workflow for user-defined 6-DOF models. Hydrodynamic data can
+% hydroVessel equations for user-defined 6-DOF models. Hydrodynamic data can
 % be generated using the commercial WAMIT program or the free,
 % open-source Capytaine solver. Import tools, example data, and processing
 % instructions are located under /MSS/HYDRO/. The license-free workflow and

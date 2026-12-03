@@ -1,4 +1,4 @@
-function plotABC(vessel,mtrx,velno)
+function plotABC(vessel,mtrx,velno,figures)
 % plotABC plots A, B, or C as 3x3 longitudinal block on top of
 % 3x3 lateral block below, with an empty spacer row between them.
 %
@@ -11,6 +11,7 @@ function plotABC(vessel,mtrx,velno)
 %            'B' potential damping
 %            'C' restoring forces
 %   velno  : optional speed index
+%   figures: optional cell array with one target figure per plotted speed
 %
 % Longitudinal block indices: [1 3 5] x [1 3 5]
 % Lateral block indices:      [2 4 6] x [2 4 6]
@@ -50,6 +51,10 @@ function plotABC(vessel,mtrx,velno)
         velList = velno;
     end
 
+    if nargin < 4
+        figures = num2cell(figBase + velList);
+    end
+
     % Index sets
     longIdx = [1 3 5];
     latIdx  = [2 4 6];
@@ -60,7 +65,7 @@ function plotABC(vessel,mtrx,velno)
     for kvel = 1:length(velList)
         iv = velList(kvel);
 
-        figure(figBase + iv);
+        figure(figures{kvel});
         clf;
 
         if useTiled

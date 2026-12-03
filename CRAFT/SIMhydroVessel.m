@@ -4,7 +4,7 @@ function SIMhydroVessel()
 % second-order mean wave-drift coefficients. The
 % control system can be chosen as a nonlinear MIMO PID controller for DP or a
 % heading autopilot for transit. Vessel-specific defaults are defined by
-% hydroVesselConfig.m and can be edited in guiSIMhydroVessel.m before simulation.
+% hydroVesselConfig.m and can be edited in the setup window between runs.
 % waveForceRAO accumulates signed encounter phase during changes in speed
 % and heading, consistent with Fossen (2027), Chapter 10.
 %
@@ -19,13 +19,21 @@ function SIMhydroVessel()
 %               maneuvering, consistent with Chapter 10.
 %   2026-11-14: Add second-order mean wave-drift loads.
 
-clear PIDnonlinearMIMO headingAutopilot; % Clear persistent state variables 
-clearvars;                               % Clear all other variables
-close all;                               % Close all windows
+plotFigures = cell(1, 6);
+guiSIMhydroVessel(@runCase);
 
-% Load the selected vessel and its config. parameters; see hydroVesselConfig.m
-[vessel, cfg] = guiSIMhydroVessel(); 
-disp(['Marine craft: ', vessel.matFile]); % Display the vessel name    
+    function runCase(vessel, cfg)
+        [t, simdata, environment, vessel] = simulateVessel(vessel, cfg);
+        plotFigures = plotSIMhydroVessel(t, simdata, environment, plotFigures);
+        modalFromMDG(vessel.M, vessel.D, vessel.G, 1);
+        displayHydroData(vessel);
+    end
+
+end
+
+function [t, simdata, environment, vessel] = simulateVessel(vessel, cfg)
+clear PIDnonlinearMIMO headingAutopilot; % Clear persistent controller states
+disp(['Vessel MAT-file: ', vessel.matFile]);
 
 % ------------------------------------------------------------------------------
 % Wave spectrum and force RAO initializations
@@ -127,12 +135,5 @@ for i = 1:nTimeSteps
         environment.Vc, environment.betaVc);
 
 end
-
-% ------------------------------------------------------------------------------
-% Plot the simulation data and display main characteristics
-% ------------------------------------------------------------------------------
-plotSIMhydroVessel(t, simdata, environment); 
-modalFromMDG(vessel.M, vessel.D, vessel.G, 1);
-displayHydroData(vessel); 
 
 end
