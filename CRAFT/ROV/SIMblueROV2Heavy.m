@@ -67,8 +67,8 @@ x = [0.2; zeros(5,1); wpt.pos.x(1); wpt.pos.y(1); depthCommand(1); 0; 0; psi];
 rng(1); % Reproducible wave realization
 [environment, waveModel] = waveInitialization(vessel, environment);
 RAO_update_steps = max(1, round(RAO_update_period / h));
-Vtotal = hypot(Vc, vD_c);
-gammaVc = atan2(vD_c, Vc);
+Vr = hypot(Vc, vD_c); % Relative speed
+gammaVc = atan2(vD_c, Vc); 
 
 % ------------------------------------------------------------------------------
 % UNCONSTRAINED THRUST ALLOCATION
@@ -134,15 +134,23 @@ for i = 1:nTimeSteps
     phi = eta(4); theta = eta(5); psi = eta(6);
     R = Rzyx(phi, theta, psi);
 
-    % Gradient depth loop. For sigma = 0, the commanded heave rate gives
-    % the desired NED depth rate alpha_z, including surge and sway effects.
+    % NED depth kinematics and outer-loop depth control (positive down)
+    %   z_dot_pred = R(3,:) * [u; v; w_d]
+    %   e_z = eta(3) - z_d(i),  sigma = z_dot_pred - alpha_z
+    %   alpha_z = zdot_d(i) - Kp_z * (e_z + z_int/T_z)
+    % The predicted depth rate includes the contributions from surge and sway.
+    % If w = w_d and sigma = 0, e_z_dot = -Kp_z * (e_z + z_int/T_z).
     e_z = eta(3) - z_d(i);
     alpha_z = zdot_d(i) - Kp_z * (e_z + z_int / T_z);
     sigma = R(3,:) * [nu(1:2); w_d] - alpha_z;
-    gradJ = sigma * R(3,3); % d(0.5 * sigma^2)/dw_d
+
+    % Gradient descent on J = 0.5 * sigma^2 adjusts the BODY heave command.
+    %   d(sigma)/d(w_d) = R(3,3)
+    %   dJ/d(w_d) = sigma * R(3,3)
+    gradJ = sigma * R(3,3);
 
     % Direct heave force with buoyancy and linear damping feedforward.
-    nu_c = oceanCurrents(Vtotal, betaVc, gammaVc, eta(4:6), nu(4:6));
+    nu_c = oceanCurrents(Vr, betaVc, gammaVc, eta(4:6), nu(4:6));
     tau3 = netBuoyancy * R(3,3) + vessel.D(3,3) * (w_d - nu_c(3)) ...
         + Kp_w * (w_d - nu(3));
 
@@ -176,16 +184,14 @@ for i = 1:nTimeSteps
 
     simdata(i,:) = [z_ref(i) z_d(i) psi_d y_e x' tau_cmd' ...
         tau_wave1' tau_wave2' rpm_cmd' rpm'];
-    if i == nTimeSteps
-        break;
-    end
 
+    % RK4 propagation 
     tau_ext = tau + tau_wave1 + tau_wave2;
     x = rk4(@blueROV2Heavy, h, x, tau_ext, Vc, betaVc, vD_c, environment.w0);
 
     % Euler propagation of the reference and controller states.
-    z_int = z_int + h * e_z;
-    w_d = w_d - h * k_grad * gradJ;
+    z_int = z_int + h * e_z;          % Integrate the depth error
+    w_d = w_d - h * k_grad * gradJ;  % Gradient descent on J
     [psi_d, r_d] = LOSobserver(psi_d, r_d, psi_ref, h, K_f);
     r_d = sat(r_d, r_max);
     psi_int = psi_int + h * e_psi;
@@ -279,27 +285,35 @@ vehicleData = { ...
     'Photo credit', 'Blue Robotics'};
 displayVehicleData('BlueROV2 Heavy', vehicleData, 'BlueROV2Heavy-Iso.jpg', 2, true);
 
-% Tile the complete windows, including their frames, on the primary screen.
-figureLeft = [0.01 0.34 0.67];
-figureBottom = [0.50 0.04];
+% Tile the complete windows on the primary screen with shared pixel edges.
+screenUnits = get(0, 'Units');
+set(0, 'Units', 'pixels');
+screenSize = get(0, 'ScreenSize');
+set(0, 'Units', screenUnits);
+xEdges = screenSize(1) + round(screenSize(3) * linspace(0.01, 0.99, 4));
+yEdges = screenSize(2) + round(screenSize(4) * linspace(0.04, 0.94, 3));
 for figNo = 1:6
     col = mod(figNo - 1, 3) + 1;
-    row = floor((figNo - 1) / 3) + 1;
+    row = 2 - floor((figNo - 1) / 3);
     fig = findall(0, 'Type', 'figure', 'Number', figNo);
     set(fig, 'WindowStyle', 'normal');
     if isprop(fig, 'WindowState')
         set(fig, 'WindowState', 'normal');
     end
-    set(fig, 'Units', 'normalized', ...
-        'OuterPosition', [figureLeft(col) figureBottom(row) 0.32 0.44]);
+    set(fig, 'Units', 'pixels', 'OuterPosition', ...
+        [xEdges(col), yEdges(row), diff(xEdges(col:col+1)), diff(yEdges(row:row+1))]);
 end
 
 end
 
+% ------------------------------------------------------------------------------
+% FUNCTIONS
+% ------------------------------------------------------------------------------
 function [z, zdot] = depthReference(t, depthTime, depthCommand, blendTime)
 % Integrate a trapezoidal depth-rate profile on each interval.
 z = depthCommand(1) * ones(size(t));
 zdot = zeros(size(t));
+
 for j = 1:numel(depthTime)-1
     duration = depthTime(j+1) - depthTime(j);
     blend = min(blendTime, duration/2);
@@ -312,12 +326,14 @@ for j = 1:numel(depthTime)-1
     z = z + speed * (cruise + (rampUp.^2 + blend^2 - remainingRamp.^2) / (2*blend));
     zdot = zdot + speed * min(rampUp, remainingRamp) / blend;
 end
+
 end
 
 function plotComponents(figNo, figureName, t, signals, labels)
 % Put translational components on the left and rotational ones on the right.
 figure(figNo); clf;
 set(gcf, 'Name', figureName, 'NumberTitle', 'off');
+
 panels = [1 3 5 2 4 6];
 for dof = 1:6
     subplot(3,2,panels(dof));
