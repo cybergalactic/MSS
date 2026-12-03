@@ -37,5 +37,6 @@
 %   https://github.com/cybergalactic/MSS-Capytaine
 %
 % Dedicated unified maneuvering/seakeeping simulations include SIMotter,
-% SIMlauvMarie, and SIMblueROV2, with nonlinear dynamics, currents, and wave RAOs.
+% SIMlauvMarie, SIMblueROV2, and SIMblueROV2Heavy, with nonlinear dynamics,
+% currents, and wave RAOs.
 % SIMotter also offers the first-principles otter_legacy model for comparison.

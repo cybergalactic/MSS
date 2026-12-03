@@ -15,6 +15,7 @@ Each established model is paired with an editable `SIM*.m` script that demonstra
 | AUV | [`npsauv.m`](AUV/models/npsauv.m) | [`SIMnpsauv.m`](AUV/SIMnpsauv.m) |
 | AUV | [`remus100.m`](AUV/models/remus100.m) | [`SIMremus100.m`](AUV/SIMremus100.m) |
 | ROV | [`blueROV2.m`](ROV/models/blueROV2.m) | [`SIMblueROV2.m`](ROV/SIMblueROV2.m) |
+| ROV | [`blueROV2Heavy.m`](ROV/models/blueROV2Heavy.m) | [`SIMblueROV2Heavy.m`](ROV/SIMblueROV2Heavy.m) |
 | Snake robot | [`eelume.m`](SNAKE/models/eelume.m) | [`SIMeelume.m`](SNAKE/SIMeelume.m) |
 | UAV | [`skywalkerX8.m`](UAV/models/skywalkerX8.m) | [`SIMskywalkerX8.m`](UAV/SIMskywalkerX8.m) |
 | USV | [`otter.m`](USV/models/otter.m) | [`SIMotter.m`](USV/SIMotter.m) |
@@ -181,7 +182,7 @@ against measured vessel motion remains necessary for quantitative prediction.
 Craft photographs and simulation illustrations are stored alongside the models:
 
 - [AUV images](AUV/models/figs/), including `remus100.jpg` and `SIMremus100.jpg`.
-- [ROV images](ROV/models/figs/), including the BlueROV2 photo from Blue Robotics. [Media kit](https://bluerobotics.com/press/)
+- [ROV images](ROV/models/figs/), with separate photographs of BlueROV2 and BlueROV2 Heavy. The Heavy photograph is reproduced from Fig. 2 of Skaldebø et al. (2023), courtesy of Blue Robotics. [Paper](https://doi.org/10.1109/ICMA57826.2023.10215600) · [Blue Robotics media kit](https://bluerobotics.com/press/)
 - [USV images](USV/models/figs/), including `otter.jpg`.
 - [Ship and floating-structure images](SHIP/models/figs/).
 
@@ -256,6 +257,37 @@ matrices and recomputes them when the frequency changes. It uses the mass and
 displaced volume in the MSS-Capytaine export to compute weight and buoyancy.
 The export gives 2.14 N of positive buoyancy for the modeled loading.
 [Model source](ROV/models/blueROV2.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2_stl)
+
+### BlueROV2 Heavy
+
+Run `SIMblueROV2Heavy` for the eight-thruster Heavy Configuration. It follows
+the same waypoints and eased depth schedule as `SIMblueROV2`, with the same
+gradient-based depth controller, ALOS heading guidance, current, and waves.
+It uses its own MSS-Capytaine mesh and hydrodynamic dataset, with nominal
+mass 11.5 kg, rigid-body moments of inertia 0.16 kg m² on all three axes,
+and approximately 3.6 N of positive buoyancy.
+
+The third output of `blueROV2Heavy` is the constant `6 × 8` matrix `B` from
+Skaldebø et al. (2023), Eq. (24), referenced to CG. Columns 1–4 represent
+the horizontal thrusters and columns 5–8 the vertical thrusters. The
+published signs, rounding, and numbering are retained. The simulator uses
+the equal-weight right inverse `B' * invQR(B * B')` for all six axes.
+The wrench command is `[X_d 0 Z_d K_d M_d N_d]'`, with zero sway force.
+PD roll and pitch feedback keeps the Heavy vehicle near level during the
+dive and ascent; the standard example leaves these angles passive.
+The eight thrusters can realize this full wrench before saturation, while
+the standard six-thruster model cannot prescribe pitch independently.
+
+Signed T200 RPM conversion and individual speed limits follow the standard
+BlueROV2 example. The thruster figure has eight panels, and the particulars
+window displays the Heavy photograph with the image fitted below the text.
+
+Reference: M. Skaldebø, H. B. Amundsen, B. Su, and E. Kelasidi (2023).
+“Modeling of Remotely Operated Vehicle (ROV) Operations for Aquaculture.”
+*IEEE International Conference on Mechatronics and Automation*, pp. 705–712.
+[DOI](https://doi.org/10.1109/ICMA57826.2023.10215600)
+
+[Simulation source](ROV/SIMblueROV2Heavy.m) · [Model source](ROV/models/blueROV2Heavy.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2-heavy) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2Heavy_stl)
 
 ### User-defined hydrodynamic craft
 

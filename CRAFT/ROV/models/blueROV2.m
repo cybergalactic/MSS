@@ -50,11 +50,6 @@ if isempty(vessel)
 
     W = vessel.main.m * vessel.main.g;
     buoyancy = vessel.main.rho * vessel.main.g * vessel.main.nabla;
-    if ~isfield(vessel, 'r_bG') || ~isfield(vessel, 'r_bB')
-        % Older Capytaine files store the centers relative to the mesh origin.
-        vessel.r_bG = zeros(3,1);
-        vessel.r_bB = vessel.main.CB(:) - vessel.main.CG(:);
-    end
 
     % Thruster centers and horizontal angle estimated from the source STL
     % of the MSS-Capytaine blueROV2_stl case. Use symmetric port and starboard

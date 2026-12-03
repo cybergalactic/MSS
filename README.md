@@ -73,6 +73,8 @@ See the [CRAFT Library documentation](CRAFT/CRAFT-Library.md) for the available 
 
 Run `SIMblueROV2` to follow horizontal waypoints with ALOS while a gradient-based heave controller takes the vehicle down to 6 m and back up. The wave-load plots show how first-order excitation and mean drift decrease with depth. [BlueROV2 simulation and model guide](CRAFT/CRAFT-Library.md#bluerov2)
 
+Run `SIMblueROV2Heavy` for the eight-thruster Heavy Configuration, with its own MSS-Capytaine dataset and allocation in all six axes. Both ROV simulators display their corresponding vehicle photograph. [BlueROV2 Heavy guide](CRAFT/CRAFT-Library.md#bluerov2-heavy)
+
 Run `SIMeelume` to animate the nine-link Eelume underwater robot as it tracks base-pose and joint-angle commands in an ocean current. [Eelume simulation and model guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot)
 
 Run `SIMskywalkerX8` to trim the fixed-wing UAV at 18 m/s and follow four waypoints in steady wind. `LOSobserver` smooths the course command through both turns. Use `SIMskywalkerX8(90, false)` to run without graphics. [Skywalker X8 simulation and model guide](CRAFT/CRAFT-Library.md#skywalker-x8-fixed-wing-uav)

@@ -137,6 +137,7 @@ for i = 1:nTimeSteps
     [psi_ref, y_e] = ALOSpsi(eta(1), eta(2), Delta_h, gamma_h, h, R_switch, wpt);
     e_psi = ssa(psi - psi_d);
     tau6 = -Kp_psi * e_psi - Kd_psi * (nu(6) - r_d) - Ki_psi * psi_int;
+    
     % Request zero sway and roll. Pitch moment follows from the geometry.
     tau_cmd = [tau1; 0; tau3; 0; 0; tau6];
 

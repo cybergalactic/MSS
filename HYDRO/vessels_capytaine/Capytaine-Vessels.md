@@ -10,6 +10,7 @@ Octave; Python and Capytaine are needed only to regenerate them.
 | [`testShip`](testShip/Test-Ship.md) | Synthetic surface monohull | `testShip/testShip.mat` |
 | [`LAUV_marie`](LAUV_marie/LAUV-Marie.md) | Idealized submerged LAUV Marie model | `LAUV_marie/LAUV_marie.mat` |
 | [BlueROV2](#bluerov2) | Submerged six-thruster ROV, 1 m reference depth | [`blueROV2/blueROV2.mat`](blueROV2/blueROV2.mat) |
+| [BlueROV2 Heavy](#bluerov2-heavy) | Submerged eight-thruster ROV, 1 m reference depth | [`blueROV2Heavy/blueROV2Heavy.mat`](blueROV2Heavy/blueROV2Heavy.mat) |
 | [Supply vessel (82.8 m)](supply/Supply.md) | Surface monohull | [`supply/supply.mat`](supply/supply.mat) |
 | [Wigley](wigley/Wigley.md) | Benchmark hull | [`wigley/wigley.mat`](wigley/wigley.mat) |
 | [S175](S175/S175.md) | Container ship | [`S175/s175.mat`](S175/s175.mat) |
@@ -20,7 +21,7 @@ The data use MSS forward-starboard-down body axes, with `vessel.CO = 'CG'`.
 `vessel.r_bG` and `vessel.r_bB` are 3×1 vectors in metres from `CO` to the
 centers of gravity and buoyancy. At `CO = CG`, `r_bG = [0; 0; 0]` and
 `r_bB = vessel.main.CB(:) - vessel.main.CG(:)`. The positions in `vessel.main`
-are relative to the geometry origin. BlueROV2 and LAUV Marie use the saved
+are relative to the geometry origin. Both BlueROV2 models and LAUV Marie use the saved
 lever arms for restoring forces and moments.
 
 The cases demonstrate the Capytaine-to-MSS workflow. Their hydrodynamic data
@@ -80,6 +81,29 @@ MSS-Capytaine root. Copy `vessels_capytaine/blueROV2_stl/blueROV2.mat` to
 `HYDRO/vessels_capytaine/blueROV2/` in MSS and run `clear blueROV2` before
 the next simulation to reload the file. [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2_stl)
 
+## BlueROV2 Heavy
+
+The bundled `blueROV2Heavy.mat` is a separate Capytaine calculation for the
+eight-thruster Heavy Configuration, with four horizontal and four outboard
+vertical thrusters. It includes added mass, radiation damping, force and
+motion RAOs, and signed surge, sway, and yaw mean-drift coefficients at
+zero speed and 1 m reference submergence. The matrices use `CO = CG` and
+the saved `r_bG` and `r_bB` lever arms.
+
+The nominal 11.5 kg mass, 0.16 kg m² rigid-body moments of inertia, and
+20 mm CG-to-CB separation follow Table III of Skaldebø et al. (2023).
+Displaced volume, hydrodynamic coefficients, and RAOs come from the Heavy
+mesh. The initial viscous-damping inputs match the standard BlueROV2 case.
+The dedicated `blueROV2Heavy` model and `SIMblueROV2Heavy` simulation use
+the same PM reduction and depth attenuation as the standard model, with
+the paper's 6 × 8 thruster input matrix.
+[BlueROV2 Heavy simulation guide and reference](../../CRAFT/CRAFT-Library.md#bluerov2-heavy)
+
+To refresh the dataset, run `python main.py blueROV2Heavy_stl` in
+MSS-Capytaine. Copy `vessels_capytaine/blueROV2Heavy_stl/blueROV2Heavy.mat`
+to `HYDRO/vessels_capytaine/blueROV2Heavy/` and run `clear blueROV2Heavy`.
+[MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2Heavy_stl)
+
 ## Otter USV
 
 The Otter files contain frequency-dependent added mass and radiation damping,
@@ -107,6 +131,7 @@ desired case from the MSS-Capytaine repository root:
 python main.py testShip_csv
 python main.py LAUV_marie_csv
 python main.py blueROV2_stl
+python main.py blueROV2Heavy_stl
 python main.py supply_mgf
 python main.py s175_mgf
 python main.py tanker_gdf

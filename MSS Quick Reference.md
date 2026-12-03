@@ -60,6 +60,7 @@ the [HYDRO](#hydro) catalog.
 
 ```matlab
 SIMblueROV2     % Simulate BlueROV2 with gradient depth control, ALOS, and T200 thruster allocation
+SIMblueROV2Heavy % Simulate BlueROV2 Heavy with eight-thruster allocation in all six axes
 SIMclarke83     % Simulate a generic ship model characterized by L, B, and T under PD control.
 SIMdsrv         % Simulate DSRV.m with an autopilot for depth control using successive-loop closure.
 SIMeelume       % Simulate the Eelume snake robot with base-pose and joint control in a current
@@ -85,6 +86,7 @@ SIMzeefakkel    % Simulate zeefakkel.m using a PID heading autopilot
 
 ```matlab
 blueROV2        % Unified 6-DOF BlueROV2 model with a six-thruster input matrix
+blueROV2Heavy   % Unified 6-DOF BlueROV2 Heavy model with a 6-by-8 thruster input matrix
 clarke83        % Linear maneuvering model parametrized using (L,B,T) found from linear regression of model tests (Clarke et al. 1983)
 container       % Nonlinear maneuvering model of a high-speed container ship, L = 175 m, including roll (Son and Nomoto 1982)
 DSRV            % Deep Submergence Rescue Vehicle (DSRV), L = 5.0 m (Healey 1992)
@@ -107,13 +109,17 @@ tanker          % Nonlinear course unstable maneuvering model of a tanker, L = 3
 zeefakkel       % Nonlinear autopilot model of a recreational craft, L = 45 m
 ```
 
-For `remus100`, `npsauv`, `lauvMarie`, and `blueROV2`, the current inputs are horizontal
+For `remus100`, `npsauv`, `lauvMarie`, `blueROV2`, and `blueROV2Heavy`, the current inputs are horizontal
 speed `Vc`, NED azimuth `betaVc`, and positive-down NED velocity `vD_c`.
 The BODY current components remain `u_c`, `v_c`, and `w_c`.
 
 Run `SIMblueROV2` to see the 6 m dive-and-ascent example with gradient-based
 heave control, ALOS waypoint following, and depth-attenuated wave loads.
 [BlueROV2 simulation guide](CRAFT/CRAFT-Library.md#bluerov2)
+
+Run `SIMblueROV2Heavy` for the eight-thruster variant with its own hydrodynamic
+dataset, photograph, and six-axis allocation.
+[BlueROV2 Heavy guide](CRAFT/CRAFT-Library.md#bluerov2-heavy)
 
 For a short Eelume run without graphics, use `SIMeelume(10, false, false)`.
 The model calling interface is documented in the [Eelume guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot).
@@ -429,7 +435,7 @@ and [Capytaine data](HYDRO/vessels_capytaine/Capytaine-Vessels.md).
 
 [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine) is a separate Python add-on that uses the open-source [Capytaine](https://capytaine.org/) boundary-element solver and exports the results in the MSS `vessel` structure format. Clone MSS-Capytaine separately and run `python main.py` from its project directory to regenerate the example hydrodynamic data.
 
-MSS includes pre-generated Capytaine data for testShip, LAUV Marie, BlueROV2,
+MSS includes pre-generated Capytaine data for testShip, LAUV Marie, both BlueROV2 variants,
 and other vessel cases. The included MAT-files can be loaded and processed
 directly in MATLAB or GNU Octave. Regeneration requires Python and Capytaine.
 [Capytaine vessel catalogue](HYDRO/vessels_capytaine/Capytaine-Vessels.md)
@@ -444,7 +450,7 @@ case's hull geometry, **Plot hydrodynamics** for the exported data, or
 `checkHydroVessel('tanker_capytaine.mat')` to check the bundled Capytaine
 tanker from the command line. Run `SIMlauvMarie` for the dedicated LAUV
 Marie simulation.
-Both `SIMlauvMarie` and `SIMblueROV2` pass their selected wave peak frequency
+`SIMlauvMarie`, `SIMblueROV2`, and `SIMblueROV2Heavy` pass their selected wave peak frequency
 as the PM weighting parameter and reuse the cached matrices until that
 parameter changes.
 The Capytaine catalogue stores its JSON-selected damping inputs in
@@ -458,6 +464,7 @@ in your own simulator.
 testShip             % Capytaine data for the synthetic MSS-Capytaine test ship
 LAUV_marie           % Capytaine data for NTNU's submerged LAUV Marie case
 blueROV2             % Capytaine data for the submerged BlueROV2 at 1 m reference depth
+blueROV2Heavy        % Separate Capytaine data for the eight-thruster Heavy Configuration
 fpso, fpsoABC       % WAMIT data for a FPSO
 semisub, semisubABC % WAMIT data for a semisubmersible
 tanker, tankerABC   % WAMIT data for a tanker
