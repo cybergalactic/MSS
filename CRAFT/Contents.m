@@ -26,7 +26,7 @@
 %
 % ROV simulation and model:
 %   SIMblueROV2      - BlueROV2 depth control and ALOS waypoint following
-%                      with currents, first-order waves, and mean wave drift.
+%                      with six-thruster allocation, currents, and wave loads.
 %   blueROV2         - Unified 6-DOF BlueROV2 model using MSS-Capytaine data.
 %
 % Articulated underwater robot:
