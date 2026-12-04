@@ -7,6 +7,8 @@ function SIMhydroVessel()
 % hydroVesselConfig.m and can be edited in the setup window between runs.
 % waveForceRAO accumulates signed encounter phase during changes in speed
 % and heading, consistent with Fossen (2027), Chapter 10.
+% The simulation uses the exported CO: CG for MSS-Capytaine and the
+% waterline origin for the bundled WAMIT data.
 %
 % Reference:
 %   Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
@@ -48,6 +50,14 @@ rng(1); % Reproducible stochastic wave realization
 %   Dependent Added Mass and Damping: A Power-Based Approach. Ocean Engineering, 
 %   341, 122494.
 % ------------------------------------------------------------------------------
+% The WAMIT tanker input omits the sway-yaw coupling m*xG. Recover it
+% from the heave-pitch coupling -m*xG before assembling M and Minv.
+if strcmpi(vessel.main.name,'tanker') && vessel.MRB(3,5) ~= 0 && ...
+        vessel.MRB(2,6) == 0 && vessel.MRB(6,2) == 0
+    vessel.MRB(2,6) = -vessel.MRB(3,5);
+    vessel.MRB(6,2) = vessel.MRB(2,6);
+end
+
 if isfield(cfg.damping, 'T_1236')
     % Use time constants in surge, sway, heave, and yaw for underwater vehicles
     aperiodicDamping = cfg.damping.T_1236;
