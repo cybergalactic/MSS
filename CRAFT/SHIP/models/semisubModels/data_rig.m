@@ -1,6 +1,7 @@
 % DATA_RIG    Configuration program for computation of LF semi-sub. model 
 %             Edit file by inlcuding main semi-sub. dimensions from drawing.
-%             All coordinates are given in COO by using SI-units.
+%             Coordinates are in FSD axes from the original geometry origin
+%             at the pontoon baseline. The design waterline is at z = -draft.
 %             
 %             Inputs: main dimensions 
 %             Ouput:  DATCONF   (array struct) used by rig.m
@@ -43,7 +44,7 @@ DATCONF.r_x = 30.0;      % radius of gyration
 DATCONF.r_y = 32.0;
 DATCONF.r_z = 37.0;
 
-DATCONF.R_CG = [-0.5 0 -19.5]'; % center of gravity in COO
+DATCONF.R_CG = [-0.5 0 -19.5]'; % Vector from geometry origin to CG (m)
 
 DATCONF.T_x = 100.0;      % time constants in surge, sway and yaw
 DATCONF.T_y = 200.0;
