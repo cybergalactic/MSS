@@ -1,14 +1,15 @@
 function SIMsemisub()
 % This script simulates a semisubmersible with two pontoons and four columns.
-% The model matrices MRB, MA, D and G are generated using the utility script 
-% 'rig.m', which calls the data file 'data_rig.m'. 
+% rig.m supplies the model matrices at CG for integration. Following
+% Fossen (2027), eta, nu, M and the DP wrench refer to the selected CO.
+% The suffix _CG identifies quantities referred to CG.
 %
 % Main characteristics:
 %   m = 27 162 500 kg (mass)
 %   H_p = 13.0 m (pontoon height)
 %   B_p = 12.0 m (pontoon width)
 %   L_p = 84.6 m (pontoon length)
-%   r_CG = [-0.5 0 -19.5]', CG with respect to the CO
+%   Design draft = 23.6 m
 %
 % Author:     Thor I. Fossen
 % Date:       2019-03-12
@@ -17,15 +18,29 @@ function SIMsemisub()
 %   2020-08-04 : Major updates.
 %   2024-03-27 : DP control law replaced by PIDnonlinearMIMO.m. 
 %   2024-04-19 : Enhanced compatibility with GNU Octave.
+%   2026-12-04 : Integrate at CG using rig('CG') and use a selectable CO
+%                for DP and logging, with the design waterline as default.
 
 clearvars;
 close all;
 clear PIDnonlinearMIMO;        % Clear persistent integrator state
 
+[M_CG, D_CG, G_CG, ~, ~, ~, r_bB_CG, ~, ~, ~, r_bW_CG] = rig('CG');
+
+% ------------------------------------------------------------------------------
+%% USER INPUTS
+% ------------------------------------------------------------------------------
+% CO_shift points from the selected CO to CG in FSD body axes (m).
+% r_bW_CG points from CG to midships on the design waterline.
+% Use CO_shift = zeros(3,1) to select CG for DP and logging.
+CO_shift = -r_bW_CG;           % Select midships on the design waterline
+r_bG = CO_shift;               % Vector from selected CO to CG (m)
+r_bB = r_bB_CG + CO_shift;     % Vector from selected CO to CB (m)
+
 T_final = 200;	               % Final simulation time (s)
 h = 0.1;                       % Sampling time (s)
 
-% Environmnetal data
+% Environmental data
 nu_c = [-1.0 -0.2 0 0 0 0]';    % ocean current velocities
 
 % Nonlinear PID controller  
@@ -35,7 +50,7 @@ wn = 0.2;                       % Closed-loop natural frequency (rad/s)
 zeta = 1.0;                     % Closed-loop relative damping factor  
 T_f = 5;                        % Low-pass filter time constant (s)
 
-% Initial values
+% Initial values at CO
 eta = [0 0 0 deg2rad(10) deg2rad(5) 0]';   % Generalized position vector
 nu  = zeros(6,1);                          % Generalized velocity vector
 
@@ -43,51 +58,36 @@ nu  = zeros(6,1);                          % Generalized velocity vector
 t = 0:h:T_final;                % Time vector from 0 to T_final          
 nTimeSteps = length(t);         % Number of time steps
 
-% Semisub model matrices obtained by running 'rig.m'
-MRB = 1.0e+10 * [
-    0.0027         0         0         0   -0.0530         0
-    0    0.0027         0    0.0530         0   -0.0014
-    0         0    0.0027         0    0.0014         0
-    0    0.0530         0    3.4775         0   -0.0265
-    -0.0530         0    0.0014         0    3.8150         0
-    0   -0.0014         0   -0.0265         0    3.7192];
+% nu_CG = H * nu and tau = H' * tau_CG.
+H = Hmtrx(r_bG);
+Hinv = Hmtrx(-r_bG);
+M = H' * M_CG * H;             % System inertia at CO for DP tuning
+Minv_CG = invQR(M_CG);
 
-MA = 1.0e+10 * [
-    0.0017         0         0         0   -0.0255         0
-    0    0.0042         0    0.0365         0         0
-    0         0    0.0021         0         0         0
-    0    0.0365         0    1.3416         0         0
-    -0.0255         0         0         0    2.2267         0
-    0         0         0         0         0    3.2049];
-
-D = 1.0e+09 * [
-    0.0004         0         0         0   -0.0085         0
-    0    0.0003         0    0.0067         0   -0.0002
-    0         0    0.0034         0    0.0017         0
-    0    0.0067         0    4.8841         0   -0.0034
-    -0.0085         0    0.0017         0    7.1383         0
-    0   -0.0002         0   -0.0034         0    0.8656];
-
-G = 1.0e+10 * [
-    0         0         0         0         0         0
-    0         0         0         0         0         0
-    0         0    0.0006         0         0         0
-    0         0         0    1.4296         0         0
-    0         0         0         0    2.6212         0
-    0         0         0         0         0         0 ];
-
-M = MRB + MA;    
-Minv = inv(M);  
+% The CG heave state is measured from upright hydrostatic equilibrium.
+r_nG_equilibrium = Rzyx(0, 0, eta(6)) * r_bG;
+R = Rzyx(eta(4), eta(5), eta(6));
+eta_CG = eta;
+eta_CG(1:3) = eta(1:3) + (R * r_bG - r_nG_equilibrium);
+nu_CG = H * nu;
 
 % Display simulation options
 displayControlMethod();
 
-%% MAIN LOOP 
+% ------------------------------------------------------------------------------
+%% MAIN LOOP
+% ------------------------------------------------------------------------------
 simdata = zeros(nTimeSteps, 12); % Pre-allocate matrix for efficiency
 
 for i=1:nTimeSteps
-    
-    % Measurements
+
+    % Position and velocity at CO for DP and logging
+    nu = Hinv * nu_CG;
+    eta = eta_CG;
+    R = Rzyx(eta(4), eta(5), eta(6));
+    eta(1:3) = eta_CG(1:3) + (r_nG_equilibrium - R * r_bG);
+
+    % Apply the position and heading perturbations at CO.
     eta(1) = eta(1) + 0.01 * randn;
     eta(2) = eta(2) + 0.01 * randn;
     eta(6) = eta(6) + 0.0001 * randn;
@@ -99,22 +99,26 @@ for i=1:nTimeSteps
 
     tau_thr = PIDnonlinearMIMO(eta,nu,eta_ref,M,wn,zeta,T_f,h);
 
-    % Equations of motion
-    nudot = Minv * ( tau_thr - D * (nu-nu_c) - G * eta );
-
-    % Kinematics
-    J = eulerang(eta(4),eta(5),eta(6));
-
     % Store data for presentation
     simdata(i,:) = [eta', nu'];
 
-    % Euler's integration methods (k+1), (Fossen 2027, Eq. B27-B28)
-    nu = nu + h * nudot;          % Forward Euler
-    eta = eta + h * J * nu;       % Backward Euler
+    % Shift the perturbed position and the DP wrench to CG for integration.
+    R = Rzyx(eta(4), eta(5), eta(6));
+    eta_CG = eta;
+    eta_CG(1:3) = eta(1:3) + (R * r_bG - r_nG_equilibrium);
+    tau_thr_CG = Hinv' * tau_thr;
+    nudot_CG = Minv_CG * (tau_thr_CG - D_CG * (nu_CG - nu_c) - G_CG * eta_CG);
+
+    % Euler integration at CG (Fossen 2027, Eqs. B27-B28).
+    J = eulerang(eta(4), eta(5), eta(6));
+    nu_CG = nu_CG + h * nudot_CG;
+    eta_CG = eta_CG + h * J * nu_CG;
 
 end
 
+% ------------------------------------------------------------------------------
 %% PLOTS
+% ------------------------------------------------------------------------------
 scrSz = get(0, 'ScreenSize'); % Returns [left bottom width height]
 legendLocation = 'best';
 if isoctave; legendLocation = 'northeast'; end
