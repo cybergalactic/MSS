@@ -1,8 +1,9 @@
 function xdot = hydroVessel(x, tau_ext, vessel, Vc, betaVc)
 % xdot = hydroVessel(x,tau_ext,vessel,Vc,betaVc) returns the time derivative
 % of a 12-state, 6-DOF vessel model. Body-fixed quantities use the
-% front-starboard-down (FSD) convention, and all matrices and generalized
-% forces are computed about the center of gravity (CG).
+% forward-starboard-down (FSD) convention. Velocities, model matrices and
+% generalized forces use the same body-fixed origin (CO). MSS-Capytaine
+% data use CG and the bundled WAMIT data use the waterline origin.
 %
 % The equations of motion are
 %
@@ -20,9 +21,11 @@ function xdot = hydroVessel(x, tau_ext, vessel, Vc, betaVc)
 %   tau_ext:  6x1 external generalized force vector [N; N; N; Nm; Nm; Nm].
 %             In SIMhydroVessel, tau_ext = tau + tau_wave1 + tau_wave2.
 %   vessel:   Structure containing the constant maneuvering model:
-%               vessel.MA, vessel.Minv  - added-mass and inverse mass matrices
+%               vessel.MRB, vessel.MA  - rigid-body and added-mass matrices
+%               vessel.Minv            - inverse total mass matrix
 %               vessel.D, vessel.G      - damping and restoring matrices
 %               vessel.kappa_4,5,6      - nonlinear damping coefficients
+%               vessel.r_bG            - vector from CO to CG in FSD axes (m)
 %               vessel.main             - mass, radii of gyration, density,
 %                                         dimensions, and hull data
 %   Vc:       Horizontal ocean-current speed (m/s)
@@ -56,8 +59,29 @@ nu_r = nu - nu_c;  % Vessel velocity relative to the current
 
 % Coriolis-centripetal matrices. The rigid-body representation is independent
 % of the relative linear velocity [u_r, v_r, w_r]'.
-[~, CRB] = rbody(vessel.main.m, ...
-    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu(4:6), [0 0 0]');
+nu2 = nu(4:6);
+m = vessel.main.m;
+r_bG = zeros(3,1);
+if isfield(vessel,'r_bG')
+    r_bG = vessel.r_bG(:);
+elseif isfield(vessel,'MRB')
+    % Recover the lever arm from -m * Smtrx(r_bG) for older exports.
+    r_bG = -[vessel.MRB(3,5); vessel.MRB(1,6); vessel.MRB(2,4)] / m;
+end
+
+isWaterline = isfield(vessel,'CO') && strcmpi(vessel.CO,'Waterline');
+if isfield(vessel,'MRB') && (isWaterline || any(r_bG))
+    % Recover the full CG inertia from the inertia about CO, then shift
+    % the linear-velocity-independent Coriolis matrix back to CO.
+    S = Smtrx(r_bG);
+    I_G = vessel.MRB(4:6,4:6) - m * (S' * S);
+    CRB_CG = blkdiag(m * Smtrx(nu2), -Smtrx(I_G * nu2));
+    H = Hmtrx(r_bG);
+    CRB = H' * CRB_CG * H;
+else
+    [~, CRB] = rbody(m, vessel.main.k44, vessel.main.k55, ...
+        vessel.main.k66, nu2, r_bG);
+end
 CA = m2c(vessel.MA, nu_r);
 
 % ITTC quadratic surge drag with exponential blending of the linear damping.
