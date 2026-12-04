@@ -1,19 +1,21 @@
-function [M,D,G,MRB,MA,rCG,rCB,T_z,T_phi,T_theta] = rig
+function [M,D,G,MRB,MA,r_bG,r_bB,T_z,T_phi,T_theta,r_bW] = rig(reference)
 %
-% [M,D,G,MRB,MA,rCG,rCB,T_z,T_phi,T_theta] = rig
-% Computes the 6-DOF model parameters of a semi-submersible including the
-% natural periods in heave, roll and pitch (T_z, T_phi, T_theta). 
+% [M,D,G,MRB,MA,r_bG,r_bB,T_z,T_phi,T_theta,r_bW] = rig
+% Computes the 6-DOF parameters for the semisubmersible in data_rig.m.
+% rig returns matrices at the original geometry origin, plots the model
+% diagnostics and saves MA, MRB, D and G. rig('CG') returns the matrices
+% at CG for SIMsemisub without plotting or saving a file.
 %
-% Inputs: none   
+% r_bG, r_bB and r_bW point from the matrix reference to CG, CB and
+% midships on the design waterline, respectively, in FSD axes (m).
+% T_z, T_phi and T_theta are the diagonal-mode period estimates.
 %
-% Outputs: 6x6 model matrices M, D and G
-%     .
-%   M v + D v + G n = tau   
-%
-%   as well as MRB and MA. Center of gravivty (rCG) and center of 
-%   buoynacy (rCB) are given with respect to CO.        
-% 
 % Author: 2000-03-12 Thor I. Fossen
+
+useCG = nargin > 0;
+if useCG && ~strcmpi(reference,'CG')
+    error('rig:Reference', 'Use rig() for the geometry origin or rig(''CG'') for CG.');
+end
 
 data_rig
 
@@ -72,21 +74,23 @@ HpdivBp = H_p/B_p;
 if HpdivBp>1.0, HpdivBp=1.0; disp('WARNING: Crmax is used for Cr'); end
 Cr =  interp1(ratio2,Cr_tab,HpdivBp);
 
-% Show interpolations graphically
-subplot(311)
-x  = 0:0.1:5;
-y  = interp1(ratio1,Cm_tab,x);
-plot(ratio1,Cm_tab,'o',x,y,'g',B_p/H_p,Cm22,'sr'),grid,title('C_{m22}')
+if ~useCG
+    % Show interpolations graphically
+    subplot(311)
+    x  = 0:0.1:5;
+    y  = interp1(ratio1,Cm_tab,x);
+    plot(ratio1,Cm_tab,'o',x,y,'g',B_p/H_p,Cm22,'sr'),grid,title('C_{m22}')
 
-subplot(312)
-x  = 0:0.1:5;
-y  = interp1(ratio1,Cm_tab,x);
-plot(ratio1,Cm_tab,'o',x,y,'g',H_p/B_p,Cm33,'sr'),grid,title('C_{m33}')
+    subplot(312)
+    x  = 0:0.1:5;
+    y  = interp1(ratio1,Cm_tab,x);
+    plot(ratio1,Cm_tab,'o',x,y,'g',H_p/B_p,Cm33,'sr'),grid,title('C_{m33}')
 
-subplot(313)
-x  = 0:0.05:1.25;
-y  = interp1(ratio2,Cr_tab,x);
-plot(ratio2,Cr_tab,'o',x,y,'g',H_p/B_p,Cr,'sr'),grid,title('C_r')
+    subplot(313)
+    x  = 0:0.05:1.25;
+    y  = interp1(ratio2,Cr_tab,x);
+    plot(ratio2,Cr_tab,'o',x,y,'g',H_p/B_p,Cr,'sr'),grid,title('C_r')
+end
 
 % Reduction of added mass in heave due to legs on the top of the pontoons: A33_cyl = 0
 k33     = 0.7;    
@@ -201,27 +205,29 @@ A_b = Hmtrx(R_b)'*A_b*Hmtrx(R_b);
 
 % Rigid-body mass/deplasement
 nabla  = nabla_p + nabla_l + nabla_b;  % total deplasement
-m_disp = rho*nabla;                    % mass of displaced water
+if ~useCG
+    m_disp = rho*nabla;                    % mass of displaced water
 
-fprintf('\n \n \n\n')
-fprintf('%s %4.1f %s\n','Draft (COO) =',-T_draft,'m')
-fprintf('%s %4.0f %s\n','Mass of the vessel =',m,'kg')
-fprintf('%s %4.0f %s \n\n','Mass of displaced water =',m_disp,'kg')
+    fprintf('\n \n \n\n')
+    fprintf('%s %4.1f %s\n','Draft (COO) =',-T_draft,'m')
+    fprintf('%s %4.0f %s\n','Mass of the vessel =',m,'kg')
+    fprintf('%s %4.0f %s \n\n','Mass of displaced water =',m_disp,'kg')
 
-Delta_nabla = (m-m_disp)/(rho);
-fprintf('%s %4.0f %s\n','Mass error =',m-m_disp,'kg') 
-fprintf('%s %4.0f %s \n\n','Deplasement error =',Delta_nabla,'m^3') 
+    Delta_nabla = (m-m_disp)/(rho);
+    fprintf('%s %4.0f %s\n','Mass error =',m-m_disp,'kg')
+    fprintf('%s %4.0f %s \n\n','Deplasement error =',Delta_nabla,'m^3')
 
-Delta_Db = 2*sqrt( (nabla_b+Delta_nabla) / (L_b*pi))-D_b;
-Delta_Lb = Delta_nabla/( pi*(D_b/2)^2 );
+    Delta_Db = 2*sqrt( (nabla_b+Delta_nabla) / (L_b*pi))-D_b;
+    Delta_Lb = Delta_nabla/( pi*(D_b/2)^2 );
 
-A_legs = sum(B_l.*L_l);
-Delta_draft = Delta_nabla/(CB_l*A_legs); 
+    A_legs = sum(B_l.*L_l);
+    Delta_draft = Delta_nabla/(CB_l*A_legs);
 
-fprintf('%s %4.3f %s\n','Alt. 1: change bracing diameter with =',Delta_Db,'m')
-fprintf('%s %4.3f %s\n','Alt. 2: change length of bracings with =',Delta_Lb,'m')
-fprintf('%s %4.3f %s\n','Alt. 3: change draft with =',Delta_draft,'m')
-fprintf('%s %4.0f %s \n\n\n','Alt. 4: change mass with =',m_disp-m,'kg')
+    fprintf('%s %4.3f %s\n','Alt. 1: change bracing diameter with =',Delta_Db,'m')
+    fprintf('%s %4.3f %s\n','Alt. 2: change length of bracings with =',Delta_Lb,'m')
+    fprintf('%s %4.3f %s\n','Alt. 3: change draft with =',Delta_draft,'m')
+    fprintf('%s %4.0f %s \n\n\n','Alt. 4: change mass with =',m_disp-m,'kg')
+end
 
 %% Rigid Body Data
 Ix    = m*DATCONF.r_x^2;                 % moments of inertia
@@ -236,7 +242,7 @@ else
    Ao = pi*(0.5*B_l).^2;       % areas of cylinder shaped legs
 end
 
-Awp   = sum(Ao)               % water plane area
+Awp = sum(Ao);                % water plane area
 
 % Moment of areas
 for i=1:N_l
@@ -261,16 +267,23 @@ for i=1:N_l
 end
 sum_p = 0.5*nabla_p*(R_p(1,:)+R_p(2,:));
 
-rCB = (sum_p + sum_l + nabla_b*R_b )/nabla   % CB
+r_bB = (sum_p + sum_l + nabla_b*R_b)/nabla;   % CB from the geometry origin
 rWP = sum_wp/Awp;                            % water plane area center
+r_bW = [0; 0; -T_draft];                      % Midships on the design waterline
 
 % Metacentic heights
-rCG = DATCONF.R_CG'
+r_bG = DATCONF.R_CG';
 
-BG = rCB(3)-rCG(3);
+BG = r_bB(3)-r_bG(3);
 
-GM_L = I_L/nabla-BG
-GM_T = I_T/nabla-BG
+GM_L = I_L/nabla-BG;
+GM_T = I_T/nabla-BG;
+if ~useCG
+    fprintf('Awp = %.2f m^2\n', Awp);
+    fprintf('r_bB = %s m\n', mat2str(r_bB,5));
+    fprintf('r_bG = %s m\n', mat2str(r_bG,5));
+    fprintf('GM_L = %.3f m\nGM_T = %.3f m\n', GM_L, GM_T);
+end
 
 % Stiffness matrix
 
@@ -285,20 +298,22 @@ G_WP = diag([0 0 G33 G44 G55 0]);
 G = Hmtrx(rWP)'*G_WP*Hmtrx(rWP);
 
 % Transform G_COO to CG
-G_CG = Hmtrx(-rCG)'*G*Hmtrx(-rCG);
+H = Hmtrx(r_bG);
+Hinv = Hmtrx(-r_bG);
+G_CG = Hinv' * G * Hinv;
 
 
 %% Computation of M_COS
 MA = A_p + A_l + A_b;
 
 % Transform from COO to CG
-MA_CG  = Hmtrx(-rCG)'*MA*Hmtrx(-rCG);
+MA_CG = Hinv' * MA * Hinv;
 
 % Rigid-body mass
 MRB_CG = [ m*eye(3)     zeros(3,3)
            zeros(3,3)  diag([Ix Iy Iz]) ];
 
-MRB = Hmtrx(rCG)'*MRB_CG*Hmtrx(rCG);
+MRB = H' * MRB_CG * H;
 
 % Inertia matrix in COO, COS and CG
 M = MA + MRB;
@@ -326,23 +341,28 @@ D_CG55 = v_theta*sqrt(M_CG(5,5)*G_CG(5,5));
 D_CG = diag([D_CG11 D_CG22 D_CG33 D_CG44 D_CG55 D_CG66]);
 
 % Transform D_CG to COO
-D = Hmtrx(rCG)'*D_CG*Hmtrx(rCG);
+D = H' * D_CG * H;
 
-
-%% Compute some useful parameters
-A_syst = [ zeros(6,6)      eye(6)
-          -inv(M)*G   -inv(M)*D ];
-       
-eig_syst = eig(A_syst);
-
-figure(2),figure(gcf)
-subplot(111)
-plot(eig_syst(4:12),'r^'),title('6 DOF eigenvalues'),grid
+if useCG
+    M = M_CG;
+    D = D_CG;
+    G = G_CG;
+    MRB = MRB_CG;
+    MA = MA_CG;
+    r_bB = r_bB(:) - r_bG(:);
+    r_bW = r_bW - r_bG(:);
+    r_bG = zeros(3,1);
+else
+    A_syst = [zeros(6,6) eye(6); -inv(M)*G -inv(M)*D];
+    eig_syst = eig(A_syst);
+    figure(2),figure(gcf)
+    subplot(111)
+    plot(eig_syst(4:12),'r^'),title('6 DOF eigenvalues'),grid
+    save rig MA MRB D G
+end
 
 T_z     = 2*pi/sqrt( (G(3,3)/M(3,3))*(1-(v_z/2)^2)     );
 T_phi   = 2*pi/sqrt( (G(4,4)/M(4,4))*(1-(v_phi/2)^2)   );
 T_theta = 2*pi/sqrt( (G(5,5)/M(5,5))*(1-(v_theta/2)^2) );
 
-save rig MA MRB D G
-
-
+end
