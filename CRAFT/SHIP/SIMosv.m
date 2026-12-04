@@ -1,75 +1,56 @@
 function SIMosv()
-% SIMosv incorporates dynamic and static
-% optimization techniques for control allocation, though dynamic 
-% optimization is not supported in GNU Octave. The script simulates an 
-% Offshore Supply Vessel (OSV)  utilizing a Dynamic Positioning (DP) system 
-% for stationkeeping and low-speed maneuvering under the influence of ocean 
-% currents. The OSV's behavior is modeled by nonlinear equations of motion 
-% as specified in Fossen (2027), which includes the following equations:
+% SIMosv simulates dynamic positioning of the 82.8 m supply vessel in a constant
+% ocean current, with wave-frequency (WF) motion from supply.mat. 
+% osv.m evaluates the low-frequency (LF), power-based hull dynamics from 
+% supply.mat. The state, DP setpoint, inertia used for PID tuning, and thruster 
+% lever arms refer to CO at midships on the design waterline.
 %
-%   eta_dot = J(eta) * nu
-%   nu_dot = nu_c_dot + Minv * (tau_thr + tau_drag + tau_crossflow ...
-%            - (CRB + CA + D) * nu_r - G * eta)
+% The DP controller receives the LF state directly. Motion RAOs supply eta_WF 
+% and nu_WF for the plotted total motion (Fossen 2027, Chapter 10). Set 
+% environment.Hs = 0 for the current-only case.
 %
-% where:
-%   - Minv = inv(MRB + MA) is the inverse of the system mass matrix.
-%   - nu_r = nu - nu_c represents the relative velocity vector.
-%   - tau_thr = T(alpha) * K_thr * u_thr describes the generalized thrust,
-%     with alpha representing azimuth angles and u_thr the propeller speeds.
+% PIDnonlinearMIMO implements Fossen (2027, Algorithm 15.2). Allocation uses
+% either a fixed-azimuth pseudoinverse with RPM saturation (ALLOC = 0) or
+% constrained optimization with fmincon (ALLOC = 1, MATLAB Optimization
+% Toolbox) as described in Fossen (2027, Section 15.1.4). GNU Octave selects
+% ALLOC = 0 automatically.
 %
-% The DP control strategy employs a MIMO nonlinear PID controller for 
-% setpoint regulation, based on Fossen (2027, Algorithm 15.2). The control
-% laws include:
+% References:
+%   Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
+%     Control, 3rd ed., John Wiley & Sons Ltd., Chapter 15, Motion Control Systems.
 %
-%   z_int = z_int + h * (eta - eta_d)
-%   tau_thr = -R(psi)' * (Kp * (eta - eta_d) + Kd * nu + Ki * z_int)
-%
-% Control allocation is implemented both as unconstrained (using 
-% pseudoinverse methods) and constrained (via dynamic optimization) 
-% techniques, detailed in Fossen (2027, Sections 11.2.2-11.2.3).
-%
-% Dependencies:
-%   This script requires the MATLAB optimization toolbox for dynamic 
-%     optimization features due to the use of fmincon for sequential 
-%     quadratic programming (SQP). 
-%   In Octave, set ALLOC = 0 for static optimization using constant 
-%     azimuth angles to minimize the condition number of the thruster 
-%     configuration matrix T(alpha).
-%
-% Main Functions Called:
-%   fmincon.m            - For dynamic optimization using SQP.
-%   osv.m                - Calculates the OSV's equations of motion.
-%   PIDnonlinearMIMO.m   - Implements the MIMO nonlinear PID controller.
-%   allocPseudoinverse.m - Performs unconstrained control allocation.
-%   optimalAlloc.m       - Conducts constrained control allocation within 
-%                          this script.
-% Example Usage:
-%   Set ALLOC = 0 to run without MATLAB's optimization toolbox.
-%   For dynamic optimization, ensure ALLOC = 1 and MATLAB is used.
+%   Fossen, T. I. (2025). Maneuvering coefficient estimation from frequency-
+%     dependent added mass and damping: A power-based approach. Ocean Engineering,
+%     341, 122494. https://doi.org/10.1016/j.oceaneng.2025.122494
 %
 % Author:    Thor I. Fossen
 % Date:      2024-03-25
 % Revisions:
-%   2024-07-10: Improved numerical accuracy by replacing Euler's method with RK4
+%   2024-07-10: Replaced Euler integration with RK4.
+%   2026-12-04: Use supply.mat from MSS-Capytaine.  Set the fixed stern azimuths 
+%               for sway authority in the default current and enforce rated RPM 
+%               in fixed allocation. Add WF position and velocity using motion RAOs.
 
 clear osv;              % Clear persistent vessel structure 'vessel'
 clear PIDnonlinearMIMO; % Clear persistent variables from previous sessions
 clearvars;              % Clear all other variables
 close all;              % Close all windows
-osv;                    % Initialize or display the OSV's main data
 
+% ------------------------------------------------------------------------------
+%% USER INPUTS
+% ------------------------------------------------------------------------------
 % Define control allocation mode
 ALLOC = 1;                   % 0 - Use constant azimuth angles
                              % 1 - Dynamic optimization (MATLAB only)
 
-% Constant azimuth angles minimizing the condition number of T_thr                             
-alpha0 = deg2rad([-28; 28]); 
+% Fixed stern azimuth angles for stationkeeping in the default current.
+alpha_fixed = deg2rad([-60; 60]);
 
 % Define simulation parameters
-T_final = 250;	             % Final simulation time (s)
+T_final = 180;               % Final simulation time (s)
 h = 0.05;                    % Sampling time (s)
 
-% Define DP setpoints
+% Define DP setpoints at CO
 x_ref = 0;                   % Reference North position in meters
 y_ref = 0;                   % Reference East position in meters
 psi_ref = deg2rad(0);        % Reference yaw angle in radians
@@ -79,32 +60,46 @@ eta_ref = [x_ref, y_ref, psi_ref]';  % Reference positions and heading
 Vc = 0.5;                    % Ocean current speed in meters/second
 betaVc = deg2rad(-140);      % Ocean current direction in radians
 
-% Thruster configuration parameters
-K_max = diag([300e3, 300e3, 655e3, 655e3]); % Max thrust for each propeller (N)
-n_max = [140, 140, 150, 150]';              % Max propeller speeds i(RPM)
-l_x = [37, 35, -42, -42];                   % X-coordinates of thrusters (m)
-l_y = [0, 0, 7, -7];                        % Y-coordinates of thrusters (m)
+% JONSWAP wave spectrum
+environment.spectrumType = 'JONSWAP';
+environment.w0 = 1.0;                         % JONSWAP peak (rad/s)
+environment.Hs = 2.5;                         % Significant wave height (m)
+environment.spreadingFlag = false;
+environment.numFreqIntervals = 100;
+environment.numDirections = 1;
+beta_wave = deg2rad(130);                     % NED wave propagation direction
+
+% Match the power-based weighting of Fossen (2025, Eq. 7) to the JONSWAP peak.
+% The power-based peak factor (4*0.74/5)^(1/4) is rounded to 0.8772.
+omega_powerBased = environment.w0 / 0.8772;
+
+% Use the same inertia and thruster data as the plant model.
+osv([], [], [], [], omega_powerBased);  % Display vessel data
+[~,~,M,thrusters,vessel] = osv([], [], [], [], omega_powerBased);
+K_max = diag(thrusters.K_max);
+n_max = thrusters.n_max;
+l_x = thrusters.l_x;
+l_y = thrusters.l_y;
 
 % Thruster configuration matrix
-T_thr = thrConfig({'T', 'T', alpha0(1), alpha0(2)}, l_x, l_y);  
+T_thr = thrConfig({'T', 'T', alpha_fixed(1), alpha_fixed(2)}, l_x, l_y);
 
 % Dynamic optimization setup (if applicable)
 az_max = deg2rad(60);  % Max azimuth rotation angle (rad)
 
 % Bounds for control variables:
-lb = [-az_max, -az_max, -1, -1, -1, -1, -inf, -inf, -inf];  % Lower bounds
-ub = [az_max, az_max, 1, 1, 1, 1, inf, inf, inf];           % Upper bounds
+lb = [-az_max; -az_max; -ones(4,1); -inf(3,1)];
+ub = -lb;
 
-alpha_old = alpha0;    % Initial values for dynamic optimization
+alpha_old = deg2rad([-28; 28]); % Initial angles for dynamic optimization
 u_old = [0, 0, 0, 0]'; % Initial propeller speeds 
 
-% Initialize the nonlinear MIMO PID controller
-[~,~,M] = osv();             % OSV 6x6 mass matrix
-wn = 0.1 * diag([1 1 3]);    % Natural frequencies for PID tuning
-zeta = 1.0 * diag([1 1 1]);  % Damping ratios for PID tuning
+% Tune the nonlinear MIMO PID controller at CO in surge, sway, and yaw.
+wn = diag([0.30 0.30 0.30]); % Natural frequencies (rad/s)
+zeta = diag([0.50 0.50 1.00]); % Damping ratios
 T_f = 30;                    % Time constant for the setpoint low-pass filter (s)
 
-% Initialize state vectors for the simulation:
+% Initialize the simulation state at CO.
 eta = [5, 5, 0, deg2rad(5), deg2rad(2), 0]';  % Euler angles and positions
 nu = [0, 0, 0, 0, 0, 0]';                     % Velocity vector
 x = [nu; eta];                                % State vector
@@ -123,7 +118,9 @@ end
 h_waitbar = waitbar(0, 'Processing...');    % Display a wait bar 
 tic;  % Start a timer to measure the simulation's execution time
 
+% ------------------------------------------------------------------------------
 %% MAIN LOOP
+% ------------------------------------------------------------------------------
 simdata = zeros(nTimeSteps, 18); % Pre-allocate matrix for efficiency
 
 for i = 1:nTimeSteps
@@ -135,11 +132,6 @@ for i = 1:nTimeSteps
            sprintf('Progress: %3.0f%%', 100*elapsedTime));
    end
 
-   % Simulate sensor noise and disturbances
-   eta(1) = eta(1) + 0.0001 * randn;   % Simulate noise in the North position
-   eta(2) = eta(2) + 0.0001 * randn;   % Simulate noise in the East position
-   eta(6) = eta(6) + 0.0001 * randn; % Simulate noise in the yaw angle
-
    % Control logic based on the elapsed simulation time
    if t(i) > 50 
        eta_ref = [x_ref, y_ref, deg2rad(40)]'; % Change setpoint after 50 s
@@ -149,11 +141,12 @@ for i = 1:nTimeSteps
    tau = PIDnonlinearMIMO(eta, nu, eta_ref, M, wn, zeta, T_f, h); 
 
    % Determine thrust settings based on the selected allocation method
-   if ALLOC == 0  % Unconstrained control allocation using pseudoinverse method
-       alpha_c = alpha0 ; % Use constant azimuth angles
-       u_c = allocPseudoinverse(K_max, T_thr, eye(4), tau([1:2, 6]));  
+   if ALLOC == 0
+       alpha_c = alpha_fixed;
+       u_c = allocPseudoinverse(K_max, T_thr, eye(4), tau([1:2, 6]));
+       u_c = sat(u_c, 1); % Enforce the rated RPM of each propeller
    else  % Constrained control allocation using dynamic optimization
-       [alpha_c, u_c, ~] = optimalAlloc(tau([1:2, 6]), lb, ub, alpha_old, ...
+       [alpha_c, u_c] = optimalAlloc(tau([1:2, 6]), lb, ub, alpha_old, ...
            u_old, l_x, l_y, K_max, h);
        alpha_old = alpha_c;  % Update for next iteration
        u_old = u_c;          % Update for next iteration
@@ -167,8 +160,8 @@ for i = 1:nTimeSteps
    % Store simulation results:
    simdata(i, :) = [eta', nu', ui'];  % Log data for later analysis
 
-   % RK methhod (k+1)
-   x = rk4(@osv, h, x, ui, Vc, betaVc);  % OSV dynamics 
+   % Integrate the low-frequency OSV state at CO.
+   x = rk4(@osv, h, x, ui, Vc, betaVc, omega_powerBased);
    nu = x(1:6); 
    eta = x(7:12);
    
@@ -176,75 +169,125 @@ end
 
 close(h_waitbar);  % Close the progress indicator
 
+% ------------------------------------------------------------------------------
+%% WAVE-FREQUENCY MOTION
+% ------------------------------------------------------------------------------
+eta = simdata(:,1:6);
+nu = simdata(:,7:12);
+eta_WF = zeros(nTimeSteps,6);
+nu_WF = zeros(nTimeSteps,6);
+show_WF = (environment.Hs ~= 0);
+
+if show_WF
+    [~, waveModel] = waveInitialization(vessel, environment, 'motion');
+    Hinv = Hmtrx(-vessel.main.CG(:));
+    for i = 1:nTimeSteps
+        [eta_WF_CG, nu_WF_CG, ~, ~, waveModel] = waveMotionRAO( ...
+            t(i), waveModel, nu(i,1), eta(i,6), beta_wave);
+
+        % Shift from CG to CO. Map small BODY displacements and rotations
+        % to NED positions and Euler-angle increments at the LF attitude.
+        J = eulerang(eta(i,4), eta(i,5), eta(i,6));
+        eta_WF(i,:) = (J * Hinv * eta_WF_CG)';
+        nu_WF(i,:) = (Hinv * nu_WF_CG)';
+    end
+end
+
+eta_total = eta + eta_WF;
+nu_total = nu + nu_WF;
+
+% ------------------------------------------------------------------------------
 %% PLOTS
-xn    = simdata(:,1); 
-yn    = simdata(:,2); 
-zn    = simdata(:,3); 
-phi   = ssa(simdata(:,4)); 
-theta = ssa(simdata(:,5)); 
-psi   = ssa(simdata(:,6)); 
-
-u     = simdata(:,7);        
-v     = simdata(:,8); 
-w     = simdata(:,9); 
-p     = simdata(:,10);        
-q     = simdata(:,11); 
-r     = simdata(:,12); 
-
-U = sqrt( u.^2 + v.^2 );        % Vessel speed (m/s)
-
+% ------------------------------------------------------------------------------
 n1 = simdata(:,13);             % Propeller speeds (RPM)
-n2 = simdata(:,14);            
+n2 = simdata(:,14);
 n3 = simdata(:,15);
 n4 = simdata(:,16);
 
 a1 = simdata(:,17);             % Propeller azimuth angles (rad)
-a2 = simdata(:,18); 
+a2 = simdata(:,18);
 
 legendLocation = 'best';
 if isoctave; legendLocation = 'northeast'; end
 
-%% Position and Euler angle plots
+%% Position and attitude plots
 figure(2); clf;
 figure(gcf)
-subplot(321),plot(yn,xn)
+subplot(3,2,1)
+h_total = plot(eta_total(:,2),eta_total(:,1),'Color',[0 0.4470 0.7410]);
+if show_WF
+    hold on
+    h_lf = plot(eta(:,2),eta(:,1),'--','Color',[0.8500 0.3250 0.0980]);
+    hold off
+    legend([h_total h_lf],'LF + WF','LF','Location',legendLocation)
+end
 xlabel('East (m)')
 ylabel('North (m)')
-title('North-East positions (m)'),grid
-subplot(322),plot(t,zn)
-xlabel('time (s)'),title('Down position (m)'),grid
-subplot(312),plot(t,rad2deg(phi),t,rad2deg(theta))
-xlabel('time (s)'),title('Roll and pitch angles (deg)'),grid
-legend('Roll angle (deg)','Pitch angle (deg)')
-subplot(313),plot(t,rad2deg(psi))
+title('Waterline CO position (m)'),grid
+subplot(3,2,2)
+[h_total,h_lf] = plotMotion(t,eta(:,3),eta_total(:,3),show_WF);
+if show_WF
+    legend([h_total h_lf],'LF + WF','LF','Location',legendLocation)
+end
+xlabel('time (s)'),title('Waterline CO heave (m)'),grid
+angle_names = {'Roll','Pitch'};
+for j = 1:numel(angle_names)
+    dof = 3 + j;
+    subplot(3,2,2+j)
+    [h_total,h_lf] = plotMotion(t,rad2deg(ssa(eta(:,dof))), ...
+        rad2deg(ssa(eta_total(:,dof))),show_WF);
+    if show_WF
+        legend([h_total h_lf],'LF + WF','LF','Location',legendLocation)
+    end
+    xlabel('time (s)'),title([angle_names{j} ' angle (deg)']),grid
+end
+subplot(3,2,5:6)
+[h_total,h_lf] = plotMotion(t,rad2deg(ssa(eta(:,6))), ...
+    rad2deg(ssa(eta_total(:,6))),show_WF);
+if show_WF
+    legend([h_total h_lf],'LF + WF','LF','Location',legendLocation)
+else
+    legend(h_total,'LF','Location',legendLocation)
+end
 xlabel('time (s)'),title('Heading angle (deg)'),grid
-legend('Yaw angle (deg)','Location',legendLocation)
-set(findall(gcf,'type','line'),'linewidth',2)
-set(findall(gcf,'type','text'),'FontSize',14)
-set(findall(gcf,'type','legend'),'FontSize',14)
+
+set(findall(gcf,'type','line'),'linewidth',1.5)
+set(findall(gcf,'type','text'),'FontSize',12)
+set(findall(gcf,'type','legend'),'FontSize',12)
 
 %% Velocity plots
 figure(3); clf;
 figure(gcf)
-subplot(311),plot(t,U)
+subplot(3,3,1:3)
+[h_total,h_lf] = plotMotion(t,hypot(nu(:,1),nu(:,2)), ...
+    hypot(nu_total(:,1),nu_total(:,2)),show_WF);
+if show_WF
+    legend([h_total h_lf],'LF + WF','LF','Location',legendLocation)
+end
 xlabel('time (s)'),title('Speed (m/s)'),grid
-subplot(312),plot(t,u,t,v,t,w)
-xlabel('time (s)'),title('Linear velocities (m/s)'),grid
-legend('u (m/s)','v (m/s)','w (m/s)')
-subplot(313),plot(t,rad2deg(p),t,rad2deg(q),t,rad2deg(r))
-xlabel('time (s)'),title('Angular velocities (deg/s)'),grid
-legend('p (deg/s)','q (deg/s)','r (deg/s)','Location',legendLocation)
-set(findall(gcf,'type','line'),'linewidth',2)
-set(findall(gcf,'type','text'),'FontSize',14)
-set(findall(gcf,'type','legend'),'FontSize',14)
+linear_titles = {'Surge u (m/s)','Sway v (m/s)','Heave w (m/s)'};
+angular_titles = {'Roll rate p (deg/s)','Pitch rate q (deg/s)','Yaw rate r (deg/s)'};
+for j = 1:3
+    subplot(3,3,3+j)
+    plotMotion(t,nu(:,j),nu_total(:,j),show_WF);
+    title(linear_titles{j}),grid
+
+    subplot(3,3,6+j)
+    plotMotion(t,rad2deg(nu(:,3+j)),rad2deg(nu_total(:,3+j)),show_WF);
+    xlabel('time (s)'),title(angular_titles{j}),grid
+end
+
+set(findall(gcf,'type','line'),'linewidth',1.5)
+set(findall(gcf,'type','text'),'FontSize',12)
+set(findall(gcf,'type','legend'),'FontSize',12)
 
 %% Propeller plots
 figure(4); clf;
 figure(gcf)
 subplot(311)
 hold on;
-plot(t,n1,'b','linewidth',2)
-plot(t,n2,'r','linewidth',2)
+plot(t,n1,'b','linewidth',1.5)
+plot(t,n2,'r','linewidth',1.5)
 plot([0,t(end)],[n_max(1),n_max(1)],'k','linewidth',1)
 plot([0,t(end)],[-n_max(1),-n_max(1)],'k','linewidth',1)
 plot([0,t(end)],[n_max(2),n_max(2)],'k','linewidth',1)
@@ -255,138 +298,110 @@ legend('n_1','n_2','Location',legendLocation)
 
 subplot(312)
 hold on;
-plot(t,n3,'b','linewidth',2)
-plot(t,n4,'r','linewidth',2)
-plot([0,t(end)],[n_max(3),n_max(3)],'k','linewidth',1)
-plot([0,t(end)],[-n_max(3),-n_max(3)],'k','linewidth',1)
-plot([0,t(end)],[n_max(4),n_max(4)],'k','linewidth',1)
-plot([0,t(end)],[-n_max(4),-n_max(4)],'k','linewidth',1)
+h_n3 = plot(t,n3,'b','linewidth',1.5);
+h_n4 = plot(t,n4,'r','linewidth',1.5);
+plot([0,t(end)],[n_max(3),n_max(3)],'b--','linewidth',1)
+plot([0,t(end)],[-n_max(3),-n_max(3)],'b--','linewidth',1)
+plot([0,t(end)],[n_max(4),n_max(4)],'r--','linewidth',1)
+plot([0,t(end)],[-n_max(4),-n_max(4)],'r--','linewidth',1)
 hold off;
 xlabel('time (s)'),title('Stern azimuth thrusters (RPM)'),grid
-legend('n_3','n_4','Location',legendLocation)
+legend([h_n3 h_n4], 'n_3', 'n_4', 'Location',legendLocation)
 
 subplot(313)
 hold on;
-plot(t,rad2deg(a1),'b','linewidth',2)
-plot(t,rad2deg(a2),'r','linewidth',2)
+plot(t,rad2deg(a1),'b','linewidth',1.5)
+plot(t,rad2deg(a2),'r','linewidth',1.5)
 plot([0,t(end)],rad2deg([az_max,az_max]),'k','linewidth',1)
 plot([0,t(end)],rad2deg([-az_max,-az_max]),'k','linewidth',1)
 hold off;
 xlabel('time (s)'),title('Azimuuth angles (deg)'),grid
 legend('\alpha_1','\alpha_2','Location',legendLocation)
 
-set(findall(gcf,'type','text'),'FontSize',14)
-set(findall(gcf,'type','legend'),'FontSize',14)
+set(findall(gcf,'type','text'),'FontSize',12)
+set(findall(gcf,'type','legend'),'FontSize',12)
 
 end
 
-%% FUNCTIONS FOR DYNAMIC OPTIMIZATION
-function [alpha_opt, u_opt, slack] = ...
+function [h_total,h_lf] = plotMotion(t, lf, total, show_WF)
+% Use solid blue for total motion and dashed orange for LF.
+h_total = plot(t,total,'Color',[0 0.4470 0.7410]);
+h_lf = [];
+if show_WF
+    hold on
+    h_lf = plot(t,lf,'--','Color',[0.8500 0.3250 0.0980]);
+    hold off
+end
+
+end
+
+% ------------------------------------------------------------------------------
+%% DYNAMIC OPTIMIZATION
+% ------------------------------------------------------------------------------
+function [alpha_opt, u_opt] = ...
     optimalAlloc(tau, lb, ub, alpha_old, u_old, l_x, l_y, K_thr, h)
-% [alpha_opt, u_opt, slack] = ...
-%    optimalAlloc(tau, lb, ub, alpha_old, u_old, l_x, l_y, K_thr, h)
-% Constrained allocation is implemented by using sequential quadratic
-% programming (SQP) to find the optimal (alpha, u) values when there
-% are amplitude and rate saturations. The mathematical model is
-%
-% tau = T_thr(alpha) * K_thr * u
-%   u = abs(n/n_max) * (n/n_max) - normalized squared propeller speed
-%
-% where the six controls are
-%
-% alpha = [alpha1, alpha2]'                        azimuth angles
-% u = [bowAzimuth, starboardAzimuth, portAzimuth]  squared propeller speed
-%
-% Inputs:
-%  tau: vector of generalized forces (surge, sway, yaw)
-%  lb: vector of lower bounds
-%  ub: vector of upper bounds
-%  alpha_old: previous values of alpha
-%  u_old: previous values of u
-%  l_x: vector of x-coordinates, thruster lever arms
-%  l_y: vector of y-coordinates, thruster lever arms
-%  K_thr: diagonal matrix of maximum thrust
-%  h: sampling time
-%
-% Outputs:
-%  alpha_opt: optimal alpha values
-%  u_opt: optimal u values, normalized
-%  slack: norm of slack variables s = tau - T_thr(alpha) * K_thr * u
-%
-% Author:    Thor I. Fossen
-% Date:      2024-03-25
-% Revisions:
+% Nonlinear control allocation using Fossen (2027, Section 15.1.4,
+% Eqs. 15.36-15.37). The decision vector is [alpha; u; s] with two azimuth
+% angles, four signed normalized squared propeller speeds, and three
+% dimensionless slack components in surge, sway, and yaw.
 
-% Objective function
-fun = @(x) objectiveFunction(x,alpha_old,u_old);
+% Intersect the absolute bounds with the rate limits at this sample.
+previous = [alpha_old; u_old];
+rate_max = [0.3; 0.3; 0.1; 0.1; 0.1; 0.1]; % Azimuth (rad/s) and thrust (1/s)
+lb(1:6) = max(lb(1:6), previous - h * rate_max);
+ub(1:6) = min(ub(1:6), previous + h * rate_max);
 
-% Initial guess: x0 = [az1 az2 u1 u2 u3 u4 s1 s2 s3]
-x0 = [deg2rad(-28) deg2rad(28)  0 0 0 0  0 0 0];
+% Scale surge and sway by installed thrust and yaw by installed thrust
+% times the corresponding lever arms.
+thrust_max = diag(K_thr);
+force_max = sum(thrust_max);
+moment_max = hypot(l_x, l_y) * thrust_max;
+tau_scale = [force_max; force_max; moment_max];
+tau_scaled = tau ./ tau_scale;
+tau_thr = @(q) (thrConfig({'T', 'T', q(1), q(2)}, l_x, l_y) ...
+    * (K_thr * q(3:6))) ./ tau_scale;
 
-% Use fmincon and sequential quadratic programming (SQP) to optimize
-nonlcon = @(x) constraints(x, alpha_old, u_old, l_x, l_y, K_thr, tau, h);
-options = optimoptions('fmincon','Display','off','Algorithm','sqp');
+% The previous actuator command and its current slack give a feasible start.
+x0 = [previous; tau_scaled - tau_thr(previous)];
+fun = @(x) objectiveFunction(x, previous);
+nonlcon = @(x) forceBalance(x, tau_thr, tau_scaled);
+options = optimoptions('fmincon', 'Display', 'off', 'Algorithm', 'sqp');
 x_opt = fmincon(fun, x0, [], [], [], [], lb, ub, nonlcon, options);
 
-% Extract results
-alpha_opt = x_opt(1:2)';
-u_opt = x_opt(3:6)';
-slack = norm( x_opt(7:9) );
+% Apply the hard bounds to the solver result and check its cost using the
+% actual slack. The previous feasible command is available on failure.
+command = previous;
+if all(isfinite(x_opt(1:6)))
+    candidate = min(max(x_opt(1:6), lb(1:6)), ub(1:6));
+    if fun([candidate; tau_scaled - tau_thr(candidate)]) <= fun(x0)
+        command = candidate;
+    end
+end
+alpha_opt = command(1:2);
+u_opt = command(3:6);
 
 end
 
+% ------------------------------------------------------------------------------
 % Cost function
-function cost = objectiveFunction(x,alpha_old,u_old)
+% ------------------------------------------------------------------------------
+function cost = objectiveFunction(x, previous)
 
-alpha = x(1:2)';    % Azimuth angles
-u = x(3:6)';        % Quadratic controls
-s = x(7:9)';        % Slack variables: tau = T(alpha) * K_thr * u + s
+u = x(3:6);
+s = x(7:9);
+delta = x(1:6) - previous;
 
-w1 = 1;             % Weight for squared u
-w2 = 100;           % Weight for squared slack variable s
-w3 = 1;             % Weight for squared change in alpha
-w4 = 0.1;           % Weight for squared change in u
-
-cost = w1 * norm(u)^2 ...
-    + w2 * norm(s)^2 ...
-    + w3 * norm(alpha - alpha_old)^2 ...
-    + w4 * norm(u - u_old)^2;
+cost = norm(u)^2 + 1000 * norm(s)^2 ...
+    + norm(delta(1:2))^2 + 0.1 * norm(delta(3:6))^2;
 
 end
 
-% Constraints
-function [c, ceq] = constraints(x, alpha_old, u_old, l_x, l_y, K_thr,tau,h)
+% ------------------------------------------------------------------------------
+% Scaled force balance
+% ------------------------------------------------------------------------------
+function [c, ceq] = forceBalance(x, tau_thr, tau_scaled)
 
-alpha = x(1:2)';     % Azimuth angles
-u = x(3:6)';         % Quadratic controls
-s = x(7:9)';         % Slack variables: tau = T(alpha) * K_thr * u + s
-
-% Maximum azimuth angle and pitch rates
-max_rate_alpha = 0.3;  % 0.3 rad/s = 17.2 deg/s
-max_rate_u = 0.1;               
-
-% Separate positive and negative constraints to avoid abs
-c(1) = ( alpha(1) - alpha_old(1) ) / h - max_rate_alpha; % Positive constraint for alpha(1)
-c(2) = -( alpha(1) - alpha_old(1) ) / h - max_rate_alpha; % Negative constraint for alpha(1)
-
-c(3) = ( alpha(2) - alpha_old(2) ) / h - max_rate_alpha; % Positive constraint for alpha(2)
-c(4) = -( alpha(2) - alpha_old(2) ) / h - max_rate_alpha; % Negative constraint for alpha(2)
-
-c(5) = ( u(1) - u_old(1) ) / h - max_rate_u; % Positive constraint for u(1)
-c(6) = -( u(1) - u_old(1) ) / h - max_rate_u; % Negative constraint for u(1)
-
-c(7) = ( u(2) - u_old(2) ) / h - max_rate_u; % Positive constraint for u(2)
-c(8) = -( u(2) - u_old(2) ) / h - max_rate_u; % Negative constraint for u(2)
-
-c(9) = ( u(3) - u_old(3) ) / h - max_rate_u; % Positive constraint for u(3)
-c(10) = -( u(3) - u_old(3) ) / h - max_rate_u; % Negative constraint for u(3)
-
-c(11) = ( u(4) - u_old(4) ) / h - max_rate_u; % Positive constraint for u(4)
-c(12) = -( u(4) - u_old(4) ) / h - max_rate_u; % Negative constraint for u(4)
-
-% Equality constraint
-T_alpha = thrConfig( {'T', 'T', alpha(1), alpha(2)}, l_x, l_y);
-
-ceq = T_alpha * K_thr * u - tau + s;
+c = [];
+ceq = tau_thr(x(1:6)) + x(7:9) - tau_scaled;
 
 end
