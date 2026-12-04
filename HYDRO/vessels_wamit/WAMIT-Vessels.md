@@ -55,6 +55,13 @@ The third components of `vessel.main.CG` and `vessel.main.CB` are heights
 above the keel. The saved RAO and drift arrays contain one speed case,
 consistent with `vessel.velocities = 0`.
 
+[`SIMhydroVessel`](../../CRAFT/SIMhydroVessel.m) integrates at the waterline
+origin. The rigid-body Coriolis matrix uses the full inertia at CG and is
+transformed to the waterline origin before the equations are evaluated.
+For the WAMIT tanker, the simulator fills the missing symmetric sway–yaw
+entries of `MRB` from the saved heave–pitch coupling before assembling the
+total mass matrix. This correction is applied to the simulation copy in memory.
+
 The former `vessel.driftfrc.amp` field has been removed from the bundled
 files. `plotWD` uses only the current `vessel.drift` structure. The migration
 does not change rigid-body properties, radiation matrices, first-order RAO
