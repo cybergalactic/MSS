@@ -300,6 +300,10 @@ reports force RAO coverage, saved damping inputs, and maneuvering matrices.
 For a time-domain test, review the waves, current, initial conditions,
 damping, and controller, then select **Run simulation**.
 
+`SIMhydroVessel` runs at the exported coordinate origin (CO). This is the
+center of gravity (CG) for MSS-Capytaine data and the waterline origin for
+the bundled WAMIT data. The model matrices and wave loads use that CO.
+
 After checking the export, use `hydroVessel` in a vessel-specific simulation.
 Set the waves, current, initial conditions, propulsion, and controller for
 the intended case. See the [guide to building a simulator](../DOCS/BUILD-YOUR-OWN-SIMULATOR.md).
