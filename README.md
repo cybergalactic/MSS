@@ -77,6 +77,10 @@ Run `SIMblueROV2Heavy` for the eight-thruster Heavy Configuration, with its own 
 
 Run `SIMeelume` to animate the nine-link Eelume underwater robot as it tracks base-pose and joint-angle commands in an ocean current. [Eelume simulation and model guide](CRAFT/CRAFT-Library.md#eelume-articulated-underwater-robot)
 
+<img src="CRAFT/SNAKE/models/figs/eelume.jpg" alt="Eelume 2020 articulated underwater robot with reflective markers attached to the center link" width="1064" height="466">
+
+*Eelume 2020. Source: Borlaug, Pettersen and Gravdahl (2022), Fig. 7, [doi:10.1002/rnc.6212](https://doi.org/10.1002/rnc.6212). Reproduced unchanged under the article's CC BY-NC-ND license; see the [image notice](CRAFT/SNAKE/models/figs/README.md).*
+
 Run `SIMskywalkerX8` to trim the fixed-wing UAV at 18 m/s and follow four waypoints in steady wind. `LOSobserver` smooths the course command through both turns. Use `SIMskywalkerX8(90, false)` to run without graphics. [Skywalker X8 simulation and model guide](CRAFT/CRAFT-Library.md#skywalker-x8-fixed-wing-uav)
 
 ![SIMremus100.m](CRAFT/AUV/models/figs/SIMremus100.jpg)

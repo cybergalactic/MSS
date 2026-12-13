@@ -183,6 +183,7 @@ Craft photographs and simulation illustrations are stored alongside the models:
 
 - [AUV images](AUV/models/figs/), including `remus100.jpg` and `SIMremus100.jpg`.
 - [ROV images](ROV/models/figs/), with separate photographs of BlueROV2 and BlueROV2 Heavy. The Heavy photograph is reproduced from Fig. 2 of Skaldebø et al. (2023), courtesy of Blue Robotics. [Paper](https://doi.org/10.1109/ICMA57826.2023.10215600) · [Blue Robotics media kit](https://bluerobotics.com/press/)
+- [Snake-robot image](SNAKE/models/figs/), showing the Eelume 2020 vehicle. The photograph is reproduced unchanged from Fig. 7 of Borlaug, Pettersen and Gravdahl (2022) under the article's CC BY-NC-ND license. [Paper](https://doi.org/10.1002/rnc.6212) · [Image notice](SNAKE/models/figs/README.md)
 - [USV images](USV/models/figs/), including `otter.jpg`.
 - [Ship and floating-structure images](SHIP/models/figs/).
 
