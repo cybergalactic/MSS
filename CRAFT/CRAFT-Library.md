@@ -295,7 +295,7 @@ Reference: M. Skaldebø, H. B. Amundsen, B. Su, and E. Kelasidi (2023).
 
 [`hydroVessel.m`](hydroVessel.m) implements a 12-state, nonlinear 6-DOF model using the common MSS `vessel` structure.
 
-Run [`SIMhydroVessel`](SIMhydroVessel.m) and choose **Open vessel**.
+For preliminary testing, run [`SIMhydroVessel`](SIMhydroVessel.m) and choose **Open vessel**.
 Open an MSS-Capytaine case JSON for geometry and hydrodynamic plots, or
 open a standalone MAT-file for hydrodynamic plots. **Check MAT-file**
 reports force RAO coverage, saved damping inputs, and maneuvering matrices.
@@ -311,9 +311,10 @@ waterline. Set `craft_CO_shift_m` to the vector from CG to the desired
 origin for control and logging in forward-starboard-down metres. Use
 `craft_CO_description` to name that point.
 
-After checking the export, use `hydroVessel` in a vessel-specific simulation.
-Set the waves, current, initial conditions, propulsion, and controller for
-the intended case. See the [guide to building a simulator](../DOCS/BUILD-YOUR-OWN-SIMULATOR.md).
+After the preliminary tests, use the checked data to build a craft-specific
+model and simulation script. Extend the baseline dynamics with the craft's
+actuators and propulsion, and add its guidance, navigation, and control.
+See the [guide to building a simulator](../DOCS/BUILD-YOUR-OWN-SIMULATOR.md).
 
 Hydrodynamic vessel data and processing instructions are organized by source:
 
