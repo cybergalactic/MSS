@@ -3,7 +3,8 @@
 The default MSS workflow uses the open-source Capytaine solver.
 [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine) computes
 hydrodynamic data from your hull geometry and exports a vessel MAT-file.
-MSS uses that file to simulate the craft in MATLAB or GNU Octave.
+Use that file for a preliminary test in MATLAB or GNU Octave, then build
+your craft-specific model and simulator.
 
 ![CSV hull sections and Capytaine panel meshes for the surface Test ship and submerged LAUV Marie, with each center of gravity marked in red](images/vessel-geometry.png)
 
@@ -64,7 +65,7 @@ exported about the CG.
 If you edit only the saved damping inputs, use
 `python main.py myVessel_csv --update-damping` to refresh the MAT-file.
 
-## 4. Check the export in MSS
+## 4. Test the export with SIMhydroVessel
 
 Run `SIMhydroVessel`, choose **Open vessel**, and open your case's
 `config.json` inside the MSS-Capytaine installation. MSS finds the
@@ -87,23 +88,29 @@ The check is read-only. It displays saved maneuvering matrices when present.
 For a new export it computes them in memory using the saved damping inputs
 and reports the Pierson–Moskowitz frequency parameter used for the weighting.
 
-For a trial run, set the waves, current, initial conditions, damping, and
-controller in the same window. Select **Run simulation** to plot the motion
-and wave loads for those settings. The setup window stays open so you can
-adjust the settings and run again. Select **Close** in the **Vessel data**
+For a preliminary run, set the waves, current, initial conditions, damping,
+and controller in the same window. Select **Run simulation** to plot the
+motion and wave loads from the generic equations in
+[`hydroVessel.m`](../CRAFT/hydroVessel.m). The setup window stays open so you
+can adjust the settings and run again. Select **Close** in the **Vessel data**
 panel when finished.
 
-## 5. Customize and validate the simulator
+## 5. Build and validate your craft-specific simulator
 
-Create a `SIMmyVessel.m` script that loads the MAT-file, computes the
-equivalent matrices for the chosen PM frequency parameter, and sets the
-initial state, waves, current, and controller. Use
-[`hydroVessel.m`](../CRAFT/hydroVessel.m) for the 6-DOF equations of motion.
-The [survey USV example](../mssExamples/exUSVgyrostab.m) shows this model
-in a time-domain simulation. Keep the hull data and the control inputs in
-the same reference frame. Add vessel-specific propulsion, actuator limits,
-nonlinear drag, or control-surface forces as needed. The
-[Otter USV](../CRAFT/USV/models/otter.m) and
+After the preliminary tests, use the checked MAT-file in your own model and
+simulation:
+
+- **`myVessel.m`** implements the craft dynamics. Use `hydroVessel.m` as a
+  starting point for the 6-DOF equations and add propulsion, actuator
+  dynamics and limits, and any craft-specific forces such as control-surface
+  loads or nonlinear drag. Keep the hull data and applied loads at the same
+  reference point.
+- **`SIMmyVessel.m`** loads the MAT-file, computes the equivalent matrices
+  for the chosen PM frequency parameter, and sets the initial state, waves,
+  and current. Add the guidance, navigation, and control for the intended
+  application, then run the model and plot the results.
+
+The [Otter USV](../CRAFT/USV/models/otter.m) and
 [LAUV Marie](../CRAFT/AUV/models/lauvMarie.m) models show how to extend the
 baseline for different craft.
 
