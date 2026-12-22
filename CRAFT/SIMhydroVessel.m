@@ -7,8 +7,8 @@ function SIMhydroVessel()
 % hydroVesselConfig.m and can be edited in the setup window between runs.
 % waveForceRAO accumulates signed encounter phase during changes in speed
 % and heading, consistent with Fossen (2027), Chapter 10.
-% The simulation uses the exported CO: CG for MSS-Capytaine and the
-% waterline origin for the bundled WAMIT data.
+% Preliminary simulations use the hydrodynamic reference as their CO:
+% CG for MSS-Capytaine and the waterline for WAMIT.
 %
 % Reference:
 %   Fossen, T. I. (2027). Handbook of Marine Craft Hydrodynamics and Motion
@@ -36,6 +36,7 @@ end
 function [t, simdata, environment, vessel] = simulateVessel(vessel, cfg)
 clear PIDnonlinearMIMO headingAutopilot; % Clear persistent controller states
 disp(['Vessel MAT-file: ', vessel.matFile]);
+fprintf('Hydrodynamic reference: %s\n', hydrodynamicReference(vessel));
 
 % ------------------------------------------------------------------------------
 % Wave spectrum and force RAO initializations

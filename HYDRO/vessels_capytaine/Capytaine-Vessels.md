@@ -17,12 +17,14 @@ Octave; Python and Capytaine are needed only to regenerate them.
 | Capytaine tanker | Tanker for comparison with WAMIT | [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat) |
 | [Otter USV](#otter-usv) | Twin-hull surface craft, 55 kg and 80 kg load conditions | [`otter/otter_55kg.mat`](otter/otter_55kg.mat), [`otter/otter_80kg.mat`](otter/otter_80kg.mat) |
 
-The data use MSS forward-starboard-down body axes, with `vessel.CO = 'CG'`.
-`vessel.r_bG` and `vessel.r_bB` are 3×1 vectors in metres from `CO` to the
-centers of gravity and buoyancy. At `CO = CG`, `r_bG = [0; 0; 0]` and
-`r_bB = vessel.main.CB(:) - vessel.main.CG(:)`. The positions in `vessel.main`
-are relative to the geometry origin. Both BlueROV2 models and LAUV Marie use the saved
-lever arms for restoring forces and moments.
+The matrices and RAOs use forward-starboard-down body axes and
+`vessel.hydrodynamic_reference = 'CG'`. The export records the configured
+offset from CG to the craft coordinate origin in `vessel.craft_CO_shift_m`
+and names it in `vessel.craft_CO_description`. The saved `vessel.r_bG` and
+`vessel.r_bB` point from that craft origin to CG and CB. Both BlueROV2 models
+and LAUV Marie compute their restoring moments at CG using
+`vessel.main.CB(:) - vessel.main.CG(:)`. Both positions in `vessel.main`
+are measured from the geometry origin.
 
 The cases demonstrate the Capytaine-to-MSS workflow. Their hydrodynamic data
 and dedicated craft models require validation against measurements for

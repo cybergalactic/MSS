@@ -25,17 +25,15 @@ clearvars;
 close all;
 clear PIDnonlinearMIMO;        % Clear persistent integrator state
 
-[M_CG, D_CG, G_CG, ~, ~, ~, r_bB_CG, ~, ~, ~, r_bW_CG] = rig('CG');
+[M_CG, D_CG, G_CG, ~, ~, ~, ~, ~, ~, ~, r_bW_CG] = rig('CG');
 
 % ------------------------------------------------------------------------------
 %% USER INPUTS
 % ------------------------------------------------------------------------------
-% CO_shift points from the selected CO to CG in FSD body axes (m).
-% r_bW_CG points from CG to midships on the design waterline.
-% Use CO_shift = zeros(3,1) to select CG for DP and logging.
-CO_shift = -r_bW_CG;           % Select midships on the design waterline
-r_bG = CO_shift;               % Vector from selected CO to CG (m)
-r_bB = r_bB_CG + CO_shift;     % Vector from selected CO to CB (m)
+% Select the craft CO by its offset from CG in FSD metres. Zero selects CG.
+craft_CO_shift_m = r_bW_CG;
+craft_CO_description = 'Midships on the design waterline';
+r_bG = -craft_CO_shift_m(:);
 
 T_final = 200;	               % Final simulation time (s)
 h = 0.1;                       % Sampling time (s)
@@ -72,6 +70,7 @@ eta_CG(1:3) = eta(1:3) + (R * r_bG - r_nG_equilibrium);
 nu_CG = H * nu;
 
 % Display simulation options
+fprintf('Coordinate origin (CO): %s\n', craft_CO_description);
 displayControlMethod();
 
 % ------------------------------------------------------------------------------

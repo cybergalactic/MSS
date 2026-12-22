@@ -13,7 +13,8 @@ function SIMotter()
 % in Fossen (2027, Ch. 10).
 %
 % Guidance and control options include heading control and path following
-% along straight-line segments or cubic Hermite splines.
+% along straight-line segments or cubic Hermite splines. Both dynamics
+% models use midships on the centerline as CO.
 %
 % The simulation covers:
 %   1. PID heading autopilot without path following.
@@ -77,8 +78,8 @@ clear ALOSpsi ILOSpsi ALOSpsiHermite        % Clear persistent variables
 
 %% SIMULATION SETUP
 cfg = guiSIMotter();
-if isempty(cfg);
- return;
+if isempty(cfg)
+ return
 end
 h = cfg.simulation.h;
 T_final = cfg.simulation.T_final;
@@ -186,6 +187,7 @@ if ControlFlag ~= 4
     wpt = addIntermediateWaypoints(wpt, 2);
 end
 displayControlMethod(ControlFlag, R_switch, Delta_h, environment);
+fprintf('Simulation CO: Midships on the centerline\n');
 
 % ------------------------------------------------------------------------------
 %% MAIN LOOP

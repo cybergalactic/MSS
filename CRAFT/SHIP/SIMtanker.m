@@ -1,18 +1,23 @@
 function SIMtanker()
-% This script simulates the dynamics of a large tanker, length 304.8 m, 
-% under feedback control. 
+% Simulate the 304.8 m Esso 190,000 dwt tanker with the analytical surge,
+% sway, and yaw model in tanker.m. A PD heading autopilot commands the
+% rudder, and the propeller has a constant shaft-speed command.
+%
+% North and east positions describe the model origin projected onto
+% the design waterline. The autopilot uses heading and yaw rate.
 %
 % Dependencies:
-%   tanker        - Nonlinear tanker model
-%   lowPassdilter - Low-pass filter
+%   tanker        - Nonlinear 3-DOF tanker model
+%   lowPassFilter - Heading setpoint filter
 %
-% Reference: 
-%   W. B. Van Berlekom and T. A. and Goddard (1972). Maneuvering of Large
-%     Tankers, Transaction of SNAME, 80:264-298
+% Reference:
+%   W. B. van Berlekom and T. A. Goddard (1972). Maneuvering of Large
+%   Tankers. Transactions of SNAME, 80, 264-298.
 %
 % Author:    Thor I. Fossen
 % Date:      2024-05-02
 % Revisions:
+%   2026-12-21: Clarify the analytical model and waterline convention.
 
 close all;
 clearvars;

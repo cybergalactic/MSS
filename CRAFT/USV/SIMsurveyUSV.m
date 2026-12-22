@@ -17,15 +17,10 @@ vessel = data.vessel;
 % ------------------------------------------------------------------------------
 %% USER INPUTS
 % ------------------------------------------------------------------------------
-% Select the coordinate origin (CO) for GNC. MSS-Capytaine exports the model
-% about CG, so vessel.r_bG = zeros(3,1). CO_shift points from the selected
-% CO to the exported CO in forward-starboard-down (FSD) body axes (m).
-%
-% For the Survey USV, vessel.main.CG is measured from the geometry origin
-% at midships on the design waterline. Use CO_shift = zeros(3,1) to select CG.
-CO_shift = vessel.main.CG(:);         % Select the geometry origin
-r_bG = vessel.r_bG(:) + CO_shift;     % Vector from selected CO to CG (m)
-r_bB = vessel.r_bB(:) + CO_shift;     % Vector from selected CO to CB (m)
+% Select the craft CO by its offset from CG in FSD metres. Zero selects CG.
+craft_CO_shift_m = -vessel.main.CG(:);
+craft_CO_description = 'Midships on the design waterline';
+r_bG = -craft_CO_shift_m(:);
 
 h = 0.01;                             % Integration and DP sample time (s)
 t = (0:h:120)';
@@ -52,6 +47,7 @@ vessel = computeManeuveringModel(vessel, environment.w0, ...
 H = Hmtrx(r_bG);
 Hinv = Hmtrx(-r_bG);
 M = H' * vessel.M * H;   
+fprintf('Coordinate origin (CO): %s\n', craft_CO_description);
 
 % Use the manuscript's rotor geometry and illustrative assembly parameters.
 rotor_mass = 60;

@@ -3,7 +3,8 @@ function SIMosv()
 % ocean current, with wave-frequency (WF) motion from supply.mat. 
 % osv.m evaluates the low-frequency (LF), power-based hull dynamics from 
 % supply.mat. The state, DP setpoint, inertia used for PID tuning, and thruster 
-% lever arms refer to CO at midships on the design waterline.
+% lever arms refer to the selected CO, which defaults to midships on the
+% design waterline.
 %
 % The DP controller receives the LF state directly. Motion RAOs supply eta_WF 
 % and nu_WF for the plotted total motion (Fossen 2027, Chapter 10). Set 
@@ -76,10 +77,22 @@ omega_powerBased = environment.w0 / 0.8772;
 % Use the same inertia and thruster data as the plant model.
 osv([], [], [], [], omega_powerBased);  % Display vessel data
 [~,~,M,thrusters,vessel] = osv([], [], [], [], omega_powerBased);
+waterline_shift_m = -vessel.main.CG(:);
+
+%% CO USER INPUTS
+craft_CO_shift_m = waterline_shift_m;   % CG to CO in FSD metres, defaulting to midships at the waterline.
+craft_CO_description = 'Midships on the design waterline';
+fprintf('Simulation CO: %s\n', craft_CO_description);
+
+% The existing plant accepts the state at midships on the design waterline.
+r_CO_WL = waterline_shift_m - craft_CO_shift_m(:);
+H_CO_WL = Hmtrx(r_CO_WL);
+H_WL_CO = Hmtrx(-r_CO_WL);
+M = H_CO_WL' * M * H_CO_WL;
 K_max = diag(thrusters.K_max);
 n_max = thrusters.n_max;
-l_x = thrusters.l_x;
-l_y = thrusters.l_y;
+l_x = thrusters.l_x + r_CO_WL(1);
+l_y = thrusters.l_y + r_CO_WL(2);
 
 % Thruster configuration matrix
 T_thr = thrConfig({'T', 'T', alpha_fixed(1), alpha_fixed(2)}, l_x, l_y);
@@ -102,7 +115,7 @@ T_f = 30;                    % Time constant for the setpoint low-pass filter (s
 % Initialize the simulation state at CO.
 eta = [5, 5, 0, deg2rad(5), deg2rad(2), 0]';  % Euler angles and positions
 nu = [0, 0, 0, 0, 0, 0]';                     % Velocity vector
-x = [nu; eta];                                % State vector
+x = [H_CO_WL * nu; shiftPose(eta, r_CO_WL)];    % Plant state at the waterline
 
 % Time vector initialization
 t = 0:h:T_final;                % Time vector from 0 to T_final          
@@ -160,10 +173,10 @@ for i = 1:nTimeSteps
    % Store simulation results:
    simdata(i, :) = [eta', nu', ui'];  % Log data for later analysis
 
-   % Integrate the low-frequency OSV state at CO.
+   % Integrate at the plant origin and recover the state at the selected CO.
    x = rk4(@osv, h, x, ui, Vc, betaVc, omega_powerBased);
-   nu = x(1:6); 
-   eta = x(7:12);
+   nu = H_WL_CO * x(1:6);
+   eta = shiftPose(x(7:12), -r_CO_WL);
    
 end
 
@@ -180,10 +193,11 @@ show_WF = (environment.Hs ~= 0);
 
 if show_WF
     [~, waveModel] = waveInitialization(vessel, environment, 'motion');
-    Hinv = Hmtrx(-vessel.main.CG(:));
+    Hinv = Hmtrx(craft_CO_shift_m(:));
     for i = 1:nTimeSteps
+        nu_WL = H_CO_WL * nu(i,:)';
         [eta_WF_CG, nu_WF_CG, ~, ~, waveModel] = waveMotionRAO( ...
-            t(i), waveModel, nu(i,1), eta(i,6), beta_wave);
+            t(i), waveModel, nu_WL(1), eta(i,6), beta_wave);
 
         % Shift from CG to CO. Map small BODY displacements and rotations
         % to NED positions and Euler-angle increments at the LF attitude.
@@ -223,13 +237,13 @@ if show_WF
 end
 xlabel('East (m)')
 ylabel('North (m)')
-title('Waterline CO position (m)'),grid
+title('CO position (m)'),grid
 subplot(3,2,2)
 [h_total,h_lf] = plotMotion(t,eta(:,3),eta_total(:,3),show_WF);
 if show_WF
     legend([h_total h_lf],'LF + WF','LF','Location',legendLocation)
 end
-xlabel('time (s)'),title('Waterline CO heave (m)'),grid
+xlabel('time (s)'),title('CO heave (m)'),grid
 angle_names = {'Roll','Pitch'};
 for j = 1:numel(angle_names)
     dof = 3 + j;
@@ -321,6 +335,12 @@ legend('\alpha_1','\alpha_2','Location',legendLocation)
 set(findall(gcf,'type','text'),'FontSize',12)
 set(findall(gcf,'type','legend'),'FontSize',12)
 
+end
+
+function eta = shiftPose(eta, r)
+% Shift the position to a point r metres away while keeping equilibrium heave.
+eta(1:3) = eta(1:3) + Rzyx(eta(4), eta(5), eta(6)) * r;
+eta(3) = eta(3) - r(3);
 end
 
 function [h_total,h_lf] = plotMotion(t, lf, total, show_WF)

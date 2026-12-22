@@ -155,7 +155,8 @@ damping and Capytaine hydrostatic restoring with rigid-body and payload
 dynamics, nonlinear Coriolis/centripetal terms, damping, twin-pontoon
 cross-flow drag, propeller thrust, and ocean currents. The hydrodynamic
 matrices use the nominal 80 kg dataset, with a 55 kg hull and 25 kg payload,
-and are transformed from the dataset CG to the body-frame origin CO.
+and are transformed from the dataset CG to the fixed CO at midships on
+the centerline. Both dynamics models use that CO.
 Their fixed reference spectrum is independent of the wave settings selected
 for an individual simulation.
 
@@ -301,9 +302,14 @@ reports force RAO coverage, saved damping inputs, and maneuvering matrices.
 For a time-domain test, review the waves, current, initial conditions,
 damping, and controller, then select **Run simulation**.
 
-`SIMhydroVessel` runs at the exported coordinate origin (CO). This is the
-center of gravity (CG) for MSS-Capytaine data and the waterline origin for
-the bundled WAMIT data. The model matrices and wave loads use that CO.
+`SIMhydroVessel` runs at `vessel.hydrodynamic_reference`. The model matrices
+and wave loads use CG for MSS-Capytaine and the waterline for WAMIT.
+
+[`SIMosv`](SHIP/SIMosv.m), [`SIMsurveyUSV`](USV/SIMsurveyUSV.m), and
+[`SIMsemisub`](SHIP/SIMsemisub.m) default to midships on the design
+waterline. Set `craft_CO_shift_m` to the vector from CG to the desired
+origin for control and logging in forward-starboard-down metres. Use
+`craft_CO_description` to name that point.
 
 After checking the export, use `hydroVessel` in a vessel-specific simulation.
 Set the waves, current, initial conditions, propulsion, and controller for

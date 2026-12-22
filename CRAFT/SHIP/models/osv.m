@@ -143,7 +143,7 @@ end
 function displayOSV(vessel, M, H, r_bG)
 
 hull = vessel.main;
-r_bB = vessel.r_bB(:) + r_bG;
+r_bB = hull.CB(:) - hull.CG(:) + r_bG;
 D = H' * vessel.D * H;
 G = H' * vessel.G * H;
 

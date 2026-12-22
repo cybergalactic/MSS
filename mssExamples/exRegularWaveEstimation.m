@@ -48,7 +48,7 @@ craft(1).vessel = vessel;
 craft(1).A = 1.0;                 % Wave amplitude (m)
 craft(1).T = 20.0;                % Wave period (s)
 
-load otter_80kg
+load(resolveHydroVesselFile('otter_80kg.mat'), 'vessel');
 craft(2).name = 'Otter 80 kg';
 craft(2).vessel = vessel;
 craft(2).A = 0.1;                 % Wave amplitude (m)

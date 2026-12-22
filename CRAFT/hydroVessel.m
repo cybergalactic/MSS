@@ -2,7 +2,7 @@ function xdot = hydroVessel(x, tau_ext, vessel, Vc, betaVc)
 % xdot = hydroVessel(x,tau_ext,vessel,Vc,betaVc) returns the time derivative
 % of a 12-state, 6-DOF vessel model. Body-fixed quantities use the
 % forward-starboard-down (FSD) convention. Velocities, model matrices and
-% generalized forces use the same body-fixed origin (CO). MSS-Capytaine
+% generalized forces use vessel.hydrodynamic_reference. MSS-Capytaine
 % data use CG and the bundled WAMIT data use the waterline origin.
 %
 % The equations of motion are
@@ -25,7 +25,8 @@ function xdot = hydroVessel(x, tau_ext, vessel, Vc, betaVc)
 %               vessel.Minv            - inverse total mass matrix
 %               vessel.D, vessel.G      - damping and restoring matrices
 %               vessel.kappa_4,5,6      - nonlinear damping coefficients
-%               vessel.r_bG            - vector from CO to CG in FSD axes (m)
+%               vessel.hydrodynamic_reference - 'CG' or 'Waterline'
+%               vessel.r_bG            - Waterline-to-CG arm in FSD axes (m)
 %               vessel.main             - mass, radii of gyration, density,
 %                                         dimensions, and hull data
 %   Vc:       Horizontal ocean-current speed (m/s)
@@ -61,18 +62,10 @@ nu_r = nu - nu_c;  % Vessel velocity relative to the current
 % of the relative linear velocity [u_r, v_r, w_r]'.
 nu2 = nu(4:6);
 m = vessel.main.m;
-r_bG = zeros(3,1);
-if isfield(vessel,'r_bG')
-    r_bG = vessel.r_bG(:);
-elseif isfield(vessel,'MRB')
-    % Recover the lever arm from -m * Smtrx(r_bG) for older exports.
-    r_bG = -[vessel.MRB(3,5); vessel.MRB(1,6); vessel.MRB(2,4)] / m;
-end
-
-isWaterline = isfield(vessel,'CO') && strcmpi(vessel.CO,'Waterline');
-if isfield(vessel,'MRB') && (isWaterline || any(r_bG))
-    % Recover the full CG inertia from the inertia about CO, then shift
-    % the linear-velocity-independent Coriolis matrix back to CO.
+[reference, r_bG] = hydrodynamicReference(vessel);
+if strcmp(reference, 'Waterline')
+    % Recover the full CG inertia, then shift the linear-velocity-independent
+    % Coriolis matrix to the hydrodynamic reference.
     S = Smtrx(r_bG);
     I_G = vessel.MRB(4:6,4:6) - m * (S' * S);
     CRB_CG = blkdiag(m * Smtrx(nu2), -Smtrx(I_G * nu2));

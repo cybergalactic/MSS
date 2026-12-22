@@ -15,7 +15,7 @@ function [xdot, vesselOut, B] = blueROV2Heavy(x, tau_ext, Vc, betaVc, vD_c, w0_s
 %       columns 5:8 are vertical thrusters. The paper's numbering and signed
 %       thrust directions are retained, including vertical signs [-1 1 1 -1].
 %
-% The MSS-Capytaine export is referenced to the center of gravity (CO = CG).
+% The MSS-Capytaine export uses hydrodynamic_reference = 'CG'.
 % The viscous-damping inputs come from the MAT-file. The equivalent matrices
 % are cached and recomputed when w0_spectrum changes. Run "clear blueROV2Heavy"
 % to reload an updated MAT-file.
@@ -39,7 +39,7 @@ function [xdot, vesselOut, B] = blueROV2Heavy(x, tau_ext, Vc, betaVc, vD_c, w0_s
 % Author:    Thor I. Fossen
 % Date:      2026-12-03
 
-persistent vessel w0_cached W buoyancy B_thruster
+persistent vessel w0_cached W buoyancy B_thruster r_bG r_bB
 
 % ------------------------------------------------------------------------------
 % PERSISTENT INITIALIZATION
@@ -51,6 +51,8 @@ if isempty(vessel)
     matFile = resolveHydroVesselFile('blueROV2Heavy.mat');
     rovData = load(matFile, 'vessel');
     vessel = rovData.vessel;
+    r_bG = zeros(3,1);
+    r_bB = vessel.main.CB(:) - vessel.main.CG(:);
 
     W = vessel.main.m * vessel.main.g;
     buoyancy = vessel.main.rho * vessel.main.g * vessel.main.nabla;
@@ -88,7 +90,7 @@ nu_r = nu - nu_c;
 % NONLINEAR 6-DOF EQUATIONS OF MOTION
 % ------------------------------------------------------------------------------
 [~, CRB] = rbody(vessel.main.m, ...
-    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu2, vessel.r_bG);
+    vessel.main.k44, vessel.main.k55, vessel.main.k66, nu2, r_bG);
 CA = m2c(vessel.MA, nu_r);
 
 % Quadratic rotational damping in roll, pitch, and yaw.
@@ -98,7 +100,7 @@ for i = 4:6
     D_nonlinear(i,i) = vessel.D(i,i) * (1 + kappa(i-3) * abs(nu_r(i)));
 end
 
-g_eta = gvect(W, buoyancy, eta(5), eta(4), vessel.r_bG, vessel.r_bB);
+g_eta = gvect(W, buoyancy, eta(5), eta(4), r_bG, r_bB);
 nudot = nu_c_dot + vessel.Minv * (tau_ext ...
     - (CRB + CA + D_nonlinear) * nu_r - g_eta);
 

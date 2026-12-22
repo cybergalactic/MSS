@@ -70,8 +70,8 @@ function vessel = wamit2vessel(filename,T_draught,Lpp,Boa,plot_flag, ...
 %    vessel.B(6,6,freqno,velno):          damping matrix
 %    vessel.C(6,6,freqno,velno):          spring stiffness matrix
 %    vessel.MRB(6,6):                     rigid-body mass matrix
-%    vessel.CO:                           'Waterline' (WAMIT body origin)
-%    vessel.r_bG, vessel.r_bB:            3x1 FSD vectors from CO to CG and CB (m)
+%    vessel.hydrodynamic_reference:      'Waterline' (WAMIT body origin)
+%    vessel.r_bG, vessel.r_bB:            3x1 FSD vectors from waterline to CG and CB (m)
 %    vessel.powerBased:                  Damping inputs and reference spectrum;
 %                                        no cached equivalent matrices.
 %
@@ -191,7 +191,7 @@ vessel.main.name  = vesselfile;
 vessel.main.T     = T_draught;
 vessel.main.B     = Boa;
 vessel.main.Lpp   = Lpp;
-vessel.CO         = 'Waterline';
+vessel.hydrodynamic_reference = 'Waterline';
 vessel.velocities = 0;
 vessel.headings   = (pi/180)*(0:10:180);
 Nheadings         = length(vessel.headings);
