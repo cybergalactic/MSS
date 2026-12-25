@@ -41,19 +41,22 @@ function [xdot,U,M] = remus100(x,ui,Vc,betaVc,vD_c)
 % a constant ocean current in NED. Vc is the horizontal speed, betaVc is
 % the azimuth towards which the current flows, and vD_c is positive down:
 %
-%    v_c^n = [Vc * cos(betaVc), Vc * sin(betaVc), vD_c]'.
+%    v_c^n = [Vc * cos(betaVc), Vc * sin(betaVc), vD_c]'
 %
 % The horizontal speed and vertical component are converted to total speed
 % and elevation for oceanCurrents, which rotates the current using the full
 % Euler-angle or quaternion attitude and computes its BODY derivative.
-% SIMremus100 supplies a bounded stochastic current using the same inputs.
+% SIMremus100 supplies a steady or bounded stochastic current. Its
+% remus100WithWaves wrapper adds first-order excitation and second-order
+% mean drift at CO through the analytical mass matrix M. The Capytaine
+% data supply these wave loads, with depth attenuation in the simulator.
 % 
 % Example usage: 
-%   [~,~,M] = remus100()                            : Return the 6x6 mass matrix M
-%   [xdot,U] = remus100(x,ui,Vc,betaVc,vD_c)       : 3-D ocean currents
-%   [xdot,U] = remus100(x,ui,Vc,betaVc)           : 2-D ocean currents
-%   [xdot,U] = remus100(x,ui)                       : No ocean currents
-%   xdot = remus100(x,ui)                           : No ocean currents
+%   [~,~,M] = remus100()                         : Return the 6x6 mass matrix M
+%   [xdot,U] = remus100(x,ui,Vc,betaVc,vD_c)     : 3-D ocean currents
+%   [xdot,U] = remus100(x,ui,Vc,betaVc)          : 2-D ocean currents
+%   [xdot,U] = remus100(x,ui)                    : No ocean currents
+%   xdot = remus100(x,ui)                        : No ocean currents
 %
 % Author:    Thor I. Fossen
 % Date:      2021-05-27
@@ -78,9 +81,11 @@ function [xdot,U,M] = remus100(x,ui,Vc,betaVc,vD_c)
 %   2025-06-09 Change cross-flow drag to cylinder model (M. Seidl).
 %   2026-08-26 Use through-water speed for propulsion and damping (J. Harvey).
 %   2026-11-02 Corrected sign of tau(4): the roll moment on the hull is the
-%               reaction to the propeller torque, tau(4) = -K_prop/10.
+%              reaction to the propeller torque, tau(4) = -K_prop/10.
 %   2026-11-02 Use oceanCurrents for the full-attitude current velocity and
-%               derivative, retaining the horizontal-speed/w_c interface.
+%              derivative, retaining the horizontal-speed/w_c interface.
+%   2026-12-25 SIMremus100 adds depth-attenuated first-order wave excitation
+%              and second-order mean drift through the analytical M.
 %
 % References: 
 %   B. Allen, W. S. Vorus and T. Prestero, "Propulsion system 
@@ -96,10 +101,8 @@ function [xdot,U,M] = remus100(x,ui,Vc,betaVc,vD_c)
 if nargin == 0  % [~,~,M] = remus100()
     x = zeros(12,1); ui = zeros(3,1); Vc = 0; betaVc = 0; vD_c = 0;
 end
-
 if (nargin == 2), Vc = 0; betaVc = 0; vD_c = 0; end % No ocean currents
 if (nargin == 4), vD_c = 0; end % No vertical ocean currents
-
 if (length(ui) ~= 3),error('u-vector must have dimension 3!'); end
 if (length(x) ~= 12 && length(x) ~= 13)
     error('x-vector must have dimension 12 or 13'); 
@@ -153,8 +156,8 @@ CD_0 = Cd * pi * b^2 / S;
 
 % Propeller coeffs. KT and KQ are computed as a function of advance no.
 % Ja = Va/(n*D_prop) where Va = (1-w)*U_r = 0.944 * U_r; Allen et al. (2000)
-D_prop = 0.14;   % Propeller diameter corresponding to 5.5 inches
-t_prop = 0.1;    % Thrust deduction number
+D_prop = 0.14;     % Propeller diameter corresponding to 5.5 inches
+t_prop = 0.1;      % Thrust deduction number
 Va = 0.944 * U_r;  % Advance speed (m/s)
 
 % Ja_max = 0.944 * 2.5 / (0.14 * 1525/60) = 0.6632
@@ -219,7 +222,9 @@ CA(6,2) = 0; CA(2,6) = 0;
 
 M = MRB + MA;
 C = CRB + CA;
-m = MRB(1,1); W = m * g_mu; B = W;
+m = MRB(1,1); 
+W = m * g_mu; 
+B = W;
 
 % Dissipative forces and moments
 D = Dmtrx([T1 T2 T6],[zeta4 zeta5],MRB,MA,[W r_bG' r_bB']);
@@ -264,6 +269,5 @@ tau(5) = -x_s * Z_s;
 tau(6) = x_r * Y_r;
 
 % State-space model
-xdot = [ Dnu_c + M \ ...
-            (tau + tau_liftdrag + tau_crossflow - C * nu_r - D * nu_r  - g)
-         J * nu ];
+xdot = [Dnu_c + M \ (tau + tau_liftdrag + tau_crossflow - C * nu_r - D * nu_r  - g)
+        J * nu];
