@@ -56,11 +56,11 @@ exported hydrodynamics and damping inputs, run
 Clone MSS-Capytaine separately, install its Python dependencies, and run:
 
 ```sh
-python main.py LAUV_marie_csv
+python main.py LAUV_marie
 ```
 
 The generated vessel file is written to
-`vessels_capytaine/LAUV_marie_csv/LAUV_marie.mat` in MSS-Capytaine 1.2.
+`vessels/LAUV_marie/LAUV_marie.mat` in MSS-Capytaine.
 
 Capytaine and Python are required only to regenerate the hydrodynamic data.
 The included `.mat` file can be loaded and processed directly using the MSS
