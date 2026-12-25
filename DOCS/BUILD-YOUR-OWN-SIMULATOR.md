@@ -27,11 +27,11 @@ before installing Python or generating a mesh.
 
 Install [MSS-Capytaine](https://github.com/cybergalactic/MSS-Capytaine#requirements)
 separately. Start with its [vessel configuration guide](https://github.com/cybergalactic/MSS-Capytaine/blob/main/How%20to%20configure%20the%20vessel%20JSON%20file.md)
-and copy a case that matches your craft. Use the `testShip_csv` case for a
-surface monohull or `LAUV_marie_csv` for a submerged vehicle.
+and copy a case that matches your craft. Use the `testShip` case for a
+surface monohull or `LAUV_marie` for a submerged vehicle.
 
 Put your geometry and `config.json` together in a case folder such as
-`vessels_capytaine/myVessel_csv/`. Use **CSV hull offsets** if you have
+`vessels/myVessel/`. Use **CSV hull offsets** if you have
 hull sections and need MSS-Capytaine to generate the panels. Existing
 STL or GDF meshes and MGF hull sections are also supported.
 
@@ -52,18 +52,18 @@ viscous damping inputs for your vessel.
 From the MSS-Capytaine repository root, run:
 
 ```sh
-python main.py myVessel_csv
+python main.py myVessel
 ```
 
 With `output_filename` set to `myVessel.mat`, the exporter writes
-`vessels_capytaine/myVessel_csv/myVessel.mat` beside `config.json`.
+`vessels/myVessel/myVessel.mat` beside `config.json`.
 The file contains the MSS `vessel` structure with rigid-body properties,
 added mass, radiation damping, hydrostatic restoring, and wave-response data.
 The hydrodynamic coefficients are computed at zero forward speed and
 exported about the CG.
 
 If you edit only the saved damping inputs, use
-`python main.py myVessel_csv --update-damping` to refresh the MAT-file.
+`python main.py myVessel --update-damping` to refresh the MAT-file.
 
 ## 4. Test the export with SIMhydroVessel
 
