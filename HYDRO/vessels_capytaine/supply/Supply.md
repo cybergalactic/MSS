@@ -1,7 +1,7 @@
 # Supply vessel (82.8 m)
 
 `supply.mat` contains the zero-speed hydrodynamics for the 82.8 m supply
-vessel. The [MSS-Capytaine `supply_mgf` case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/supply_mgf)
+vessel. The [MSS-Capytaine `supply` case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels/supply)
 uses the hull geometry from the former ShipX supply dataset. The 76.2 m WOPC
 model is documented in
 [`northernClipper.m`](../../../CRAFT/SHIP/models/northernClipper.m).
@@ -23,9 +23,9 @@ vessel = computeManeuveringModel(vessel);
 plotBv(vessel);
 ```
 
-To regenerate in MSS-Capytaine 1.2, run `python main.py supply_mgf`.
-Copy `vessels_capytaine/supply_mgf/supply.mat` into this directory.
-Changing only JSON damping inputs requires `python main.py supply_mgf --update-damping`
+To regenerate in MSS-Capytaine, run `python main.py supply`.
+Copy `vessels/supply/supply.mat` into this directory.
+Changing only JSON damping inputs requires `python main.py supply --update-damping`
 and copying the updated MAT-file; no hydrodynamic solve is required.
 
 These are zero-speed hydrodynamics. Forward-speed wave encounter calculations
