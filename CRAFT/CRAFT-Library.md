@@ -258,7 +258,7 @@ weighting parameter for the equivalent matrices. The model caches those
 matrices and recomputes them when the frequency changes. It uses the mass and
 displaced volume in the MSS-Capytaine export to compute weight and buoyancy.
 The export gives 2.14 N of positive buoyancy for the modeled loading.
-[Model source](ROV/models/blueROV2.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2_stl)
+[Model source](ROV/models/blueROV2.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels/blueROV2)
 
 ### BlueROV2 Heavy
 
@@ -289,7 +289,7 @@ Reference: M. Skaldebø, H. B. Amundsen, B. Su, and E. Kelasidi (2023).
 *IEEE International Conference on Mechatronics and Automation*, pp. 705–712.
 [DOI](https://doi.org/10.1109/ICMA57826.2023.10215600)
 
-[Simulation source](ROV/SIMblueROV2Heavy.m) · [Model source](ROV/models/blueROV2Heavy.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2-heavy) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2Heavy_stl)
+[Simulation source](ROV/SIMblueROV2Heavy.m) · [Model source](ROV/models/blueROV2Heavy.m) · [Hydrodynamic dataset](../HYDRO/vessels_capytaine/Capytaine-Vessels.md#bluerov2-heavy) · [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels/blueROV2Heavy)
 
 ### User-defined hydrodynamic craft
 
