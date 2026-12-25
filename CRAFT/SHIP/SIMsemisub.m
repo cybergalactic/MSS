@@ -119,8 +119,7 @@ end
 %% PLOTS
 % ------------------------------------------------------------------------------
 scrSz = get(0, 'ScreenSize'); % Returns [left bottom width height]
-legendLocation = 'best';
-if isoctave; legendLocation = 'northeast'; end
+legendLocation = 'northeast';
 
 x     = simdata(:,1); 
 y     = simdata(:,2);          

@@ -195,7 +195,7 @@ plot(y,x,'b', 'DisplayName', 'Vessel position');
 
 % Control method specific plots
 if ControlFlag == 1  % Heading autopilot
-    legend('Vessel position');
+    legend('Vessel position', 'Location', 'northeast');
 else   % Path-following controller, straight line and circles
     plotStraightLinesAndCircles(wayPoints, R_switch);
 end
@@ -216,20 +216,20 @@ if ControlFlag == 1
     plot(t,r_d,t,r)
     xlabel('Time (s)')
     title('Yaw rate (deg/s)')
-    legend('Desired','True')
+    legend('Desired','True', 'Location', 'northeast')
 else
     % Course autopilot
     plot(t,omega_chi_hat,t,omega_chi_d)
     xlabel('Time (s)')
     title('Course rate (deg/s)')
-    legend('Estimated','Desired')
+    legend('Estimated','Desired', 'Location', 'northeast')
 end
 grid
 subplot(222)
 plot(t,U_hat,t,U)
 xlabel('Time (s)')
 title('Speed (m/s)')
-legend('Estimated','True')
+legend('Estimated','True', 'Location', 'northeast')
 grid
 subplot(223)
 if ControlFlag == 1  
@@ -237,20 +237,20 @@ if ControlFlag == 1
     plot(t,psi_d,t,psi)
     xlabel('Time (s)')
     title('Yaw angle (deg)')
-    legend('Desired','True')
+    legend('Desired','True', 'Location', 'northeast')
 else
     % Course autopilot
     plot(t,chi_hat,t,chi,t,chi_d,'k')
     xlabel('Time (s)')
     title('Course angle (deg)')
-    legend('Estimated','True','Desired')
+    legend('Estimated','True','Desired', 'Location', 'northeast')
 end
 grid
 subplot(224)
 plot(t,delta,t,delta_c)
 xlabel('Time (s)')
 title('Rudder angle (deg)')
-legend('Actual','Commanded')
+legend('Actual','Commanded', 'Location', 'northeast')
 grid
 set(findall(gcf,'type','line'),'linewidth',2)
 set(findall(gcf,'type','text'),'FontSize',14)

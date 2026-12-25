@@ -170,13 +170,13 @@ fprintf('Torque limited at %.2f%% of samples.\n', 100 * mean(limited));
 figure('Name', 'surveyUSV beam-sea stationkeeping');
 subplot(3,1,1);
 plot(t(1:n), rad2deg(phi_off(1:n)), t(1:n), rad2deg(phi_on(1:n)), 'LineWidth', 1.2);
-ylabel('Roll (deg)'); legend('Gyro off', 'Gyro on'); grid on;
+ylabel('Roll (deg)'); legend('Gyro off', 'Gyro on', 'Location', 'northeast'); grid on;
 subplot(3,1,2);
 plot(t_on, rad2deg(alpha), 'LineWidth', 1.2);
 ylabel('Gimbal angle (deg)'); grid on;
 subplot(3,1,3);
 plot(t_on, tau_cmd, '--', t_on, tau_p, 'LineWidth', 1.2);
 ylabel('Precession torque (N m)');
-xlabel('Time (s)'); legend('Commanded', 'Applied'); grid on;
+xlabel('Time (s)'); legend('Commanded', 'Applied', 'Location', 'northeast'); grid on;
 
 end

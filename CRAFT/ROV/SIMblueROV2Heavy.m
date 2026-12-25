@@ -212,7 +212,7 @@ hold off;
 set(gca, 'YDir', 'reverse');
 xlabel('Time (s)');
 ylabel('Depth (m)');
-legend('Actual depth', 'Depth setpoint');
+legend('Actual depth', 'Depth setpoint', 'Location', 'northeast');
 grid on;
 
 subplot(1,2,2);
@@ -222,7 +222,7 @@ plot(wpt.pos.y, wpt.pos.x, 'ro--', 'LineWidth', 1.5);
 hold off;
 xlabel('East (m)');
 ylabel('North (m)');
-legend('Actual path', 'Waypoint path');
+legend('Actual path', 'Waypoint path', 'Location', 'northeast');
 axis equal;
 grid on;
 
@@ -250,7 +250,7 @@ subplot(3,1,3);
 plot(t, angles(:,3), t, rad2deg(simdata(:,3)), '--', 'LineWidth', 1.5);
 ylabel('Heading (deg)');
 xlabel('Time (s)');
-legend('Actual heading', 'Desired ALOS heading');
+legend('Actual heading', 'Desired ALOS heading', 'Location', 'northeast');
 grid on;
 
 tau_wave = simdata(:,23:28) + simdata(:,29:34);
@@ -265,7 +265,7 @@ for j = 1:nThrusters
     plot(t, simdata(:,34+nThrusters+j), t, simdata(:,34+j), '--', 'LineWidth', 1.5);
     ylabel(sprintf('Thruster %d (rpm)', j));
     if j == 1
-        legend('Applied', 'Commanded');
+        legend('Applied', 'Commanded', 'Location', 'northeast');
     end
     if j >= 7
         xlabel('Time (s)');

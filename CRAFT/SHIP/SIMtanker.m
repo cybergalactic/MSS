@@ -109,7 +109,7 @@ plot(t,delta),xlabel('Time (s)')
 hold on
 plot(t,n),xlabel('Time (s)')
 hold off
-legend('Rudder angle (deg)','Propeller speed (RPM)')
+legend('Rudder angle (deg)','Propeller speed (RPM)', 'Location', 'northeast')
 title('Control inputs'),grid
 set(findall(gcf,'type','line'),'linewidth',2)
 set(findall(gcf,'type','text'),'FontSize',14)

@@ -160,21 +160,21 @@ h1 = plot(t_m,y_m,'xr'); hold on;
 h2 = plot(t,x_hat(:,1),'b'); hold off;
 xlabel('time (s)'),title('Down position [m]'),grid
 legend([h1(1),h2(1)],['Measurement at ', num2str(f_pos), ' Hz'],...
-    ['Estimate at ', num2str(f_s), ' Hz'] );
+    ['Estimate at ', num2str(f_s), ' Hz'], 'Location', 'northeast');
 
 subplot(312)
 h1 = plot(t,x(:,2),'r'); hold on;
 h2 = plot(t,x_hat(:,2),'b'); hold off;
 xlabel('time (s)'),title('Down velocity [m/s]'),grid
 legend([h1(1),h2(1)],['True down velocity at ', num2str(f_s), ' Hz'],...
-    ['Estimate at ', num2str(f_s), ' Hz'] );
+    ['Estimate at ', num2str(f_s), ' Hz'], 'Location', 'northeast');
 
 subplot(313)
 h1 = plot(t,x(:,3),'r'); hold on;
 h2 = plot(t,x_hat(:,3),'b'); hold off;
 xlabel('time (s)'),title('Acc bias'),grid
 legend([h1(1),h2(1)],['True acc bias at ', num2str(f_s), ' Hz'],...
-    ['Estimate at ', num2str(f_s), ' Hz'] );
+    ['Estimate at ', num2str(f_s), ' Hz'], 'Location', 'northeast');
 
 set(findall(gcf,'type','line'),'linewidth',2)
 set(findall(gcf,'type','text'),'FontSize',14)

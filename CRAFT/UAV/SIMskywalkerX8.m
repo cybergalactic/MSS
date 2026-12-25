@@ -212,7 +212,7 @@ subplot(2,3,1);
 plot(data.waypointsNE(:,2), data.waypointsNE(:,1), '--ok', ...
     yn, xn, 'b', 'LineWidth',1.4);
 xlabel('East (m)'); ylabel('North (m)'); grid on; axis equal;
-legend('Reference path','Flight path','Location','best');
+legend('Reference path','Flight path','Location','northeast');
 
 subplot(2,3,2);
 plot(t, data.crossTrackError, 'LineWidth',1.4);
@@ -224,7 +224,7 @@ hold on;
 plot(t, rad2deg(chi_d), '--k', t, rad2deg(chi), 'b', ...
     t, rad2deg(psi), ':r', 'LineWidth',1.4);
 xlabel('Time (s)'); ylabel('Angle (deg)'); grid on;
-legend('LOS command','Filtered course','Ground course','Heading','Location','best');
+legend('LOS command','Filtered course','Ground course','Heading','Location','northeast');
 
 subplot(2,3,4);
 plot(t, data.altitudeReference*ones(size(t)), '--k', t, -zn, ...
@@ -239,6 +239,6 @@ xlabel('Time (s)'); ylabel('Airspeed (m/s)'); grid on;
 subplot(2,3,6);
 plot(t, rad2deg(data.euler(:,1:2)), 'LineWidth',1.4);
 xlabel('Time (s)'); ylabel('Attitude (deg)'); grid on;
-legend('Roll','Pitch','Location','best');
+legend('Roll','Pitch','Location','northeast');
 
 end

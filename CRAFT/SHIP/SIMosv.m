@@ -221,8 +221,7 @@ n4 = simdata(:,16);
 a1 = simdata(:,17);             % Propeller azimuth angles (rad)
 a2 = simdata(:,18);
 
-legendLocation = 'best';
-if isoctave; legendLocation = 'northeast'; end
+legendLocation = 'northeast';
 
 %% Position and attitude plots
 figure(2); clf;

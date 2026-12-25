@@ -370,7 +370,7 @@ labels = { ...
     ['Estimate z_D at ', num2str(f_fast), ' Hz'], ...
     ['Position measurements at ', num2str(f_slow), ' Hz']};
 
-legend(hAll, labels)
+legend(hAll, labels, 'Location', 'northeast')
 
 % ------------------------------------------------------------------------------
 % Velocity
@@ -397,7 +397,7 @@ labels = { ...
     ['Estimate v_D at ', num2str(f_fast), ' Hz'], ...
     ['True velocity at ', num2str(f_fast), ' Hz']};
 
-legend(hAll, labels)
+legend(hAll, labels, 'Location', 'northeast')
 
 % ------------------------------------------------------------------------------
 % Accelerometer bias
@@ -424,7 +424,7 @@ labels = { ...
     ['Estimate b_{z,acc} at ', num2str(f_fast), ' Hz'], ...
     ['True accelerometer bias at ', num2str(f_fast), ' Hz']};
 
-legend(hAll, labels)
+legend(hAll, labels, 'Location', 'northeast')
 
 set(findall(gcf, 'Type', 'line'),   'LineWidth', 1.5)
 set(findall(gcf, 'Type', 'text'),   'FontSize', 12)
@@ -468,7 +468,7 @@ switch attitudeMethod
             ['Estimate \psi at ', num2str(f_fast), ' Hz'], ...
             ['True Euler angles at ', num2str(f_fast), ' Hz']};
 
-        legend(hAll, labels)
+        legend(hAll, labels, 'Location', 'northeast')
 
         % --------------------------------------------------------------------------
         % ARS-bias estimates from the 15-state ESKF
@@ -495,7 +495,7 @@ switch attitudeMethod
             ['Estimate b_{z,ars} at ', num2str(f_fast), ' Hz'], ...
             ['True ARS bias at ', num2str(f_fast), ' Hz']};
 
-        legend(hAll, labels)
+        legend(hAll, labels, 'Location', 'northeast')
 
     case 'ahrs'
 
@@ -522,7 +522,7 @@ switch attitudeMethod
             ['AHRS \psi at ', num2str(f_fast), ' Hz'], ...
             ['True Euler angles at ', num2str(f_fast), ' Hz']};
 
-        legend(hAll, labels)
+        legend(hAll, labels, 'Location', 'northeast')
 
 end
 

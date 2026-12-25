@@ -193,17 +193,17 @@ figure(1); figure(gcf);
 subplot(311)
 plot(t_slow, rad2deg(phi),t_slow,rad2deg(phi_prd)); 
 xlabel('Time (s)'),title('Roll angle [deg]'),grid
-legend('\phi', '\phi (estimate)');
+legend('\phi', '\phi (estimate)', 'Location', 'northeast');
 
 subplot(312)
 plot(t_slow, rad2deg(theta),t_slow,rad2deg(theta_prd)); 
 xlabel('Time (s)'),title('Pitch angle [deg]'),grid
-legend('\theta', '\theta (estimate)');
+legend('\theta', '\theta (estimate)', 'Location', 'northeast');
 
 subplot(313)
 plot(t_slow,rad2deg(psi),t_slow,rad2deg(psi_prd)); 
 xlabel('Time (s)'),title('Yaw angle [deg]'),grid
-legend('\psi', '\psi (estimate)');
+legend('\psi', '\psi (estimate)', 'Location', 'northeast');
 
 set(findall(gcf,'type','line'),'linewidth',1.5)
 set(findall(gcf,'type','text'),'FontSize',12)
@@ -214,17 +214,17 @@ figure(2); figure(gcf);
 subplot(311)
 plot(t_slow,b_ars(:,1),t_slow,b_ars_prd(:,1)); 
 xlabel('Time (s)'),title('ARS roll bias'),grid
-legend('b_{x,ars}', 'b_{x,ars} (estimate)');
+legend('b_{x,ars}', 'b_{x,ars} (estimate)', 'Location', 'northeast');
 
 subplot(312)
 plot(t_slow, b_ars(:,2),t_slow,b_ars_prd(:,2)); 
 xlabel('Time (s)'),title('ARS pitch bias'),grid
-legend('b_{y,ars}', 'b_{y,ars} (estimate)');
+legend('b_{y,ars}', 'b_{y,ars} (estimate)', 'Location', 'northeast');
 
 subplot(313)
 plot(t_slow,b_ars(:,3),t_slow,b_ars_prd(:,3)); 
 xlabel('Time (s)'),title('ARS yaw bias'),grid
-legend('b_{z,ars}', 'b_{z,ars} (estimate)');
+legend('b_{z,ars}', 'b_{z,ars} (estimate)', 'Location', 'northeast');
 
 set(findall(gcf,'type','line'),'linewidth',1.5)
 set(findall(gcf,'type','text'),'FontSize',12)

@@ -287,8 +287,7 @@ end
 
 %% PLOTS
 scrSz = get(0, 'ScreenSize'); % Returns [left bottom width height]
-legendLocation = 'best'; legendSize = 12;
-if isoctave; legendLocation = 'northeast'; end
+legendLocation = 'northeast'; legendSize = 12;
 
 % simdata(i,:) = [z_d theta_d psi_d r_d u_com' x' Vc betaVc vD_c];
 z_d      = simdata(:,1);
@@ -354,17 +353,17 @@ if ControlFlag == 2 % 3-D ALOS commands pitch directly
     plot(t,eta(:,3))
 else
     plot(t,eta(:,3),t,z_d)
-    legend('True','Desired')
+    legend('True','Desired', 'Location', legendLocation)
 end
 xlabel('Time (s)'),title('Down position (m)'),grid
 subplot(412),plot(t,rad2deg(eta(:,4)))
 xlabel('Time (s)'),title('Roll angle (deg)'),grid
 subplot(413),plot(t,rad2deg(eta(:,5)),t,rad2deg(theta_d))
 xlabel('Time (s)'),title('Pitch angle (deg)'),grid
-legend('True','Desired')
+legend('True','Desired', 'Location', legendLocation)
 subplot(414),plot(t,rad2deg(eta(:,6)),t,rad2deg(psi_d))
 xlabel('Time (s)'),title('Yaw angle (deg)'),grid
-legend('True','Desired')
+legend('True','Desired', 'Location', legendLocation)
 set(findall(gcf,'type','line'),'linewidth',2)
 set(findall(gcf,'type','text'),'FontSize',14)
 set(findall(gcf,'type','legend'),'FontSize',legendSize)
@@ -425,7 +424,7 @@ if ControlFlag == 2
     plot(t,y_e,t,z_e)
     title('Tracking errors (m)'),grid
     xlabel('Time (s)')
-    legend('Cross-track error y_e^p','Vertical-track error z_e^p')
+    legend('Cross-track error y_e^p','Vertical-track error z_e^p', 'Location', legendLocation)
     set(findall(gcf,'type','line'),'linewidth',2)
     set(findall(gcf,'type','text'),'FontSize',14)
     set(findall(gcf,'type','legend'),'FontSize',legendSize)

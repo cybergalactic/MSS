@@ -106,21 +106,21 @@ subplot(221)
 plot(t,r,t,r_d)
 xlabel('Time (s)')
 title('Yaw rate (deg/s)')
-legend('True','Desired')
+legend('True','Desired', 'Location', 'northeast')
 grid
 
 subplot(222)
 plot(t,psi,t,psi_d)
 xlabel('Time (s)')
 title('Yaw angle (deg)')
-legend('True','Desired')
+legend('True','Desired', 'Location', 'northeast')
 grid
 
 subplot(212)
 plot(t,delta,t,delta_c)
 xlabel('Time (s)')
 title('Rudder angle \delta (deg)')
-legend('True','Commanded')
+legend('True','Commanded', 'Location', 'northeast')
 grid
 
 set(findall(gcf,'type','line'),'linewidth',2)

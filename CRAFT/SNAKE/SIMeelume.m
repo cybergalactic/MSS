@@ -108,7 +108,7 @@ if draw
     hold(ax,'on');
     actualLine = plot3(ax,NaN,NaN,NaN,'o-','LineWidth',1.5);
     desiredLine = plot3(ax,NaN,NaN,NaN,'--','LineWidth',1.5);
-    legend(ax,'Actual','Desired');
+    legend(ax,'Actual','Desired', 'Location', 'northeast');
     xlabel(ax,'East (m)');
     ylabel(ax,'North (m)');
     zlabel(ax,'Down (m)');
@@ -231,7 +231,7 @@ for j = 1:3
     ylabel(posLabels{j});
     grid on;
 end
-legend('Actual','Desired');
+legend('Actual','Desired', 'Location', 'northeast');
 
 figure('Name','Eelume base trajectory','NumberTitle','off');
 subplot(2,1,1);
@@ -265,7 +265,7 @@ for j = 1:3
     ylabel(angleLabels{j});
     grid on;
 end
-legend('Actual','Desired');
+legend('Actual','Desired', 'Location', 'northeast');
 
 figure('Name','Eelume joint angles','NumberTitle','off');
 for j = 1:kc.n_joints
@@ -275,5 +275,5 @@ for j = 1:kc.n_joints
     ylabel(sprintf('Joint %d (rad)',j));
     grid on;
 end
-legend('Actual','Desired');
+legend('Actual','Desired', 'Location', 'northeast');
 end

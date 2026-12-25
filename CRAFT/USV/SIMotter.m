@@ -307,7 +307,7 @@ plot(eta(:,2),eta(:,1),'b', 'DisplayName', 'Vehicle position');
 
 % Control method specific plots
 if ControlFlag == 1  % Heading autopilot
-    legend('Vehicle position');
+    legend('Vehicle position', 'Location', 'northeast');
 elseif any(ControlFlag == [2, 3])  % Straight-line path
     plotStraightLinesAndCircles(wpt, R_switch);
 else  % Hermite splines
@@ -338,7 +338,7 @@ subplot(615),plot(t,rad2deg(nu(:,5)));
 xlabel('Time (s)'),title('Pitch rate (deg/s)'),grid on;
 subplot(616),plot(t,rad2deg(nu(:,6)),t,rad2deg(r_d));
 xlabel('Time (s)'),title('Yaw rate (deg/s)'),grid on;
-legend('r','r_d');
+legend('r','r_d', 'Location', 'northeast');
 set(findall(gcf,'type','line'),'linewidth',2);
 set(findall(gcf,'type','text'),'FontSize',12);
 set(findall(gcf,'type','legend'),'FontSize',legendSize);
@@ -356,15 +356,14 @@ subplot(514),plot(t,rad2deg(eta(:,5)));
 title('Pitch angle (deg)'),grid on;
 subplot(515),plot(t,rad2deg(unwrap(eta(:,6))),t,rad2deg(unwrap(psi_d)));
 xlabel('Time (s)'),title('Yaw angle (deg)'),grid on;
-legend('\psi','\psi_d');
+legend('\psi','\psi_d', 'Location', 'northeast');
 set(findall(gcf,'type','line'),'linewidth',2);
 set(findall(gcf,'type','text'),'FontSize',12);
 set(findall(gcf,'type','legend'),'FontSize',legendSize);
 
 % First-order wave forces, second-order mean drift, and wave spectrum.
 if ~isempty(waveModel)
-    legendLocation = 'best';
-    if isoctave; legendLocation = 'northeast'; end
+    legendLocation = 'northeast';
     figure(5); clf;
     DOF_txt = {'Surge (N)', 'Sway (N)', 'Heave (N)', ...
         'Roll (N m)', 'Pitch (N m)', 'Yaw (N m)'};
@@ -440,8 +439,7 @@ end
 %% HELPER FUNCTION FOR PLOTTING
 % ------------------------------------------------------------------------------
 function plotStraightLinesAndCircles(wpt, R_switch)
-    legendLocation = 'best';
-    if isoctave; legendLocation = 'northeast'; end
+    legendLocation = 'northeast';
 
     % Plot straight lines for straight-line path following
     for idx = 1:length(wpt.pos.x)-1
@@ -471,8 +469,7 @@ function plotStraightLinesAndCircles(wpt, R_switch)
 end
 
 function plotHermiteSplines(y_path, x_path, wpt)
-    legendLocation = 'best';
-    if isoctave; legendLocation = 'northeast'; end
+    legendLocation = 'northeast';
 
     % Plot Hermite spline paths for spline path following
     plot(y_path, x_path, 'r');
