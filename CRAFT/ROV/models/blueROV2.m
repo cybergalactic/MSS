@@ -54,7 +54,7 @@ if isempty(vessel)
     buoyancy = vessel.main.rho * vessel.main.g * vessel.main.nabla;
 
     % Thruster centers and horizontal angle estimated from the source STL
-    % of the MSS-Capytaine blueROV2_stl case. Use symmetric port and starboard
+    % of the MSS-Capytaine blueROV2 case. Use symmetric port and starboard
     % positions in FSD axes and shift the moment reference to CG.
     thrusterPosition = [ ...
         0.1558  0.1558 -0.1535 -0.1535  0.0092  0.0092
