@@ -78,10 +78,10 @@ reference. The motion equations use power-based equivalent matrices computed
 from the same dataset with the simulation's `w0` as the PM weighting parameter.
 [BlueROV2 simulation guide](../../CRAFT/CRAFT-Library.md#bluerov2)
 
-To refresh this dataset, run `python main.py blueROV2_stl` from the
-MSS-Capytaine root. Copy `vessels_capytaine/blueROV2_stl/blueROV2.mat` to
+To refresh this dataset, run `python main.py blueROV2` from the
+MSS-Capytaine root. Copy `vessels/blueROV2/blueROV2.mat` to
 `HYDRO/vessels_capytaine/blueROV2/` in MSS and run `clear blueROV2` before
-the next simulation to reload the file. [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2_stl)
+the next simulation to reload the file. [MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels/blueROV2)
 
 ## BlueROV2 Heavy
 
@@ -101,10 +101,10 @@ the same PM reduction and depth attenuation as the standard model, with
 the paper's 6 × 8 thruster input matrix.
 [BlueROV2 Heavy simulation guide and reference](../../CRAFT/CRAFT-Library.md#bluerov2-heavy)
 
-To refresh the dataset, run `python main.py blueROV2Heavy_stl` in
-MSS-Capytaine. Copy `vessels_capytaine/blueROV2Heavy_stl/blueROV2Heavy.mat`
+To refresh the dataset, run `python main.py blueROV2Heavy` in
+MSS-Capytaine. Copy `vessels/blueROV2Heavy/blueROV2Heavy.mat`
 to `HYDRO/vessels_capytaine/blueROV2Heavy/` and run `clear blueROV2Heavy`.
-[MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels_capytaine/blueROV2Heavy_stl)
+[MSS-Capytaine case](https://github.com/cybergalactic/MSS-Capytaine/tree/main/vessels/blueROV2Heavy)
 
 ## Otter USV
 
@@ -130,23 +130,24 @@ Clone MSS-Capytaine separately, install its Python dependencies, and run the
 desired case from the MSS-Capytaine repository root:
 
 ```sh
-python main.py testShip_csv
-python main.py LAUV_marie_csv
-python main.py blueROV2_stl
-python main.py blueROV2Heavy_stl
-python main.py supply_mgf
-python main.py s175_mgf
-python main.py tanker_gdf
+python main.py testShip
+python main.py LAUV_marie
+python main.py remus100
+python main.py blueROV2
+python main.py blueROV2Heavy
+python main.py supply
+python main.py s175
+python main.py tanker
 ```
 
-MSS-Capytaine 1.2 writes each main vessel MAT-file beside its `config.json`
-under `vessels_capytaine/<vessel>_<format>/`; supporting files remain in
+MSS-Capytaine writes each main vessel MAT-file beside its `config.json`
+under `vessels/<case>/`; supporting files remain in
 `results/`. Copy the resulting `.mat` file into the
 matching directory here to refresh the pre-generated MSS catalogue.
 Verify the geometry and hydrodynamics in the MSS-Capytaine viewers.
 Then run [`SIMhydroVessel`](../../CRAFT/SIMhydroVessel.m) and choose
 **Open vessel** to select the case's `config.json` in
-`MSS-Capytaine/vessels_capytaine/<vessel>_<format>/`. Use **View geometry**
+`MSS-Capytaine/vessels/<case>/`. Use **View geometry**
 for the original geometry and solver mesh, and **Plot hydrodynamics** to
 inspect the exported coefficients and RAOs. Choose **Check MAT-file**
 to review the saved damping inputs and equivalent maneuvering matrices.
@@ -155,7 +156,7 @@ After setting the waves, current, damping, and controller, choose
 the equations of motion in a vessel-specific simulation.
 
 To change only the saved viscous-damping inputs after editing a case JSON,
-run `python main.py supply_mgf --update-damping` (substitute the desired case).
+run `python main.py supply --update-damping` (substitute the desired case).
 This updates the existing MAT-file without rerunning Capytaine. Copy the
 updated file into MSS afterwards; equivalent matrices are computed when MSS
 loads and processes the vessel.
@@ -163,4 +164,4 @@ loads and processes the vessel.
 To inspect the WAMIT and Capytaine tanker data, run
 `checkHydroVessel('tanker.mat')` and `checkHydroVessel('tanker_capytaine.mat')`.
 To refresh the Capytaine copy, copy the
-`tanker_gdf/tanker.mat` export to [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat).
+`vessels/tanker/tanker.mat` export to [`tanker/tanker_capytaine.mat`](tanker/tanker_capytaine.mat).
