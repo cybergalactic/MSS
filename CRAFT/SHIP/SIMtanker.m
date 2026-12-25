@@ -95,7 +95,7 @@ set(findall(gcf,'type','text'),'FontSize',14)
 
 % Ship speed, yaw rate, yaw angle, rudder angle, and propeller speed
 figure(2); 
-if ~isoctave; set(gcf,'Position',[scrSz(3)/2,1,scrSz(3)/2.5,scrSz(4)]); end
+set(gcf,'Position',[scrSz(3)/2,1,scrSz(3)/2.5,scrSz(4)]);
 subplot(221)
 plot(t,r),xlabel('Time (s)')
 title('Yaw rate r (deg/s)'),grid

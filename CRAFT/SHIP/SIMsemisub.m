@@ -136,7 +136,7 @@ q     = rad2deg(simdata(:,11));
 r     = rad2deg(simdata(:,12)); 
 
 figure(1); 
-if ~isoctave; set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]); end
+set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]);
 subplot(211)
 plot(y,x)
 axis('equal')

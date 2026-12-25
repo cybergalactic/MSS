@@ -1,16 +1,25 @@
 function SIMremus100()
 % This script simulates the Remus 100 Autonomous Underwater Vehicle (AUV) 
-% under depth and heading control while exposed to ocean currents. It supports 
-% both Euler angle and unit quaternion kinematics representations and features 
+% under depth and heading control in ocean currents and directional waves.
+% It supports Euler angle and unit quaternion kinematics and features
 % advanced control strategies including PID pole-placement, integral sliding 
 % mode control for heading, and Adaptive Line-of-Sight (ALOS) guidance for 2.5-D 
 % and 3-D path following. For 2.5-D path following the desired pitch angle is 
 % computed using a gradient-based outer-loop depth control law (gradient descent 
 % on the depth tracking error).
 %
+% Wave excitation and diagonal mean drift are evaluated at the Capytaine
+% reference CG every 0.1 s and transferred to the hull origin CO. The
+% deep-water attenuation scales first-order loads by exp(-k*Delta_d) and
+% mean drift by exp(-2*k*Delta_d), with Delta_d measured below the RAO depth.
+% The analytical REMUS mass matrix maps the resulting loads to acceleration.
+%
 % Dependencies:
 %   remus100.m            - Dynamics of the Remus 100 AUV
-%   oceanCurrents.m       - Bounded stochastic ocean-current model
+%   oceanCurrents.m       - Steady and bounded stochastic ocean currents
+%   waveInitialization.m  - Directional spectrum and RAO setup
+%   waveForceRAO.m        - First-order wave forces and elevation
+%   waveDriftRAO.m        - Second-order mean wave-drift loads
 %   integralSMCheading.m  - Integral sliding mode control for heading
 %   refModel.m            - Reference model for autopilot systems
 %   ALOSpsi.m             - 2-D ALOS guidance algorithm for path following
@@ -35,8 +44,7 @@ function SIMremus100()
 %   2022-02-01: Autopilots redesign.
 %   2022-05-06: Tuning update for remus100 dynamics.
 %   2022-05-08: Support for quaternion kinematics.
-%   2024-04-02: Simulation options for 3-D ALOS path following (Fossen and 
-%               Aguiar 2024).
+%   2024-04-02: Simulation options for 3-D ALOS (Fossen and Aguiar 2024).
 %   2024-04-21: Extended compatibility with GNU Octave.
 %   2024-06-07: Included display of vehicle data using displayVehicleData.m.
 %   2024-07-10: Improved numerical accuracy by replacing Euler's method
@@ -45,26 +53,23 @@ function SIMremus100()
 %   2025-05-13: Crab angle plots based on spherical amplitude-phase 
 %               representation (Coates and Fossen 2025).
 %   2025-10-06: Redesigned the depth controller using outer-loop gradient descent.
-%   2025-12-07: Added control method for gradient-based depth control and 2.5-D ALOS
-%               (Fossen and Coates, 2026).
+%   2025-12-07: Added control method for gradient-based depth control and 2.5-D ALOS.
 %   2026-11-02: The depth reference model of control method 3 has its own
-%               acceleration state a_d_z; it no longer writes the vertical
-%               acceleration (m/s^2) into a_d, which integralSMCheading reads
-%               as the yaw acceleration (rad/s^2). The propeller speed ramp
+%               acceleration state a_d_z. The propeller speed ramp
 %               stops at n_d instead of alternating around it (E. Krizman).
 %   2026-11-02: Use bounded Gauss-Markov currents from oceanCurrents.
-%               Sample the current once per simulation step and retain the
-%               original integration scheme. Use BODY current components
-%               for AoA and sideslip diagnostics.
+%               Use BODY current components for AoA and sideslip diagnostics.
 %   2026-11-03: Use the pitch-rate error q - q_d in PID derivative feedback.
 %   2026-11-12: Add depth anti-windup at the pitch limit and use a third-order
 %               depth reference model with vertical-velocity feedforward in
 %               control methods 1 and 2 (E. Krizman).
 %   2026-11-12: Control method 3 uses the same depth reference propagation,
-%               vertical-velocity feedforward and anti-windup as methods 1
+%               vertical-velocity feedforward and anti-windup as methods 1 a
 %               and 2 (E. Krizman).
 %   2026-11-13: Reduce the heading observer gain K_f_psi in methods 3 and 4 to
 %               soften rudder transients at waypoint switches.
+%   2026-12-25: Add wave and current GUI settings and depth-attenuated
+%               Capytaine excitation and mean drift at the hull origin.
 
 clearvars;                               % Clear all variables from memory
 clear integralSMCheading ALOS3D ALOSpsi; % Clear persistent states 
@@ -75,16 +80,42 @@ close all;                               % Close all open figure windows
 % ==============================================================================
 h = 0.05;                           % Sampling time (s)
 T_final = 1400;	                    % Final simulation time (s)
+RAO_update_period = 0.1;            % RAO update period (s)
 
-[ControlFlag, KinematicsFlag] = controlMethod();
+[ControlFlag, KinematicsFlag, environment, current] = controlMethod();
+if isempty(ControlFlag)
+    return
+end
+
+% Use the Capytaine data for wave excitation and mean drift. The REMUS
+% dynamics and autopilot inertia come from the analytical model
+waveModel = [];
+initialDepth = 0;
+if environment.Hs > 0
+    data = load(resolveHydroVesselFile('remus100.mat'), 'vessel');
+    vessel = data.vessel;
+    H_wave = Hmtrx(vessel.r_bG); % CO to the Capytaine reference CG
+    initialDepth = vessel.main.submergenceDepth;
+    environment.spectrumType = 'JONSWAP';
+    environment.spreadingFlag = true;
+    environment.numFreqIntervals = 100;
+    environment.numDirections = 24;
+
+    % Keep the seeded wave realization independent of the current RNG.
+    savedRng = rng;
+    restoreRng = onCleanup(@() rng(savedRng));
+    rng(1, 'twister');
+    [environment, waveModel] = waveInitialization(vessel, environment);
+    clear restoreRng
+end
 
 % Define waypoints for 3D path following
 wpt.pos.x = [0  -20 -100   0  200, 200  400];
 wpt.pos.y = [0  200  600 950 1300 1800 2200];
-wpt.pos.z = [0   10  100 100   50   50   50];
+wpt.pos.z = [initialDepth 10 100 100 50 50 50];
 
 % Initialize position and orientation
-xn = 0; yn = 0; zn = 0;             % Initial North-East-Down positions (m)
+xn = 0; yn = 0; zn = initialDepth;  % Initial North-East-Down positions (m)
 phi = 0; theta = 0;                 % Initial Euler angles (radians)
 psi = atan2(wpt.pos.y(2) - wpt.pos.y(1), ...
     wpt.pos.x(2) - wpt.pos.x(1));   % Yaw angle towards next waypoint
@@ -103,22 +134,17 @@ else % Unit quaternions
 end
 
 % ------------------------------------------------------------------------------
-% Stochastic ocean current (Fossen 2027, Section 10.3)
+% Ocean current (Fossen 2027, Section 10.3)
 % ------------------------------------------------------------------------------
-Vc = 0.5;                        % Initial horizontal speed (m/s)
-betaVc = deg2rad(30);            % Initial azimuth in NED (rad)
-vD_c = 0.1;                      % Initial vertical NED component, positive down
-current.Vc = hypot(Vc, vD_c);    % Total speed for oceanCurrents
-current.betaVc = betaVc;
-current.gammaVc = atan2(vD_c, Vc); % Elevation, positive down
-
-% Illustrative slowly varying current, with explicit speed/angle limits.
+% For stochastic operation, set speed and angle limits about the GUI mean.
 current.parameters.h = 1.0;    % Current sampling interval (s)
-current.parameters.mean = [current.Vc; betaVc; current.gammaVc];
+current.parameters.mean = [current.Vc; current.betaVc; current.gammaVc];
 current.parameters.T = [100; 200; 200]; % Correlation times (s)
-current.parameters.sigma = [0.007; deg2rad(0.5); deg2rad(0.1)];
-current.parameters.min = [0.3; deg2rad(10); deg2rad(-5)];
-current.parameters.max = [0.8; deg2rad(50); deg2rad(25)];
+current.parameters.sigma = [0.014*current.Vc; deg2rad(0.5); deg2rad(0.1)];
+current.parameters.min = [0.5*current.Vc; current.betaVc-deg2rad(20); ...
+    max(-pi/2, current.gammaVc-deg2rad(15))];
+current.parameters.max = [1.5*current.Vc; current.betaVc+deg2rad(20); ...
+    min(pi/2, current.gammaVc+deg2rad(15))];
 current.parameters.id = 'SIMremus100';
 
 % Initialize propeller dynamics
@@ -212,7 +238,13 @@ rangeCheck(U, 0, 5);
 simData = zeros(nTimeSteps, length(x) + 10); % Preallocate table for simulation data
 alosData = zeros(nTimeSteps, 4); % Preallocate table for ALOS guidance data
 currentData = zeros(nTimeSteps, 3); % BODY current velocity for diagnostics
+tau_wave = zeros(6,1);
+if ~isempty(waveModel)
+    waveData = zeros(nTimeSteps, 13); % First-order load, drift at CO and elevation
+    nextRAOtime = 0;
+end
 
+disp('Simulating...');
 for i = 1:nTimeSteps
 
     % Measurements
@@ -237,7 +269,7 @@ for i = 1:nTimeSteps
 
     % Sample the current at t(i), then pass the existing NED inputs to the model.
     [nu_c, ~] = oceanCurrents(current.Vc, current.betaVc, current.gammaVc, ...
-        x(10:end), x(4:6), 'stochastic', current.parameters, t(i));
+        x(10:end), x(4:6), current.model, current.parameters, t(i));
     v_c_n = R * nu_c(1:3);
     Vc = hypot(v_c_n(1), v_c_n(2));
     betaVc = atan2(v_c_n(2), v_c_n(1));
@@ -356,13 +388,27 @@ for i = 1:nTimeSteps
    % Store simulation data in a table
    simData(i,:) = [z_d theta_d psi_d r_d Vc betaVc vD_c ui' x'];
 
-   % Quasi-steady current: hold the NED current fixed over this integration step.
-   if (KinematicsFlag == 1)
+   if ~isempty(waveModel)
+       updateTime = t(i) + 10*eps(max(1,t(i)));
+       if updateTime >= nextRAOtime
+           [tau_wave1_CG, waveElevation, waveModel] = waveForceRAO( ...
+               t(i), waveModel, hypot(u,v), psi, environment.beta_wave, zn);
+           tau_wave2_CG = waveDriftRAO(waveModel, psi, environment.beta_wave, zn);
+           tau_wave1 = H_wave' * tau_wave1_CG;
+           tau_wave2 = H_wave' * tau_wave2_CG;
+           tau_wave = tau_wave1 + tau_wave2;
+           nextRAOtime = (floor(updateTime / RAO_update_period) + 1) * RAO_update_period;
+       end
+       waveData(i,:) = [tau_wave1' tau_wave2' waveElevation];
+   end
+
+   % Hold the sampled NED current and wave loads fixed during the step.
+   if KinematicsFlag == 1
        % Euler angles x = [ u v w p q r x y z phi theta psi ]'
-       x = rk4(@remus100, h, x, ui, Vc, betaVc, vD_c);  % RK4 method x(k+1)
+       x = rk4(@remus100WithWaves, h, x, ui, Vc, betaVc, vD_c, tau_wave);
    else
        % Unit quaternions x = [ u v w p q r x y z eta eps1 eps2 eps3 ]'
-       xdot = remus100(x, ui, Vc, betaVc, vD_c);
+       xdot = remus100WithWaves(x, ui, Vc, betaVc, vD_c, tau_wave);
        quat = x(10:13);                            % Unit quaternion
        x(1:6) = x(1:6) + h * xdot(1:6);            % Forward Euler
        x(7:9) = x(7:9) + h * Rquat(quat) * x(1:3); % Backward Euler
@@ -445,7 +491,7 @@ beta = atan2(v-vc, hypot(u-uc, w-wc_body)); % Classical SSA
 % Generalized velocity
 % ------------------------------------------------------------------------------
 figure(1);
-if ~isoctave; set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]); end
+set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]);
 subplot(611),plot(t,u)
 xlabel('Time (s)'),title('Surge velocity (m/s)'),grid
 subplot(612),plot(t,v)
@@ -466,7 +512,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 % Heave position and Euler angles
 % ------------------------------------------------------------------------------
 figure(2);
-if ~isoctave; set(gcf,'Position',[scrSz(3)/3, 1, scrSz(3)/3, scrSz(4)]); end
+set(gcf,'Position',[scrSz(3)/3, 1, scrSz(3)/3, scrSz(4)]);
 subplot(411)
 if ControlFlag == 4 % 3-D ALOS commands pitch directly
     plot(t,eta(:,3))
@@ -491,7 +537,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 % Control signals
 % ------------------------------------------------------------------------------
 figure(3);
-if ~isoctave; set(gcf,'Position',[2*scrSz(3)/3,scrSz(4)/2,scrSz(3)/3,scrSz(4)/2]);end
+set(gcf,'Position',[2*scrSz(3)/3,scrSz(4)/2,scrSz(3)/3,scrSz(4)/2]);
 subplot(311),plot(t,rad2deg(ui(:,1)))
 xlabel('Time (s)'),title('Rudder command \delta_r (deg)'),grid
 subplot(312),plot(t,rad2deg(ui(:,2)))
@@ -505,7 +551,7 @@ set(findall(gcf,'type','text'),'FontSize',12)
 % Ocean currents and speed
 % ------------------------------------------------------------------------------
 figure(4);
-if ~isoctave; set(gcf,'Position',[2*scrSz(3)/3,1,scrSz(3)/3,scrSz(4)/2]);end
+set(gcf,'Position',[2*scrSz(3)/3,1,scrSz(3)/3,scrSz(4)/2]);
 subplot(311),plot(t,hypot(nu(:,1),nu(:,2)),t,hypot(uc,vc))
 xlabel('Time (s)'),grid
 legend('Vehicle BODY horizontal speed (m/s)','Current BODY horizontal speed (m/s)',...
@@ -526,21 +572,23 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 % ------------------------------------------------------------------------------
 if ControlFlag == 4 % 3-D ALOS
     figure(5);
-    if ~isoctave; set(gcf,'Position',[100,scrSz(4)/2,scrSz(3)/3,scrSz(4)]); end
+    set(gcf,'Position',[100,scrSz(4)/2,scrSz(3)/3,scrSz(4)]);
     subplot(311)
     plot(t,rad2deg(alpha),'g',t,rad2deg(alpha_c),'b',...
         t,rad2deg(alpha_c_hat),'r')
     title('Vertical crab angle and AoA (deg)')
     xlabel('Time (s)')
     grid
-    legend('\alpha Angle of attack (AoA)','\alpha_c Vertical crab angle','\alpha_c ALOS estimate','Location',legendLocation)
+    legend('\alpha Angle of attack (AoA)','\alpha_c Vertical crab angle',...
+        '\alpha_c ALOS estimate','Location',legendLocation)
     subplot(312)
     plot(t,rad2deg(beta),'g',t,rad2deg(beta_c),'b',...
         t,rad2deg(beta_c_hat),'r')
     title('Horizontal crab angle and SSA (deg)')
     xlabel('Time (s)')
     grid
-    legend('\beta Sideslip angle (SSA)','\beta_c Horizontal crab angle','\beta_c ALOS estimate','Location',legendLocation)
+    legend('\beta Sideslip angle (SSA)','\beta_c Horizontal crab angle',...
+        '\beta_c ALOS estimate','Location',legendLocation)
     subplot(313)
     plot(t,y_e,t,z_e)
     title('Tracking errors (m)'),grid
@@ -556,7 +604,7 @@ end
 % ------------------------------------------------------------------------------
 if ControlFlag == 3 || ControlFlag == 4 % 2.5-D and 3-D ALOS
     figure(6);
-    if ~isoctave;set(gcf,'Position',[300,200,scrSz(3)/3,scrSz(4)/2]);end
+    set(gcf,'Position',[300,200,scrSz(3)/3,scrSz(4)/2]);
     subplot(211);
     plot(eta(:,2), eta(:,1));
     hold on;
@@ -604,6 +652,32 @@ if ControlFlag == 4 % 3-D ALOS
     view(-25, 30);  % view(AZ,EL)
 end
 
+% Wave loads at CO and incident surface elevation.
+if ~isempty(waveModel)
+    waveNames = {'First-order wave excitation at CO', ...
+        'Second-order mean drift at CO'};
+    loadNames = {'Surge (N)', 'Sway (N)', 'Heave (N)', ...
+                 'Roll (N m)', 'Pitch (N m)', 'Yaw (N m)'};
+    for order = 1:2
+        figure(8+order);
+        set(gcf, 'Name', waveNames{order}, 'NumberTitle', 'off');
+        for dof = 1:6
+            subplot(3, 2, dof);
+            plot(t, waveData(:, 6*(order-1)+dof), 'LineWidth', 1.5);
+            ylabel(loadNames{dof});
+            xlabel('Time (s)');
+            grid on;
+        end
+    end
+    figure(11);
+    plot(t, waveData(:,13), 'LineWidth', 1.5);
+    title(sprintf('Incident wave elevation, H_s = %.2f m, T_p = %.2f s', ...
+        environment.Hs, 2*pi/environment.w0));
+    xlabel('Time (s)');
+    ylabel('Elevation (m)');
+    grid on;
+end
+
 % Display the vehicle data and an image of the vehicle
 vehicleData = {...
     'Length', '1.6 m',...
@@ -620,117 +694,76 @@ end % SIMremus100
 % ==============================================================================
 % FUNCTIONS
 % ==============================================================================
-function [ControlFlag, KinematicsFlag] = controlMethod()
+function [ControlFlag, KinematicsFlag, environment, current] = controlMethod()
+[ControlFlag, KinematicsFlag, environment, current] = deal([]);
+[Vc, betaVcDeg, vD_c, currentModelIndex] = deal([]);
+f = figure('Position', [300 90 900 615], 'Name', 'REMUS 100 Simulation Parameters', ...
+    'MenuBar', 'none', 'NumberTitle', 'off', 'Resize', 'off', ...
+    'WindowStyle', 'modal', 'CloseRequestFcn', @onCancel);
 
-f = figure('Position', [400, 400, 900, 500], ...
-    'Name', 'Control Method and Kinematic Representation', ...
-    'MenuBar', 'none', ...
-    'NumberTitle', 'off', ...
-    'WindowStyle', 'modal');
+controlGroup = uibuttongroup('Parent', f, 'Units', 'pixels', ...
+    'Position', [15 433 870 167], 'Title', 'Control Methods', ...
+    'FontSize', 14, 'FontWeight', 'bold');
+methods = {'Gradient-based depth and pole-placement PID heading control', ...
+    'Gradient-based depth and integral sliding-mode heading control', ...
+    '2.5-D ALOS with gradient-based depth and integral SMC heading control', ...
+    '3-D ALOS with pitch PID and integral SMC heading control'};
+controlRadio = cell(size(methods));
+for k = 1:numel(methods)
+    controlRadio{k} = uicontrol(controlGroup, 'Style', 'radiobutton', ...
+        'String', methods{k}, 'FontSize', 13, 'Tag', num2str(k), ...
+        'Position', [15 112-(k-1)*33 830 29]);
+end
+set(controlGroup, 'SelectedObject', controlRadio{4}); % Default to 3-D ALOS
 
-% ------------------------------------------------------------------------------
-% Control methods
-% ------------------------------------------------------------------------------
-bg1 = uibuttongroup('Parent', f, ...
-    'Position', [0.02 0.55 1.0 0.4], ...
-    'Title', 'Control Methods', ...
-    'FontSize', 14, ...
-    'FontWeight', 'bold');
+kinematicsGroup = uibuttongroup('Parent', f, 'Units', 'pixels', ...
+    'Position', [15 354 870 66], 'Title', 'Kinematics Representation', ...
+    'FontSize', 14, 'FontWeight', 'bold');
+uicontrol(kinematicsGroup, 'Style', 'radiobutton', 'String', 'Euler angles', ...
+    'FontSize', 13, 'Tag', '1', 'Position', [15 10 245 28]);
+quatRadio = uicontrol(kinematicsGroup, 'Style', 'radiobutton', ...
+    'String', 'Unit quaternions', 'FontSize', 13, 'Tag', '2', ...
+    'Position', [295 10 250 28]);
+set(kinematicsGroup, 'SelectedObject', quatRadio);
 
-radio1 = uicontrol(bg1, ...
-    'Style', 'radiobutton', ...
-    'FontSize', 13, ...
-    'String', 'Gradient-based depth control and PID pole-placement for heading control', ...
-    'Position', [10 125 800 30], ...
-    'Tag', '1', ...
-    'Value', 1);  % default
+% Default sea state agrees with the FossenMarineCraftModel REMUS example.
+wavePanel = uipanel('Parent', f, 'Units', 'pixels', ...
+    'Position', [15 227 870 114], 'Title', 'Directional JONSWAP Wave Spectrum', ...
+    'FontSize', 14, 'FontWeight', 'bold');
+editHs = remusNumberField(wavePanel, ...
+    'Significant wave height Hs (m, 0 for calm)', 20, 57, '1.0');
+editW0 = remusNumberField(wavePanel, 'Peak frequency (rad/s)', 300, 57, '1.5');
+editBetaWave = remusNumberField(wavePanel, ...
+    'Wave direction, towards (deg NED)', 580, 57, '140');
 
-radio2 = uicontrol(bg1, ...
-    'Style', 'radiobutton', ...
-    'FontSize', 13, ...
-    'String', 'Gradient-based depth control and integral sliding-mode control (SMC) for heading control', ...
-    'Position', [10 90 800 30], ...
-    'Tag', '2');
+currentPanel = uipanel('Parent', f, 'Units', 'pixels', ...
+    'Position', [15 74 870 140], 'Title', 'Ocean Currents', ...
+    'FontSize', 14, 'FontWeight', 'bold');
+editVc = remusNumberField(currentPanel, 'Horizontal speed (m/s)', 20, 88, '0.5');
+editBetaVc = remusNumberField(currentPanel, ...
+    'Current direction, towards (deg NED)', 300, 88, '30');
+editVD = remusNumberField(currentPanel, ...
+    'Vertical speed (m/s, positive down)', 580, 88, '0.1');
+uicontrol(currentPanel, 'Style', 'text', 'String', 'Current model', ...
+    'HorizontalAlignment', 'left', 'FontSize', 12, 'Position', [20 14 100 24]);
+currentModels = {'stochastic', 'constant'};
+currentLabels = {'Stochastic', 'Steady'};
+currentModel = uicontrol(currentPanel, 'Style', 'popupmenu', ...
+    'String', currentLabels, ...
+    'FontSize', 13, 'Value', 1, 'Position', [127 13 160 27]);
 
-radio3 = uicontrol(bg1, ...
-    'Style', 'radiobutton', ...
-    'FontSize', 13, ...
-    'String', 'Gradient-based depth control, SMC heading control, and ALOS guidance law for 2.5-D path following', ...
-    'Position', [10 55 850 30], ...
-    'Tag', '3');
-
-radio4 = uicontrol(bg1, ...
-    'Style', 'radiobutton', ...
-    'FontSize', 13, ...
-    'String', 'Successive-loop depth control, SMC heading control, and ALOS guidance law for 3-D path following', ...
-    'Position', [10 20 800 30], ...
-    'Tag', '4');
-
-% ------------------------------------------------------------------------------
-% Kinematics
-% ------------------------------------------------------------------------------
-bg2 = uibuttongroup('Parent', f, ...
-    'Position', [0.02 0.3 0.96 0.25], ...
-    'Title', 'Kinematics Representation', ...
-    'FontSize', 14, ...
-    'FontWeight', 'bold');
-
-radio5 = uicontrol(bg2, ...
-    'Style', 'radiobutton', ...
-    'FontSize', 13, ...
-    'String', 'Euler angles', ...
-    'Position', [10 50 500 30], ...
-    'Tag', '1', ...
-    'Value', 0);
-
-radio6 = uicontrol(bg2, ...
-    'Style', 'radiobutton', ...
-    'FontSize', 13, ...
-    'String', 'Unit quaternions', ...
-    'Position', [10 15 500 30], ...
-    'Tag', '2', ...
-    'Value', 1);  % default: quaternions
-
-% ------------------------------------------------------------------------------
-% OK button
-% ------------------------------------------------------------------------------
-uicontrol('Style', 'pushbutton', ...
-    'String', 'OK', ...
-    'FontSize', 13, ...
-    'Position', [20 50 100 40], ...
-    'Callback', @(src, evt) uiresume(f));
-
-uiwait(f); % Wait until OK is pressed
-
-% ------------------------------------------------------------------------------
-% Read control method
-% ------------------------------------------------------------------------------
-if get(radio1, 'Value') == 1
-    ControlFlag = str2double(get(radio1, 'Tag'));
-elseif get(radio2, 'Value') == 1
-    ControlFlag = str2double(get(radio2, 'Tag'));
-elseif get(radio3, 'Value') == 1
-    ControlFlag = str2double(get(radio3, 'Tag'));
-else
-    ControlFlag = str2double(get(radio4, 'Tag'));
+uicontrol(f, 'Style', 'pushbutton', 'String', 'Start simulation', ...
+    'FontSize', 13, 'Position', [15 16 170 40], 'Callback', @onStart);
+uicontrol(f, 'Style', 'pushbutton', 'String', 'Cancel', ...
+    'FontSize', 13, 'Position', [200 16 110 40], 'Callback', @onCancel);
+uiwait(f);
+if ishandle(f)
+    delete(f);
+end
+if isempty(ControlFlag)
+    return
 end
 
-% ------------------------------------------------------------------------------
-% Read kinematics option 
-% ------------------------------------------------------------------------------
-if get(radio5, 'Value') == 1
-    % Euler angles
-    KinematicsFlag = str2double(get(radio5, 'Tag'));
-else
-    % Unit quaternions
-    KinematicsFlag = str2double(get(radio6, 'Tag'));
-end
-
-close(f);  % Close the figure
-
-% ------------------------------------------------------------------------------
-% Summary text
-% ------------------------------------------------------------------------------
 disp('-----------------------------------------------------------------------');
 disp('MSS toolbox: Remus 100 AUV');
 
@@ -760,14 +793,74 @@ switch ControlFlag
     case 4
         % Method 4: 3-D ALOS with spherical representation
         disp('Heading autopilot:   Integral sliding-mode control (SMC)');
-        disp('Depth autopilot:     Successive-loop closure (PI-controller)');
+        disp('Pitch autopilot:     PID pole-placement control');
         disp('Path-following:      ALOS guidance law for 3-D path following');
 
     otherwise
         disp('Unknown ControlFlag setting');
 end
 
-disp('------------------------------------------------------------------------');
-disp('Simulating...');
 
+if environment.Hs > 0
+    fprintf(['Sea state: Hs = %.2f m, peak frequency = %.2f rad/s, ' ...
+        'direction = %.1f deg (towards)\n'], ...
+        environment.Hs, environment.w0, rad2deg(environment.beta_wave));
+else
+    disp('Sea state: calm water');
+end
+fprintf(['Ocean current: %s, horizontal speed %.2f m/s, ' ...
+    'direction %.1f deg, vertical speed %.2f m/s (positive down)\n'], ...
+    currentLabels{currentModelIndex}, Vc, betaVcDeg, vD_c);
+disp('------------------------------------------------------------------------');
+
+    function onStart(~, ~)
+        Hs = str2double(get(editHs, 'String'));
+        w0 = str2double(get(editW0, 'String'));
+        betaWaveDeg = str2double(get(editBetaWave, 'String'));
+        Vc = str2double(get(editVc, 'String'));
+        betaVcDeg = str2double(get(editBetaVc, 'String'));
+        vD_c = str2double(get(editVD, 'String'));
+        try
+            validateattributes(Hs, {'numeric'}, ...
+                {'scalar','real','finite','nonnegative'}, '', 'Hs');
+            validateattributes(w0, {'numeric'}, ...
+                {'scalar','real','finite','positive'}, '', 'Peak frequency');
+            validateattributes(betaWaveDeg, {'numeric'}, ...
+                {'scalar','real','finite'}, '', 'Wave direction');
+            validateattributes(Vc, {'numeric'}, ...
+                {'scalar','real','finite','nonnegative'}, '', 'Horizontal current speed');
+            validateattributes(betaVcDeg, {'numeric'}, ...
+                {'scalar','real','finite'}, '', 'Current direction');
+            validateattributes(vD_c, {'numeric'}, ...
+                {'scalar','real','finite'}, '', 'Vertical current speed');
+        catch problem
+            errordlg(problem.message, 'Check simulation settings');
+            return
+        end
+        ControlFlag = str2double(get(get(controlGroup, 'SelectedObject'), 'Tag'));
+        KinematicsFlag = str2double(get(get(kinematicsGroup, 'SelectedObject'), 'Tag'));
+        environment = struct('Hs', Hs, 'w0', w0, 'beta_wave', deg2rad(betaWaveDeg));
+        currentModelIndex = get(currentModel, 'Value');
+        current = struct('Vc', hypot(Vc,vD_c), 'betaVc', deg2rad(betaVcDeg), ...
+            'gammaVc', atan2(vD_c,Vc), 'model', currentModels{currentModelIndex});
+        uiresume(f);
+    end
+
+    function onCancel(~, ~)
+        ControlFlag = [];
+        uiresume(f);
+    end
+end
+
+function field = remusNumberField(parent, label, x, y, value)
+uicontrol(parent, 'Style', 'text', 'String', label, ...
+    'HorizontalAlignment', 'left', 'FontSize', 12, 'Position', [x y 267 23]);
+field = uicontrol(parent, 'Style', 'edit', 'String', value, ...
+    'FontSize', 13, 'Position', [x y-32 200 27]);
+end
+
+function xdot = remus100WithWaves(x, ui, Vc, betaVc, vD_c, tau_wave)
+% Apply the external load at CO through the analytical REMUS mass matrix.
+[xdot, ~, M] = remus100(x, ui, Vc, betaVc, vD_c);
+xdot(1:6) = xdot(1:6) + M \ tau_wave;
 end

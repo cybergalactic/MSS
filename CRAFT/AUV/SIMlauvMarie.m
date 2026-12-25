@@ -361,10 +361,8 @@ beta = atan2(v-vc, hypot(u-uc, w-wc_body)); % Classical SSA
 
 %% Generalized velocity
 figure(1);
-if ~isoctave
-    set(gcf, 'Units', 'normalized', ...
-        'OuterPosition', [0.01 0.06 0.31 0.88]);
-end
+set(gcf, 'Units', 'normalized', ...
+    'OuterPosition', [0.01 0.06 0.31 0.88]);
 subplot(611),plot(t,nu(:,1))
 xlabel('Time (s)'),title('Surge velocity (m/s)'),grid
 subplot(612),plot(t,nu(:,2))
@@ -383,10 +381,8 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 
 %% Heave position and Euler angles
 figure(2);
-if ~isoctave
-    set(gcf, 'Units', 'normalized', ...
-        'OuterPosition', [0.34 0.06 0.31 0.88]);
-end
+set(gcf, 'Units', 'normalized', ...
+    'OuterPosition', [0.34 0.06 0.31 0.88]);
 subplot(411)
 if ControlFlag == 2 % 3-D ALOS commands pitch directly
     plot(t,eta(:,3))
@@ -409,10 +405,8 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 
 %% Control forces and moments
 figure(3);
-if ~isoctave
-    set(gcf, 'Units', 'normalized', ...
-        'OuterPosition', [0.67 0.53 0.31 0.41]);
-end
+set(gcf, 'Units', 'normalized', ...
+    'OuterPosition', [0.67 0.53 0.31 0.41]);
 subplot(311),plot(t,tau(:,1))
 xlabel('Time (s)'),title('Surge force (N)'),grid
 subplot(312),plot(t,tau(:,5))
@@ -424,10 +418,8 @@ set(findall(gcf,'type','text'),'FontSize',12)
 
 %% Ocean currents and speed
 figure(4);
-if ~isoctave
-    set(gcf, 'Units', 'normalized', ...
-        'OuterPosition', [0.67 0.06 0.31 0.41]);
-end
+set(gcf, 'Units', 'normalized', ...
+    'OuterPosition', [0.67 0.06 0.31 0.41]);
 subplot(311),plot(t,hypot(nu(:,1),nu(:,2)),t,hypot(uc,vc))
 xlabel('Time (s)'),grid
 legend('Vehicle BODY horizontal speed (m/s)','Current BODY horizontal speed (m/s)',...
@@ -446,10 +438,8 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 %% Crab angles, SSA and AOA
 if ControlFlag == 2
     figure(5);
-    if ~isoctave
-        set(gcf, 'Units', 'normalized', ...
-            'OuterPosition', [0.01 0.06 0.31 0.88]);
-    end
+    set(gcf, 'Units', 'normalized', ...
+        'OuterPosition', [0.01 0.06 0.31 0.88]);
     subplot(311)
     plot(t,rad2deg(alpha),'g',t,rad2deg(alpha_c),'b',...
         t,rad2deg(alpha_c_hat),'r')
@@ -477,10 +467,8 @@ end
 %% 2-D position plots with waypoints
 if ControlFlag == 2
     figure(6);
-    if ~isoctave
-        set(gcf, 'Units', 'normalized', ...
-            'OuterPosition', [0.33 0.23 0.34 0.50]);
-    end
+    set(gcf, 'Units', 'normalized', ...
+        'OuterPosition', [0.33 0.23 0.34 0.50]);
     subplot(211);
     plot(eta(:,2), eta(:,1));
     hold on;
@@ -512,10 +500,8 @@ end
 %% 3-D position plot with waypoints
 if ControlFlag == 2
     figure(7);
-    if ~isoctave
-        set(gcf, 'Units', 'normalized', ...
-            'OuterPosition', [0.33 0.23 0.34 0.50]);
-    end
+    set(gcf, 'Units', 'normalized', ...
+        'OuterPosition', [0.33 0.23 0.34 0.50]);
     plot3(eta(:,2),eta(:,1),eta(:,3))
     hold on;
     plot3(wpt.pos.y, wpt.pos.x, wpt.pos.z, 'ro', 'MarkerSize', 15);
@@ -532,10 +518,8 @@ end
 
 %% Depth-attenuated 6-DOF first-order wave forces
 figure(8); clf;
-if ~isoctave
-    set(gcf, 'Resize', 'on', 'Units', 'normalized', ...
-        'OuterPosition', [0.01 0.06 0.465 0.88]);
-end
+set(gcf, 'Resize', 'on', 'Units', 'normalized', ...
+    'OuterPosition', [0.01 0.06 0.465 0.88]);
 DOF_txt = {'Surge (N)', 'Sway (N)', 'Heave (N)', ...
     'Roll (N m)', 'Pitch (N m)', 'Yaw (N m)'};
 for DOF = 1:6
@@ -556,10 +540,8 @@ set(findall(gcf, 'type', 'legend'), 'FontSize', legendSize);
 
 %% 6-DOF second-order mean wave-drift loads
 figure(9); clf;
-if ~isoctave
-    set(gcf, 'Resize', 'on', 'Units', 'normalized', ...
-        'OuterPosition', [0.485 0.06 0.465 0.88]);
-end
+set(gcf, 'Resize', 'on', 'Units', 'normalized', ...
+    'OuterPosition', [0.485 0.06 0.465 0.88]);
 for DOF = 1:6
     subplot(6, 1, DOF);
     plot(t, tau_wave2(:,DOF), 'LineWidth', 1.5);

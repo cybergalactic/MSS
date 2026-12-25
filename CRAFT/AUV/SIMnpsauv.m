@@ -329,7 +329,7 @@ beta = atan2(v-vc, hypot(u-uc, w-wc_body)); % Classical SSA
 
 %% Generalized velocity
 figure(1);
-if ~isoctave; set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]); end
+set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]);
 subplot(611),plot(t,nu(:,1))
 xlabel('Time (s)'),title('Surge velocity (m/s)'),grid
 subplot(612),plot(t,nu(:,2))
@@ -348,7 +348,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 
 %% Heave position and Euler angles
 figure(2);
-if ~isoctave; set(gcf,'Position',[scrSz(3)/3, 1, scrSz(3)/3, scrSz(4)]); end
+set(gcf,'Position',[scrSz(3)/3, 1, scrSz(3)/3, scrSz(4)]);
 subplot(411)
 if ControlFlag == 2 % 3-D ALOS commands pitch directly
     plot(t,eta(:,3))
@@ -371,7 +371,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 
 %% Control signals
 figure(3);
-if ~isoctave; set(gcf,'Position',[2*scrSz(3)/3,scrSz(4)/2,scrSz(3)/3,scrSz(4)]);end
+set(gcf,'Position',[2*scrSz(3)/3,scrSz(4)/2,scrSz(3)/3,scrSz(4)]);
 subplot(511),plot(t,rad2deg(u_actual(:,1)),t,rad2deg(u_com(:,1)))
 xlabel('Time (s)'),title('Rudder \delta_r (deg)'),grid
 subplot(512),plot(t,rad2deg(u_actual(:,2)),t,rad2deg(u_com(:,2)))
@@ -387,7 +387,7 @@ set(findall(gcf,'type','text'),'FontSize',14)
 
 %% Ocean currents and speed
 figure(4);
-if ~isoctave; set(gcf,'Position',[2*scrSz(3)/3,1,scrSz(3)/4,scrSz(4)/2]);end
+set(gcf,'Position',[2*scrSz(3)/3,1,scrSz(3)/4,scrSz(4)/2]);
 subplot(311),plot(t,hypot(nu(:,1),nu(:,2)),t,hypot(uc,vc))
 xlabel('Time (s)'),grid
 legend('Vehicle BODY horizontal speed (m/s)','Current BODY horizontal speed (m/s)',...
@@ -406,7 +406,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 %% Crab angles, SSA and AOA
 if ControlFlag == 2
     figure(5);
-    if ~isoctave; set(gcf,'Position',[100,scrSz(4)/2,scrSz(3)/3,scrSz(4)]); end
+    set(gcf,'Position',[100,scrSz(4)/2,scrSz(3)/3,scrSz(4)]);
     subplot(311)
     plot(t,rad2deg(alpha),'g',t,rad2deg(alpha_c),'b',...
         t,rad2deg(alpha_c_hat),'r')
@@ -434,7 +434,7 @@ end
 %% 2-D position plots with waypoints
 if ControlFlag == 2
     figure(6);
-    if ~isoctave;set(gcf,'Position',[300,200,scrSz(3)/3,scrSz(4)/2]);end
+    set(gcf,'Position',[300,200,scrSz(3)/3,scrSz(4)/2]);
     subplot(211);
     plot(eta(:,2), eta(:,1));
     hold on;

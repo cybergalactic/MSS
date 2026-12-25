@@ -124,7 +124,7 @@ n     = simdata(:,7:12);
 n_c   = simdata(:,13:18);
 
 figure(1); 
-if ~isoctave; set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]); end
+set(gcf,'Position',[1, 1, scrSz(3)/3, scrSz(4)]);
 plot(y,x)
 title('North-East plot (m)')
 xlabel('E'); ylabel('N'); grid
@@ -134,7 +134,7 @@ set(findall(gcf,'type','text'),'FontSize',14)
 set(findall(gcf,'type','legend'),'FontSize',14)
 
 figure(2)
-if ~isoctave; set(gcf,'Position',[scrSz(3)/3, 1, scrSz(3)/4, scrSz(4)/2]); end
+set(gcf,'Position',[scrSz(3)/3, 1, scrSz(3)/4, scrSz(4)/2]);
 subplot(211)
 plot(t,r)
 xlabel('time (s)')
@@ -148,7 +148,7 @@ set(findall(gcf,'type','text'),'FontSize',14)
 set(findall(gcf,'type','legend'),'FontSize',14)
 
 figure(3)
-if ~isoctave; set(gcf,'Position',[scrSz(3)/2, 1, scrSz(3)/2, scrSz(4)/2]); end
+set(gcf,'Position',[scrSz(3)/2, 1, scrSz(3)/2, scrSz(4)/2]);
 subplot(321)
 plot(t,n_c(:,1),'r',t,n(:,1),'b',[0 t(end)],...
     [n_max(1) n_max(1)],'k',[0 t(end)],-[n_max(1) n_max(1)],'k')

@@ -343,9 +343,7 @@ y_m = positionData(:,2:4);
 figure(1);
 clf
 
-if ~isoctave
-    set(gcf, 'Position', [1, 1, 0.4 * scrSz(3), scrSz(4)]);
-end
+set(gcf, 'Position', [1, 1, 0.4 * scrSz(3), scrSz(4)]);
 
 % ------------------------------------------------------------------------------
 % Position
@@ -438,10 +436,8 @@ set(findall(gcf, 'Type', 'legend'), 'FontSize', legendSize)
 figure(2);
 clf
 
-if ~isoctave
-    set(gcf, 'Position', ...
-        [0.4 * scrSz(3), 1, 0.4 * scrSz(3), scrSz(4)]);
-end
+set(gcf, 'Position', ...
+    [0.4 * scrSz(3), 1, 0.4 * scrSz(3), scrSz(4)]);
 
 switch attitudeMethod
     case 'compass'

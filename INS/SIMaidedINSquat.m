@@ -238,7 +238,7 @@ y_m = posdata(:,2:4);
 
 % Figure 1
 figure(1); 
-if ~isoctave; set(gcf,'Position',[1,1,0.4*scrSz(3),scrSz(4)]); end
+set(gcf,'Position',[1,1,0.4*scrSz(3),scrSz(4)]);
 
 subplot(311)
 hTrue = plot(t_m, y_m, 'xr');
@@ -294,7 +294,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
 
 % Figure 2
 figure(2); 
-if ~isoctave;set(gcf,'Position',[0.4*scrSz(3),1,0.4*scrSz(3),scrSz(4)]); end
+set(gcf,'Position',[0.4*scrSz(3),1,0.4*scrSz(3),scrSz(4)]);
 
 subplot(211)
 hTrue = plot(t,rad2deg(x(:,10:12)),'r');

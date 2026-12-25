@@ -325,7 +325,7 @@ set(1,'Visible', 'on');  % Show figure
 
 % Plot velocities
 figure(2);
-if ~isoctave; set(gcf, 'Position', [1, 1, 0.3*scrSz(3), scrSz(4)]); end
+set(gcf, 'Position', [1, 1, 0.3*scrSz(3), scrSz(4)]);
 subplot(611),plot(t,nu(:,1));
 xlabel('Time (s)'),title('Surge velocity (m/s)'),grid on;
 subplot(612),plot(t,nu(:,2));
@@ -345,9 +345,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize);
 
 % Plot speed, heave position and Euler angles
 figure(3);
-if ~isoctave
-    set(gcf, 'Position', [0.3*scrSz(3), 1, 0.3*scrSz(3), scrSz(4)]);
-end
+set(gcf, 'Position', [0.3*scrSz(3), 1, 0.3*scrSz(3), scrSz(4)]);
 subplot(511),plot(t, sqrt(nu(:,1).^2+nu(:,2).^2));
 title('Speed (m/s)'),grid on;
 subplot(512),plot(t,eta(:,3),'linewidth',2);
