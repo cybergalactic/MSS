@@ -1,5 +1,4 @@
 function [M,D,G,MRB,MA,r_bG,r_bB,T_z,T_phi,T_theta,r_bW] = rig(reference)
-%
 % [M,D,G,MRB,MA,r_bG,r_bB,T_z,T_phi,T_theta,r_bW] = rig
 % Computes the 6-DOF parameters for the semisubmersible in data_rig.m.
 % rig returns matrices at the original geometry origin, plots the model
@@ -19,7 +18,7 @@ end
 
 data_rig
 
-T_draft = abs(draft);         % draft
+T_draft = abs(draft);         % Draft
 
 N_l = DATCONF.N_l;
 
@@ -27,34 +26,33 @@ rho = DATCONF.rho;
 g   = DATCONF.g;
 m   = DATCONF.m;
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Data for pontoons
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % main diemensions
-H_p  = DATCONF.H_p;            % pontoon height
-B_p  = DATCONF.B_p;            % pontoon width
-L_p  = DATCONF.L_p;            % pontoon length
-CB_p = DATCONF.CB_p;           % pontoon block coefficient
+H_p  = DATCONF.H_p;            % Pontoon height
+B_p  = DATCONF.B_p;            % Pontoon width
+L_p  = DATCONF.L_p;            % Pontoon length
+CB_p = DATCONF.CB_p;           % Pontoon block coefficient
 
 % Volume centers in COO
 R_p(1,1:3) = [DATCONF.R_p(1,1) DATCONF.R_p(1,2) -H_p/2 ];
 R_p(2,1:3) = [DATCONF.R_p(2,1) DATCONF.R_p(2,2) -H_p/2 ];
 
-% Deplasement of pontoons
+% Displacement of pontoons
 nabla_p = 2*CB_p*(L_p*B_p*H_p);
 m_p = rho*nabla_p;
 
 % Added mass in surge
-
-alpha_p = 0.10;   % ratio: added mass/mass in surge
+alpha_p = 0.10;   % Ratio: added mass/mass in surge
 
 % Strip theory 
 % 2-D box shaped data pp. 56-57, Trinatafyllou & Amzallag, MITSG 85-30TN
-ratio1   = [0 0.5  1.0  2.0  3.0  4.0  5.0 ];            % data Figure 2.2
+ratio1   = [0 0.5  1.0  2.0  3.0  4.0  5.0 ];              % Data Figure 2.2
 Cm_tab   = [1 1.32 1.51 1.69 1.82 1.91 2.00];
 
-ratio2   = [0 0.125 0.25 0.375 0.50 0.625 0.75 0.875 1.00 ]; % data Figure 2.3
+ratio2   = [0 0.125 0.25 0.375 0.50 0.625 0.75 0.875 1.00 ]; % Data Figure 2.3
 Cr_tab   = [1.0 1.20  1.20 1.20  1.20 1.20  1.26 1.47  1.86 ];
 
 % Sway: Cm(Bp/Hp) 
@@ -93,7 +91,7 @@ if ~useCG
 end
 
 % Reduction of added mass in heave due to legs on the top of the pontoons: A33_cyl = 0
-k33     = 0.7;    
+k33 = 0.7;    
 
 % Added mass with respect to pontoon volume centers
 A11 = alpha_p*m_p;
@@ -112,30 +110,28 @@ A_p2 = Hmtrx(R_p(2,:))'*A*Hmtrx(R_p(2,:));
 A_p = A_p1 + A_p2;
 
 %% Data for legs
-
 % Volume centers
 for i=1:N_l
    R_l(i,:) = [DATCONF.R_l(i,1) DATCONF.R_l(i,2) -T_draft/2 ];   
 end
 
 % Main dimensions
-
-H_l = T_draft-H_p;                   % heigh of submerged part of legs
-CB_l = DATCONF.CB_l;                 % leg block coefficient
+H_l = T_draft-H_p;                   % Heigh of submerged part of legs
+CB_l = DATCONF.CB_l;                 % Leg block coefficient
 
 for i=1:N_l
-   B_l(i) = DATCONF.B_l(i);          % width  of leg 
-   L_l(i) = DATCONF.L_l(i);          % length of leg 
+   B_l(i) = DATCONF.B_l(i);          % Width  of leg 
+   L_l(i) = DATCONF.L_l(i);          % Length of leg 
    
-   if DATCONF.legs == 'box'
-      nabla_li(i) = CB_l*B_l(i)*H_l*L_l(i);  % box deplasements
+   if strcmp(DATCONF.legs, 'box')
+      nabla_li(i) = CB_l*B_l(i)*H_l*L_l(i);  % Box displacements
    else % cylinder
       diameter(i) = B_l(i);
-      nabla_li(i)  = H_l*pi*(diameter(i)/2)^2;  % cylinder deplasements 
+      nabla_li(i)  = H_l*pi*(diameter(i)/2)^2;  % Cylinder displacements 
    end
 end
 
-% Volume centers in COO
+% Volume centers in CO
 for i=1:N_l
    R_l(i,:) = [DATCONF.R_l(i,1) DATCONF.R_l(i,2) -(H_p+H_l/2) ];
 end
@@ -144,7 +140,7 @@ end
 A_l = zeros(6,6);
 
 for i=1:N_l
-   if DATCONF.legs == 'box'
+   if strcmp(DATCONF.legs, 'box')
       % Sway: Cm(Bp/Lp) 
       Cm22   = interp1( ratio1, Cm_tab, B_l(i)/L_l(i) );
       A22_2D = Cm22*rho*pi*(L_l(i)/2)^2;
@@ -160,7 +156,7 @@ for i=1:N_l
       A55 = A22_2D*(2/3)*(H_l/2)^3;
       A66 = 0;
    else 
-      % Smooth cylinder Morrisons equation
+      % Smooth cylinder Morrison's equation
       Cm = 2.0;                 
 
       A11 = Cm*rho*(diameter(i)/2)^2;
@@ -179,15 +175,14 @@ for i=1:N_l
    
 end
 
-% Total deplacement
+% Total displacement
 nabla_l = sum(nabla_li);
    
 
 %% Data for bracings
-
-D_b = DATCONF.D_b;      % average bracing diameter
-L_b = DATCONF.L_b;      % total length of bracing
-R_b = DATCONF.R_b;      % bracing volume center coordinates
+D_b = DATCONF.D_b;      % Average bracing diameter
+L_b = DATCONF.L_b;      % Total length of bracing
+R_b = DATCONF.R_b;      % Bracing volume center coordinates
 
 nabla_b = L_b*pi*(D_b/2)^2;
 m_b =rho*nabla_b;
@@ -198,15 +193,14 @@ A33 = 0.1*m_b;
 
 A_b = diag([A11 A22 A33 0 0 0]);
 
-% transform added mass from volume center to COO
+% Transform added mass from volume center to CO
 A_b = Hmtrx(R_b)'*A_b*Hmtrx(R_b);
 
 %% Check equilibrium
-
 % Rigid-body mass/deplasement
-nabla  = nabla_p + nabla_l + nabla_b;  % total deplasement
+nabla  = nabla_p + nabla_l + nabla_b;      % Total displacement
 if ~useCG
-    m_disp = rho*nabla;                    % mass of displaced water
+    m_disp = rho*nabla;                    % Mass of displaced water
 
     fprintf('\n \n \n\n')
     fprintf('%s %4.1f %s\n','Draft (COO) =',-T_draft,'m')
@@ -230,26 +224,26 @@ if ~useCG
 end
 
 %% Rigid Body Data
-Ix    = m*DATCONF.r_x^2;                 % moments of inertia
+Ix    = m*DATCONF.r_x^2;       % Moments of inertia
 Iy    = m*DATCONF.r_y^2;                 
 Iz    = m*DATCONF.r_z^2;                 
 
 % water plane area
 
-if DATCONF.legs == 'box'
-   Ao = CB_l*(B_l.*L_l);       % areas of box shaped legs
+if strcmp(DATCONF.legs, 'box')
+   Ao = CB_l*(B_l.*L_l);       % Areas of box shaped legs
 else
-   Ao = pi*(0.5*B_l).^2;       % areas of cylinder shaped legs
+   Ao = pi*(0.5*B_l).^2;       % Areas of cylinder shaped legs
 end
 
-Awp = sum(Ao);                % water plane area
+Awp = sum(Ao);                 % Water plane area
 
 % Moment of areas
 for i=1:N_l
-   if DATCONF.legs == 'box'
+   if strcmp(DATCONF.legs, 'box')
       I_Li(i) = Ao(i)*( R_l(i,1)^2 + (1/12)*L_l(i)*B_l(i)^3 );    
       I_Ti(i) = Ao(i)*( R_l(i,2)^2 + (1/12)*B_l(i)*L_l(i)^3 );    
-   else % cylinders
+   else % Cylinders
       I_Li(i) = Ao(i)*( R_l(i,1)^2 + (1/4)*Ao(i)/pi ); 
       I_Ti(i) = Ao(i)*( R_l(i,2)^2 + (1/4)*Ao(i)/pi );          
    end
@@ -258,7 +252,7 @@ end
 I_L = sum(I_Li);
 I_T = sum(I_Ti);
 
-% Center of buoynacy and WP area center in COO
+% Center of buoyancy and WP area center in CO
 sum_l = zeros(1,3);
 sum_wp = zeros(1,3);
 for i=1:N_l
@@ -268,10 +262,10 @@ end
 sum_p = 0.5*nabla_p*(R_p(1,:)+R_p(2,:));
 
 r_bB = (sum_p + sum_l + nabla_b*R_b)/nabla;   % CB from the geometry origin
-rWP = sum_wp/Awp;                            % water plane area center
+rWP = sum_wp/Awp;                             % Water plane area center
 r_bW = [0; 0; -T_draft];                      % Midships on the design waterline
 
-% Metacentic heights
+% Metacentric heights
 r_bG = DATCONF.R_CG';
 
 BG = r_bB(3)-r_bG(3);
@@ -286,7 +280,6 @@ if ~useCG
 end
 
 % Stiffness matrix
-
 G33 = rho*g*Awp;
 G44 = rho*g*nabla*GM_T;
 G55 = rho*g*nabla*GM_L;
@@ -294,10 +287,10 @@ G55 = rho*g*nabla*GM_L;
 % G-matrix with respect to water plane area
 G_WP = diag([0 0 G33 G44 G55 0]);
 
-% Transform G_Wp to COO
+% Transform G_Wp to CO
 G = Hmtrx(rWP)'*G_WP*Hmtrx(rWP);
 
-% Transform G_COO to CG
+% Transform G_CO to CG
 H = Hmtrx(r_bG);
 Hinv = Hmtrx(-r_bG);
 G_CG = Hinv' * G * Hinv;
@@ -306,7 +299,7 @@ G_CG = Hinv' * G * Hinv;
 %% Computation of M_COS
 MA = A_p + A_l + A_b;
 
-% Transform from COO to CG
+% Transform from CO to CG
 MA_CG = Hinv' * MA * Hinv;
 
 % Rigid-body mass
@@ -315,7 +308,7 @@ MRB_CG = [ m*eye(3)     zeros(3,3)
 
 MRB = H' * MRB_CG * H;
 
-% Inertia matrix in COO, COS and CG
+% Inertia matrix in CO, COS and CG
 M = MA + MRB;
 M_CG = MA_CG + MRB_CG;
 
@@ -340,7 +333,7 @@ D_CG55 = v_theta*sqrt(M_CG(5,5)*G_CG(5,5));
 
 D_CG = diag([D_CG11 D_CG22 D_CG33 D_CG44 D_CG55 D_CG66]);
 
-% Transform D_CG to COO
+% Transform D_CG to CO
 D = H' * D_CG * H;
 
 if useCG
@@ -358,7 +351,7 @@ else
     figure(2),figure(gcf)
     subplot(111)
     plot(eig_syst(4:12),'r^'),title('6 DOF eigenvalues'),grid
-    save rig MA MRB D G
+    save('rig.mat', 'MA', 'MRB', 'D', 'G', '-v7');
 end
 
 T_z     = 2*pi/sqrt( (G(3,3)/M(3,3))*(1-(v_z/2)^2)     );
