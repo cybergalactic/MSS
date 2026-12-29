@@ -1,6 +1,6 @@
 function  Hs = vw2hs(Vw)
-% This function converts the average wind speed Vw to significan wave 
-% heihgt Hs accodding to: Hs =  0.21 Vw^2 / g 
+% This function converts the average wind speed Vw to significant wave 
+% height Hs according to: Hs =  0.21 Vw^2 / g 
 %
 % Inputs:  
 %   Vw : Wind speed (m/s)

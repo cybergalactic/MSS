@@ -26,7 +26,7 @@ function zi = mss_interp2(varargin)
 %   For faster interpolation when X and Y are equally spaced and monotonic,
 %   use the syntax ZI = INTERP2(...,*METHOD).
 %
-%   ZI = INTERP2(...,METHOD,EXTRAPVAL) specificies a method and a scalar 
+%   ZI = INTERP2(...,METHOD,EXTRAPVAL) specifies a method and a scalar 
 %   value for ZI outside of the domain created by X and Y.  Thus, ZI will
 %   equal EXTRAPVAL for any value of YI or XI which is not spanned by Y 
 %   or X respectively. A method must be specified for EXTRAPVAL to be used,
@@ -337,12 +337,12 @@ if length(tout)>0, t(tout) = ones(size(tout)); end
 % Matrix element indexing
 ndx = floor(t)+floor(s-1)*nrows;
 
-% Compute intepolation parameters, check for boundary value.
+% Compute interpolation parameters, check for boundary value.
 if isempty(s), d = s; else d = find(s==ncols); end
 s(:) = (s - floor(s));
 if length(d)>0, s(d) = s(d)+1; ndx(d) = ndx(d)-nrows; end
 
-% Compute intepolation parameters, check for boundary value.
+% Compute interpolation parameters, check for boundary value.
 if isempty(t), d = t; else d = find(t==nrows); end
 t(:) = (t - floor(t));
 if length(d)>0, t(d) = t(d)+1; ndx(d) = ndx(d)-1; end
@@ -435,12 +435,12 @@ if length(tout)>0, t(tout) = ones(size(tout)); end
 % Matrix element indexing
 ndx = floor(t)+floor(s-1)*(nrows+2);
 
-% Compute intepolation parameters, check for boundary value.
+% Compute interpolation parameters, check for boundary value.
 if isempty(s), d = s; else d = find(s==ncols); end
 s(:) = (s - floor(s));
 if length(d)>0, s(d) = s(d)+1; ndx(d) = ndx(d)-nrows-2; end
 
-% Compute intepolation parameters, check for boundary value.
+% Compute interpolation parameters, check for boundary value.
 if isempty(t), d = t; else d = find(t==nrows); end
 t(:) = (t - floor(t));
 if length(d)>0, t(d) = t(d)+1; ndx(d) = ndx(d)-1; end

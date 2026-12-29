@@ -3,12 +3,12 @@ function [xdot,U] = mariner(x,ui,U0)
 % time derivative of the state vector: x = [ u v r x y psi delta ]'  for
 % the Mariner-Class Cargo Vessel, length  160.93 m, where
 %
-%  u     : Pertubed surge velocity about Uo (m/s)
-%  v     : Pertubed sway velocity about zero (m/s)
-%  r     : Pertubed yaw velocity about zero (rad/s)
+%  u     : Perturbed surge velocity about Uo (m/s)
+%  v     : Perturbed sway velocity about zero (m/s)
+%  r     : Perturbed yaw velocity about zero (rad/s)
 %  x     : Position in x-direction (m)
 %  y     : Position in y-direction (m)
-%  psi   : Pertubed yaw angle about zero (rad)
+%  psi   : Perturbed yaw angle about zero (rad)
 %  delta : Actual rudder angle (rad)
 %
 % The inputs are:
@@ -24,12 +24,12 @@ function [xdot,U] = mariner(x,ui,U0)
 % Author:    Trygve Lauvdal
 % Date:      1994-05-12
 % Revisions: 
-%   2001-07-19 : Added input/ouput U0 and U, changed order of x-vector.
+%   2001-07-19 : Added input/output U0 and U, changed order of x-vector.
 %   2001-07-20 : Replaced inertia matrix with correct values.
 %   2003-07-11 : Max rudder is changed from 30 deg to 40 deg to satisfy 
 %                the IMO regulations for 35 deg rudder execute.
 %   2021-04-21 : Corrected several typos in the function description.
-%   2024-04-19 : Added compability to GNU Octave.
+%   2024-04-19 : Added compatibility to GNU Octave.
 
 % Check of input and state dimensions
 if (length(x)  ~= 7),error('x-vector must have dimension 7 !'); end

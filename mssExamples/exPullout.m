@@ -4,7 +4,7 @@
 % Date:     25th July 2001
 % Revisions: 
 
-delta_c = deg2rad(20);   % Rudder angle for manuver (rad)
+delta_c = deg2rad(20);   % Rudder angle for maneuver (rad)
 h = 0.1;                 % Sampling time (sec)
 
 disp('Pullout maneuver for the Mariner-class cargo vessel (stable ship)')

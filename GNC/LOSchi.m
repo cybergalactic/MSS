@@ -30,7 +30,7 @@ function [chi_ref, y_e] = LOSchi(x, y, Delta_h, R_switch, wpt)
 %   wpt.pos.x = [x1, x2,..,xn]': array of waypoints expressed in NED (m)
 %   wpt.pos.y = [y1, y2,..,yn]': array of waypoints expressed in NED (m)
 %
-% Feasibility citerion: 
+% Feasibility criterion: 
 %   The switching parameter R_switch > 0 must satisfy, R_switch < dist, 
 %   where dist is the distance between the two waypoints at k and k+1:
 %     dist = sqrt(   ( wpt.pos.x(k+1) - wpt.pos.x(k) )^2 
@@ -47,7 +47,7 @@ function [chi_ref, y_e] = LOSchi(x, y, Delta_h, R_switch, wpt)
 %
 % Author:    Thor I. Fossen
 % Date:      2021-06-21
-% Revisions: 2024-04-01 - Added compability to LOSobserver.m
+% Revisions: 2024-04-01 - Added compatibility to LOSobserver.m
 
 persistent k;      % active waypoint index (initialized by: clear LOSchi)
 persistent xk yk;  % active waypoint (xk, yk) corresponding to integer k

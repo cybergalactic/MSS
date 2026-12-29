@@ -1,7 +1,7 @@
 function [xdot,U,steering] = tanker(x,ui)
 % [xdot,U] = tanker(x,ui) returns the speed U in m/s (optionally) and the 
 % time derivative of the state vector: x = [ u v r x y psi delta n ]'  for
-% a the Esso 190,000-dwt tanker L = 304.8 m (Berlekom and Goddhard 1972, 
+% a the Esso 190,000-dwt tanker L = 304.8 m (Berlekom and Goddard 1972, 
 % Appendix A) where
 %
 %   u:     surge velocity, must be positive (m/s) - design speed u = 8.23 m/s
@@ -36,7 +36,7 @@ function [xdot,U,steering] = tanker(x,ui)
 %   2005-05-02 : Changed the incorrect expression 
 %                c = sqrt(cun^2*u*n + cnn^2*n^2) to 
 %                c = sqrt(cun*u*n + cnn*n^2)
-%   2024-04-19 : Added compability to GNU Octave.
+%   2024-04-19 : Added compatibility to GNU Octave.
 
 if (length(x)  ~= 8),error('x-vector must have dimension 8!'); end
 if (length(ui) ~= 3),error('u-vector must have dimension 3!'); end

@@ -23,7 +23,7 @@ function S = waveSpectrum(spectrumType, Parameter, W, PlotFlag)
 %  7. JONSWAP (p1 = Hs, p2 = w0, p3 = gamma)
 %  8. Torsethaugen (p1 = Hs, p2 = w0)
 %
-% 1. Bretschneither [6]
+% 1. Bretschneider [6]
 %   p1 = A
 %   p2 = B
 %   S(w) = A * w^(-5) * exp(-B / w^4)
@@ -69,10 +69,10 @@ function S = waveSpectrum(spectrumType, Parameter, W, PlotFlag)
 %   S1 = alpha * g^2 * (W^-5) * exp(-(5/4) * (w0/w)^4)
 %   S2 = gamma^(exp(-(w-w0)^2/(2*(sigma*w0)^2)))
 %
-% JONSWAP with DNV coorection [3]
+% JONSWAP with DNV correction [3]
 %   p1 = Hs - Significant wave height (Hs = 4 sqrt(m0)) [m]
 %   p2 = w0 - Modal Freq. [rad/sec] 
-%             Reccomended: 1.25 < w0 * sqrt(Hs) < 1.75
+%             Recommended: 1.25 < w0 * sqrt(Hs) < 1.75
 %   p3 = gamma - Peakedness factor (Between 1 and 5, usually 3.3)
 %               Set to zero to use DNV formula
 %   alpha = (5/16) * Hs^2 * w0^4 / g^2
@@ -97,8 +97,8 @@ function S = waveSpectrum(spectrumType, Parameter, W, PlotFlag)
 %
 % References: 
 %
-% [1] A.R.M.J LLoyd (1998) "Seakeeping: Ship Behaviour in Rough Wheather."
-%     Published by A.R.M.J LLoyd, Gosport UK.ISBN 0-9532634-01
+% [1] A.R.M.J Lloyd (1998) "Seakeeping: Ship Behaviour in Rough Weather."
+%     Published by A.R.M.J Lloyd, Gosport UK.ISBN 0-9532634-01
 % [2] Ochi, M.K. (1998) "Ocean Waves, The stochastic Approach"
 %     Cambridge Ocean Technology Series, Vol 6,
 %     Cambridge University Press.

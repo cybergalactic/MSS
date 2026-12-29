@@ -8,7 +8,7 @@ function gdf2body(vessel_name,code)
 % Example:
 %
 % >> gdf2body('supply','seaway') updates the GDF file supply.gdf and stores 
-%                                theresults in supplyCG.gdf
+%                                the results in supplyCG.gdf
 %
 % Function input: vessel_name    string describing the GDF-file
 %                 code           string: 'veres' or 'seaway'

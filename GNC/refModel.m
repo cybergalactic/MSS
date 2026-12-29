@@ -1,5 +1,5 @@
 function [x_d,v_d,a_d] = refModel(x_d,v_d,a_d,x_ref,v_max,zeta_d,w_d,h,eulerAngle)
-% Poisition, velocity and acceleration reference model based on the method
+% Position, velocity and acceleration reference model based on the method
 % by Fossen (2027, Chapter 12.1.1).
 %
 % Inputs:  

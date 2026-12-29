@@ -4,13 +4,13 @@ function [MA,CA] = imlay61(a,b,nu,r44)
 % CA for a prolate spheroid with semiaxes a > b using the Lamb's 
 % k-factors k1, k2 and k_prime (Fossen 2027, Section 8.4.2). The matrix MA
 % is assumed to  be diagonal when the CO is chosen on the centerline 
-% midtships. The length of the AUV is L = 2*a while the diamater is D = 2*b. 
+% midtships. The length of the AUV is L = 2*a while the diameter is D = 2*b. 
 %
 % Inputs: a, b: spheroid semiaxes a > b
 %         nu = [u, v, w, p, q, r]': generalized velocity vector
 %         r44: hydrodynamic added moment MA(4,4) = r44 * Ix in roll.
 %              If r44 is not specified, MA(4,4) = 0.
-%              Typicaly values for r44 are 0.2-0.4.
+%              Typically values for r44 are 0.2-0.4.
 %
 % Output: MA: 6x6 diagonal hydrodynamic added mass system matrix
 %         CA: 6x6 hydrodynamic added Coriolis and centripetal matrix

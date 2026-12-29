@@ -30,7 +30,7 @@ m   = DATCONF.m;
 % Data for pontoons
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% main diemensions
+% main dimensions
 H_p  = DATCONF.H_p;            % Pontoon height
 B_p  = DATCONF.B_p;            % Pontoon width
 L_p  = DATCONF.L_p;            % Pontoon length
@@ -48,7 +48,7 @@ m_p = rho*nabla_p;
 alpha_p = 0.10;   % Ratio: added mass/mass in surge
 
 % Strip theory 
-% 2-D box shaped data pp. 56-57, Trinatafyllou & Amzallag, MITSG 85-30TN
+% 2-D box shaped data pp. 56-57, Triantafyllou & Amzallag, MITSG 85-30TN
 ratio1   = [0 0.5  1.0  2.0  3.0  4.0  5.0 ];              % Data Figure 2.2
 Cm_tab   = [1 1.32 1.51 1.69 1.82 1.91 2.00];
 
@@ -116,7 +116,7 @@ for i=1:N_l
 end
 
 % Main dimensions
-H_l = T_draft-H_p;                   % Heigh of submerged part of legs
+H_l = T_draft-H_p;                   % Height of submerged part of legs
 CB_l = DATCONF.CB_l;                 % Leg block coefficient
 
 for i=1:N_l

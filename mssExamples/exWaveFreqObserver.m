@@ -3,7 +3,7 @@
 % position or orientation signal. The method is based on the nonlinear observer:
 %
 % Reference:
-%   D. J. Belleter, R. Galeazzi and T. I. Fossen (2015). Experimenal Verification
+%   D. J. Belleter, R. Galeazzi and T. I. Fossen (2015). Experimental Verification
 %   of a Globally Exponentially Stable Nonlinear Wave Encounter Frequency
 %   Estimator. Ocean Engineering 97(15), 48–56.
 %

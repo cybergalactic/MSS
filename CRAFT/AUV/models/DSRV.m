@@ -1,5 +1,5 @@
 function [xdot,U] = DSRV(x,u)
-% [xdot, U] = DSRV(in), with in=[x,u] returns returns the speed U in m/s
+% [xdot, U] = DSRV(in), with in=[x,u] returns the speed U in m/s
 % (optionally) and the time derivative of the state vector 
 % x = [ w q x z theta ]' for a Deep Submergence Rescue Vehicle (DSRV) of
 % length 5.0 m, where
@@ -23,7 +23,7 @@ function [xdot,U] = DSRV(x,u)
 %   2002-03-01 : Changed sign of Zdelta to positive.
 %   2003-03-24 : Changed wrong speed 13.5 knots to 8 knots.
 %   2021-06-21 : Converted to two input arguments [x, u]
-%   2024-04-20 : Added compability to GNU Octave.
+%   2024-04-20 : Added compatibility to GNU Octave.
 
 % Check of input and state dimensions
 if (length(x)  ~= 5),error('x-vector must have dimension 5!'); end

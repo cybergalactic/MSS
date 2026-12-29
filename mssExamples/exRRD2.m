@@ -81,7 +81,7 @@ n_ref = 70; % Desired RPM
 x = [U0 0 0 0 0 0 0 0 0 n_ref 0 0]';  
 xout = zeros(Ns+1,length(x));  
 
-wf1 = 0.1;          % Low-pass filter frequnecy
+wf1 = 0.1;          % Low-pass filter frequency
 wf2 = 0.05;         % High-pass filter frequency
 
 xyawf  = [0 0 0]';  % Filter states

@@ -1,7 +1,7 @@
 function SIMdsrv()
-% This script simulates the Naval Postraduate School's Deep Submergence Rescue
+% This script simulates the Naval Postgraduate School's Deep Submergence Rescue
 % vehicle (DSRV) under depth-changing maneuvers. The depth autopilot is 
-% designed using using succesive-loop closure and PID methods.
+% designed using successive-loop closure and PID methods.
 %
 % Dependencies:
 %   DSRV.m    - DSRV dynamics
@@ -30,7 +30,7 @@ theta_int = 0;              % Pitch angle
 T_delta = 0.1;              % Time constant (s)
 delta_max = deg2rad(30);    % Max stern plane angle (deg)
 
-% Depth controller (suceessive-loop closure)
+% Depth controller (successive-loop closure)
 wn_d_z = 0.01;              % Desired natural frequency, reference model
 wnz = 1 * wn_d_z;           % Desired natural frequency (heave)
 Kp_z = 0.01;                % Proportional gain (heave)
@@ -70,7 +70,7 @@ for i = 1:nTimeSteps
     % LP filtering the depth command
     z_d = exp(-h*wnz) * z_d + (1 - exp(-h*wnz)) * z_ref;
 
-    % Depth autopilot using the stern planes (succesive-loop closure)
+    % Depth autopilot using the stern planes (successive-loop closure)
     theta_d = Kp_z * ( (z - z_d) + (1/T_z) * z_int );    
     delta_PID = -Kp_theta * ssa( theta - theta_d ) - Ki_theta * theta_int;
     delta_c = -delta_PID;
@@ -149,7 +149,7 @@ end
 function displayControlMethod()
     disp('--------------------------------------------------------------------');
     disp('MSS toolbox: Deep Submergence Rescue Vehicle (DSRV)');
-    disp('Depth autopilot: Succesive-loop closure')
+    disp('Depth autopilot: Successive-loop closure')
     disp('--------------------------------------------------------------------');
     disp('Simulating...');
 end

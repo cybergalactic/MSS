@@ -48,20 +48,20 @@ function [M,N] = clarke83(U,L,B,T,Cb,R66,xg,T_surge)
 % Revisions: 
 %   2021-06-14 : Removed the C matrix and introduced N(U).
 %   2021-12-17 : Xudot is computed by Xudot = -addedMassSurge(m,L).
-%   2024-04-19 : Added compability to GNU Octave.
+%   2024-04-19 : Added compatibility to GNU Octave.
 
 % Rigid-body parameters
 constant = mssConstants();
 rho = constant.rho_water;
-V = Cb * L * B * T;             % volume displacment
+V = Cb * L * B * T;             % volume displacement
 m = rho * V;                    % mass
-Iz = m * R66^2 + m * xg^2;      % moment of inerta about the CO
+Iz = m * R66^2 + m * xg^2;      % moment of inertia about the CO
 
 MRB = [ m   0       0           % rigid-body inertia matrix
         0   m       m*xg
         0   m*xg    Iz      ];
 
-% Nondimenisonal hydrodynamic derivatives in surge
+% Nondimensional hydrodynamic derivatives in surge
 Xudot = -addedMassSurge(m,L);
 if (nargin == 7)
     T_surge = L; 
@@ -70,7 +70,7 @@ U = U + 0.001; % avoid singularity for U = 0;
 Xu = -((m-Xudot)/T_surge) / (0.5 * rho * L^2 * U);  
 Xudot = Xudot / (0.5 * rho * L^3);
 
-% Nondimenisonal hydrodynamic derivatives in sway and yaw
+% Nondimensional hydrodynamic derivatives in sway and yaw
 % from Clarke et al. (1983)
 S = pi * (T/L)^2;                 % scale factor
 
@@ -83,7 +83,7 @@ Yr = -S * ( -1/2 + 2.2 * (B/L) - 0.08 * (B/T) );
 Nv = -S * ( 1/2 + 2.4 * (T/L) );
 Nr = -S * ( 1/4 + 0.039 * (B/T) - 0.56 * (B/L) );
 
-% Nondimenisonal hydrodynamic matrices 
+% Nondimensional hydrodynamic matrices 
 MA_prime = [ -Xudot   0        0
               0      -Yvdot   -Yrdot
               0      -Nvdot   -Nrdot ];

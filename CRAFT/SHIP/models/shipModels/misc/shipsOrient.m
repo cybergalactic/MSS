@@ -6,7 +6,7 @@
 % B & L should be loaded from file with vessel's particulars
 %
 % Vessel shape is determined as five consequently connected points 
-% determinned from B & L.
+% determined from B & L.
 %
 % K     = vessel course             (rad)
 % XY    = vessel CG track [x,y]

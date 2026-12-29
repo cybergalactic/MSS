@@ -4,7 +4,7 @@ function [table, pathlength] = order5(drawmode, constraint, x_vector,y_vector)
 %
 % This version uses a fifth-order polynomial and makes the second
 % derivatives in each waypoint start and end in zero. The calculations are
-% done offline, and the coeficcients are returned in table-form. 
+% done offline, and the coefficients are returned in table-form. 
 %
 % Usage: 
 % [table, pathlength] = order5(1, 0, [0 200 400 700 1000],[0 600 500 400 1200])

@@ -20,7 +20,7 @@ function u = allocPseudoinverse(K,T,W,tau)
 % Note: The control inputs can also be quadratic function u = abs(n) * n.
 %
 % Inputs:
-%   K: rxr diagonal matrix of force coeffisients 
+%   K: rxr diagonal matrix of force coefficients 
 %   T: nxr constant thruster configuration matrix
 %   W: rxr diagonal matrix weighting (prizing) the different control forces 
 %      f = K * u
@@ -29,7 +29,7 @@ function u = allocPseudoinverse(K,T,W,tau)
 %   u: control inputs
 %
 % The thruster configuration matrix T can be computed using thrConfig.m. 
-% For instance, a ship with one tunnel thruster and one main propller with
+% For instance, a ship with one tunnel thruster and one main propeller with
 % thruster locations l_x = [lx_1, lx_2] and l_y = [ly_1, ly_2] gives
 %
 %    T = thrConfig( {'T', 'M'}, l_x, l_y)

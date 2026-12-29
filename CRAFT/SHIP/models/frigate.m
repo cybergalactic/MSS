@@ -9,7 +9,7 @@ function [psi_dot, r_dot, delta_dot] = frigate(r, U, delta, delta_c, d_r)
 % for a frigate (Length 100 m). The ship is controlled by controllable
 % pitch propeller and a rudder with rudder dynamics. The model parameters 
 % K, Tm and n3 are speed dependent, while n = 1 (course stable ship). 
-% The parametersare interpolated for varying speeds U.
+% The parameters are interpolated for varying speeds U.
 %
 % Inputs: 
 %   r:       Yaw rate (rad/s)     

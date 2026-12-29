@@ -249,7 +249,7 @@ for i = 1:nTimeSteps
 
     % Measurements
     u = x(1);                  % Surge velocity (m/s)
-    v = x(2);                  % Sway veloiciy (m/s)
+    v = x(2);                  % Sway velocity (m/s)
     w = x(3);                  % Heave velocity (m/s)
     q = x(5);                  % Pitch rate (rad/s)
     r = x(6);                  % Yaw rate (rad/s)

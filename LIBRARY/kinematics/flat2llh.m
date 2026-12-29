@@ -3,20 +3,20 @@ function [l,mu,h] = flat2llh(xn,yn,zn,l0,mu0,h_ref)
 % latitude mu (rad) and height h (m) for the NED coordinates (xn,yn,zn) using
 % a flat Earth coordinate system defined by the WGS-84 ellipsoid. The 
 % flat Earth coordinate origin is located  at (l0, mu0) with reference 
-% height h_ref in meters above the surface of the elipsoid. Both h and h_ref 
-% are positive upwards, while z is postive downwards (NED).
+% height h_ref in meters above the surface of the ellipsoid. Both h and h_ref 
+% are positive upwards, while z is positive downwards (NED).
 %
 % Author:    Thor I. Fossen
 % Date:      20 July 2018
 % Revisions: 
-%   2023-02-04 Updatet the formulas for latitude and longitude
+%   2023-02-04 Updated the formulas for latitude and longitude
 %
 % Reference: 
 % J. Farrell (2008). Aided Navigation: GPS with High Rate Sensors, 
 %   McGraw-Hill Professional, ISBN 9780071493291
 
 % WGS-84 parameters
-a = 6378137;             % Semi-major axis (equitorial radius)
+a = 6378137;             % Semi-major axis (equatorial radius)
 f = 1 / 298.257223563;   % Flattening 
 e = sqrt( 2*f - f^2 );   % Earth eccentricity
 

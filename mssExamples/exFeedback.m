@@ -2,7 +2,7 @@
 % feedback and feedforward control laws. Euler's method is implemented 
 % using a for-end loop, and the results are stored in a table and plotted.
 %
-% Continious-time system:    .
+% Continuous-time system:    .
 %                            x = a * x + b * u + w
 % Control law:
 %                            u = -k * x + kr * r

@@ -5,7 +5,7 @@ function S = torsetSpectrum(Hs, wo, W)
 % Returns the spectral density function S of the Torsethaugen spectrum for 
 % the frequencies:  0 < w < wmax (rad/s).
 %
-% Ouputs:
+% Outputs:
 %   S   - Vector of power spectral densities (m^2s)
 %
 % Inputs:

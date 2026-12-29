@@ -1,10 +1,10 @@
 % DATA_RIG    Configuration program for computation of LF semi-sub. model 
-%             Edit file by inlcuding main semi-sub. dimensions from drawing.
+%             Edit file by including main semi-sub. dimensions from drawing.
 %             Coordinates are in FSD axes from the original geometry origin
 %             at the pontoon baseline. The design waterline is at z = -draft.
 %             
 %             Inputs: main dimensions 
-%             Ouput:  DATCONF   (array struct) used by rig.m
+%             Output:  DATCONF   (array struct) used by rig.m
 %
 %
 % _________________________________________________________________
@@ -56,13 +56,13 @@ DATCONF.T_n =  80.0;
 
 % set values to zero if unknown 
 
-DATCONF.GMTtran   = 0;    % Transverse metasentric height, transit [m]
+DATCONF.GMTtran   = 0;    % Transverse metacentric height, transit [m]
 DATCONF.GMLtran   = 0;    % Longitudinal metacentric height, transit [m]
 
-DATCONF.GMTball   = 0;    % Transverse metasentric height, ballasted (survival) [m]
+DATCONF.GMTball   = 0;    % Transverse metacentric height, ballasted (survival) [m]
 DATCONF.GMLball   = 0;    % Longitudinal metacentric height, ballasted (survival) [m]
 
-DATCONF.GMTload   = 0.5;    % Transverse metasentric height, fully loaded (operational) [m]
+DATCONF.GMTload   = 0.5;    % Transverse metacentric height, fully loaded (operational) [m]
 DATCONF.GMLload   = 5.4;    % Longitudinal metacentric height, ballasted (operational) [m]
 
 

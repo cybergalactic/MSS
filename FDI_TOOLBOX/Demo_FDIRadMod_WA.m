@@ -1,5 +1,5 @@
 %Demo: example use of frequency-domain identification of radiation models
-%of marine strucutres based on hydrodynamic data including 
+%of marine structures based on hydrodynamic data including 
 %infinite-frequency added mass.
 %
 % Created by Tristan Perez (tristan.perez@ntnu.no)
@@ -32,6 +32,6 @@ FDIopt.wsFactor   = 0.1;
 FDIopt.wminFactor = 0.1;
 FDIopt.wmaxFactor = 5;
 
-%call idenfication routine
+%call identification routine
 [Krad,Ainf_hat]=FDIRadMod(W,A,Ainf,B,FDIopt,Dof);
 

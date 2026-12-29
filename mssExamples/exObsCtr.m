@@ -19,7 +19,7 @@ m   = 6000e3;          % Mass (kg)
 T    = diag([1 1 L]);
 Tinv = diag([1 1 1/L]);
 
-% Model matricses
+% Model matrices
 Mbis = [1.1274         0          0
              0    1.8902    -0.0744
              0   -0.0744     0.1278];

@@ -3,13 +3,13 @@ function  [A,B,C,D] = retardation2ss(K,dT,order)
 %
 % Sys = retardation2ss(K,Ts,order,PlotFlag) estimates a state-space realization 
 % from a single DOF retardation function via realization theory.
-% The functions uses the Kung's SVD algorithm implementesed in
+% The functions uses the Kung's SVD algorithm implemented in
 % imp2ss.m of the robust control toolbox followed by order reduction
 % via Square-root balanced truncation balmr.m
 %
 % Inputs:
 %  K     - Samples of the retardation function
-%  dT    - Samping period [s]
+%  dT    - Sampling period [s]
 %  order - Order of the LTI system approximation.
 %
 % Output:

@@ -1,5 +1,5 @@
 function [xdot,U] = navalvessel(x, tau)
-% Noninear maneuvering model in surge, sway, roll and yaw for a multipurpose
+% Nonlinear maneuvering model in surge, sway, roll and yaw for a multipurpose
 % naval vessel. The surge equation is decoupled except a centripetal term.
 %
 %   [xdot,U] = navalvessel(x, tau)
@@ -63,7 +63,7 @@ h.Izz    =  47.934*10^6 ;            % Yaw Inertia
 h.Ixx    =  2.3763*10^6 ;            % Roll Inertia
 h.U_nom  =  8.0   ;	                 % Speed nominal [m/sec] (app 15kts) 
 h.KM		=  4.47;	             %  [m] Transverse metacentre above keel
-h.KB		=  1.53;	             %  [m] Transverse centre of bouancy
+h.KB		=  1.53;	             %  [m] Transverse centre of buoyancy
 h.gm 		=  1.1;	                 %  [m]	Transverse Metacenter
 h.bm 		=  h.KM - h.KB;
 h.LCG       = 20.41 ;                % [m]	Longitudinal CG (from AP considered at the rudder stock)

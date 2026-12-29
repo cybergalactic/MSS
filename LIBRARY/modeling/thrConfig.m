@@ -10,7 +10,7 @@ function T_thr = thrConfig(alpha,l_x,l_y)
 %   alpha: Cell array with arguments, example ['T', 0.7, 'M'] defines the
 %          first thruster 'T' as a tunnel thruster, the second
 %          as an azimuth thruster with orientation 0.7 radians, and the 
-%          third 'M' as a main propleller
+%          third 'M' as a main propeller
 %   l_x:   Vector of thruster/propeller x-coordinates w.r.t the CO
 %   l_y:   Vector of thruster/propeller y-coordinates w.r.t the CO
 %

@@ -15,7 +15,7 @@ function [xdot,U] = Lcontainer(x,ui,U0)
 %
 % The inputs are:
 %
-%   U0: service speed (optinally). Default speed U0 = 7 m/s
+%   U0: service speed (optionally). Default speed U0 = 7 m/s
 %   ui: commanded rudder angle (rad)
 %
 % Reference:  
@@ -26,7 +26,7 @@ function [xdot,U] = Lcontainer(x,ui,U0)
 % Author:    Thor I. Fossen
 % Date:      2001-07-23
 % Revisions: 
-%   2024-04-19 : Added compability to GNU Octave.
+%   2024-04-19 : Added compatibility to GNU Octave.
 
 % Check of input and state dimensions
 if (length(x) ~= 9), error('x-vector must have dimension 9!'); end

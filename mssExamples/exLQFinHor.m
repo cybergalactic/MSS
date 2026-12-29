@@ -2,7 +2,7 @@
 % LQ finite time-horizon tracking of mass-damper-spring system
 %
 % Author:    Roger Skjetne
-% Date:      28 Januray 2001
+% Date:      28 January 2001
 % Revisions: 
 %   15 June 2001, T. I. Fossen - minor changes of notation 
 %   9 June 2020, T. I. Fossen - removed disturbance FF

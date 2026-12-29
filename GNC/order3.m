@@ -4,7 +4,7 @@ function [table, pathlength] = order3(x_vector,y_vector, drawmode, mode, xstart,
 % Path generation using cubic polynomials.
 %
 % This version uses the cubic spline method to create a third-order polynomial going through 
-% all the waypoints. All calculations are made offline, and the coeficcients are returned in
+% all the waypoints. All calculations are made offline, and the coefficients are returned in
 % table-form. The variable is theta, and it is increased with one between each waypoint.
 %
 % Usage: 
@@ -61,7 +61,7 @@ y_y = [y_y y_vector(N+1) yfinal]';
 
 % Solve A*x = y for the polynomial coefficients.
 % Unknown parameters: x_x = [a3 a2 a1 a0]', y_y = [b3 b2 b1 b0]'.
-% The A matrix for the calculation of the coeficcients. This matrix will be the same for both
+% The A matrix for the calculation of the coefficients. This matrix will be the same for both
 % the x- and y-direction. See Ch. 5 in Fossen, T. I. (2002). Marine Control Systems: Guidance, 
 % Navigation and Control of Ships, Rigs and Underwater Vehicles, Marine Cybernetics AS. 
 % ISBN 82-92356-00-2, www.marinecybernetics.com
@@ -90,7 +90,7 @@ end
 x_x = A\y_x; % The actual computation of the coefficients for the graphs in x-direction and y-direction.
 x_y = A\y_y; 
 
-for i=1:N  % Selecting the coefficcients and finding the derivatives of the path
+for i=1:N  % Selecting the coefficients and finding the derivatives of the path
     Acoeff(i,:) = x_x(4*(i-1)+1 : 4*(i-1)+4)';  
     Bcoeff(i,:) = x_y(4*(i-1)+1 : 4*(i-1)+4)';
 

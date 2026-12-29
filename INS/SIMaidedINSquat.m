@@ -350,7 +350,7 @@ set(findall(gcf,'type','legend'),'FontSize',legendSize)
         bg2 = uibuttongroup('Parent', f, 'Position', [0.02 0.49 0.96 0.3], 'Title', 'Velocity Aiding','FontSize',14,'FontWeight','bold');
         radio3 = uicontrol(bg2, 'Style', 'radiobutton', 'FontSize', 12, 'String', 'No Velocity Aiding', 'Position', [10 120 500 30], 'Tag', 'false');
         radio4 = uicontrol(bg2, 'Style', 'radiobutton', 'FontSize', 12, 'String', 'Velocity Aiding', 'Position', [10 90 500 30], 'Tag', 'true');
-        set(radio3, 'Value', 1);     % Default = NO velcoity measurement
+        set(radio3, 'Value', 1);     % Default = NO velocity measurement
 
         % Add button group for application-based aiding
         bg3 = uibuttongroup('Parent', f, 'Position', [0.02 0.31 0.96 0.3], 'Title', 'Application-Based Aiding Mode','FontSize',14,'FontWeight','bold');

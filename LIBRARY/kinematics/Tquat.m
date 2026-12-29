@@ -4,8 +4,8 @@ function T = Tquat(u)
 % Tw = Tquat(w) computes the quaternion transformation matrix Tw of
 %   dimension 4 x 4 for attitude such that q_dot = Tw * q
 %
-% The standard inout is the unit quaternion q = [ eta eps1 eps2 eps3 ]' of 
-% dimenison 4. If the angular rates w ≈ [ p q r ]' of dimension 3 are used 
+% The standard input is the unit quaternion q = [ eta eps1 eps2 eps3 ]' of 
+% dimension 4. If the angular rates w ≈ [ p q r ]' of dimension 3 are used 
 % as input, the alternative matrix Tw is returned.
 %
 % Author:    Thor I. Fossen

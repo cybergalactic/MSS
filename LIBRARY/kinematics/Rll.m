@@ -1,6 +1,6 @@
 function R = Rll(l,mu)
 % R = Rll(l,mu) computes the Euler angle rotation matrix Rll 
-% between ECEF and NED (l = longitude, mu = lattitude)
+% between ECEF and NED (l = longitude, mu = latitude)
 %
 % Author:   Thor I. Fossen
 % Date:     14th June 2001

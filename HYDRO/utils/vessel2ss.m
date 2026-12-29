@@ -105,7 +105,7 @@ else
 end
 
  % frequencies
-w = vessel.freqs(1:Nf)';   % does not include ininite frequency
+w = vessel.freqs(1:Nf)';   % does not include infinite frequency
 
 % rigid-body data
 MA     = reshape(vessel.A(:,:,Nmax,1),6,6); 
@@ -115,7 +115,7 @@ M      = MRB + MA;
 
 r_g = vessel.main.CG(:)';
 
-% indeces for starboard-port symmetric vessels
+% indices for starboard-port symmetric vessels
 if WAMIT == 1 % WAMIT
     idx_M = {1,1,1,2,2,2,3,3,4,4,5,6};
     idx_N = {1,3,5,2,4,6,3,5,4,6,5,6};

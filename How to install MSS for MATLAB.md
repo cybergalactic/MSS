@@ -1,6 +1,6 @@
 # How to install MSS for MATLAB
 
-The Marine Systems Simulator (MSS) is a MATLAB Toolbox for for designing and testing marine control systems. The M-files are also compatible with [GNU Octave](https://www.octave.org). 
+The Marine Systems Simulator (MSS) is a MATLAB Toolbox for designing and testing marine control systems. The M-files are also compatible with [GNU Octave](https://www.octave.org). 
 
 Choose one of the three installation methods below:
 

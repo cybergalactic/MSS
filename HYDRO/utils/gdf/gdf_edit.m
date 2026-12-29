@@ -19,7 +19,7 @@ gdf_data = plot_wamitgdf(filename,'b',1,1);
 
 %--------------------------------------------------------------------------
 % Find points on the surface, merge close points and store these in
-% the tabke gdf_new
+% the table gdf_new
 %--------------------------------------------------------------------------
 S = [];
 Npanels = max(size(gdf_data));
@@ -51,7 +51,7 @@ for n = 1:Npanels
 end
 
 %-------------------------------------------------------------------------
-% save modified data as 'filname'new.gdf
+% save modified data as 'filename'new.gdf
 %-------------------------------------------------------------------------
 fid1 = fopen([filename '.gdf']);            % open Wamit file
 fid2 = fopen([filename 'new.gdf'],'w');

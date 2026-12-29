@@ -1,6 +1,6 @@
 function [phi,theta,psi] = R2euler(R)
 % [phi,theta,psi] = R2EULER(R) computes the Euler angles from the  
-% the rotataion matirx S
+% the rotation matrix S
 %
 % Author:   Thor I. Fossen
 % Date:     14th June 2001

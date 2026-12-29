@@ -165,7 +165,7 @@ P_prd = Ad * P_hat * Ad' + Ed * Qd * Ed';
 % exponential map for matrix Lie groups, ensuring an exact discretization 
 % of the quaternion differential equation: 
 %    quat _dot = Tquat(w_imu-b_ars) * quat 
-% You can replace the build-in Matlab function expm.m with the custom-made 
+% You can replace the built-in Matlab function expm.m with the custom-made 
 % MSS function expm_squaresPade.m for this computation.
 quat  = expm(Tquat(w_imu-b_ars) * h) * quat ;   
 quat = quat / norm(quat);                        % Normalization

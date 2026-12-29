@@ -1,6 +1,6 @@
 function  Vw = hs2vw(Hs)
-% This function converts the significan wave heihgt Hs into an equivalent wind
-% speed Vw accodding to 
+% This function converts the significant wave height Hs into an equivalent wind
+% speed Vw according to 
 % 
 %        Vwc= sqrt((Hs*g/0.21));
 %

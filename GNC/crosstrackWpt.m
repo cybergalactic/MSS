@@ -28,7 +28,7 @@ function y_e = crosstrackWpt(x2, y2, x1, y1, x, y)
 % Date:      2020-10-06
 % Revisions: 
 
-% Path-tanegntial angle with respect to the North axis
+% Path-tangential angle with respect to the North axis
 pi_h = atan2(y2-y1, x2-x1);
 
 % Cross-track error expressed in NED

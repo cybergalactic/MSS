@@ -103,7 +103,7 @@ end
 [Npanels_new, dummy] = size(gdf_new);
 
 %-------------------------------------------------------------------------
-% save modified data as 'filname'new.gdf
+% save modified data as 'filename'new.gdf
 %-------------------------------------------------------------------------
 fid1 = fopen([filename '.gdf']);            % open Wamit file
 fid2 = fopen([filename 'new.gdf'],'w');

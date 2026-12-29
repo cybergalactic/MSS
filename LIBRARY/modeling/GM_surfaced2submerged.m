@@ -41,7 +41,7 @@ function [GM, BM, zB] = GM_surfaced2submerged( ...
 %                   and GM_L for longitudinal  stability when I_waterplane = I_L.
 %   BM            - The metacentric radius for the specified stability axis. 
 %                   Returns BM_T for transverse stability when I_waterplane = I_T, 
-%                   and BM_L for longitudinal tability when I_waterplane = I_L.
+%                   and BM_L for longitudinal stability when I_waterplane = I_L.
 %   zB            - The vertical position of the CB (zB) relative to the CO
 %                   based on the submersion level zn, interpolating between 
 %                   zB_surface and zB_submerged.

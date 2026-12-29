@@ -7,8 +7,8 @@ function [R,q] = quest(W,V)
 %   See exQuest.m
 %
 % References: 
-%   Schuster, M. D., Oh, S. D., 1981, Three-axis attitude determination 
-%   from vectornobservations, Journal of Guidance, Dynamics and Control 
+%   Shuster, M. D., Oh, S. D., 1981, Three-axis attitude determination 
+%   from vector observations, Journal of Guidance, Dynamics and Control 
 %   JGC-4(1):70-77.
 %
 % Author:    Karl Petter Lindegaard

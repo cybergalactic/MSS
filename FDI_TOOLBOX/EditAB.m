@@ -4,23 +4,23 @@ function [Amod,Bmod,Wmod]=EditAB(A,B,W)
 %
 % Use: [Amod,Bmod,Wmod] = EditAB(A,B,W)
 %
-% A - vector of frequency dependant added mass A(w)
-% B - vector of frequency dependant potential damping B(w)
+% A - vector of frequency dependent added mass A(w)
+% B - vector of frequency dependent potential damping B(w)
 % W - Vector of frequencies at which A(w) and B(w) are computed
 %
 % Description:
 %
-% The function first prompts the user to select the range of freuencies to
-% for idnetification. This is done by clicking with the mouse on a
+% The function first prompts the user to select the range of frequencies to
+% for identification. This is done by clicking with the mouse on a
 % plot of the added mass and damping. The low-frequency data point should be clicked first, 
 % then the high-frequency point, and finally press return. The selected data is
 % then re-plotted.
 %
-% After selecting the freuquency range, the function allows the elimination
+% After selecting the frequency range, the function allows the elimination
 % of data wildpoints. This is done by clicking the points that are to be
 % eliminated. Click on all the points to be eliminated and then press
 % enter. This process can be re-initialised within the function in case 
-% a point in deleted accidentaly.
+% a point is deleted accidentally.
 
 % You can test this for elements A(6,6) and B(6,6) using the WAMIT tanker data:
 %

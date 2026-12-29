@@ -34,7 +34,7 @@ function [psi_ref, y_e] = ILOSpsi(x,y,Delta_h,kappa,h,R_switch,wpt)
 %   wpt.pos.x = [x1, x2,..,xn]' array of waypoints expressed in NED (m)
 %   wpt.pos.y = [y1, y2,..,yn]' array of waypoints expressed in NED (m)
 %
-% Feasibility citerion: 
+% Feasibility criterion: 
 %   The switching parameter R_switch > 0 must satisfy, R_switch < dist, 
 %   where dist is the distance between the two waypoints at k and k+1:
 %     dist = sqrt(   ( wpt.pos.x(k+1) - wpt.pos.x(k) )^2 
@@ -57,7 +57,7 @@ function [psi_ref, y_e] = ILOSpsi(x,y,Delta_h,kappa,h,R_switch,wpt)
 % Date:      2021-06-21
 % Revisions: 2022-06-26 - Use constant bearing when last wpt is reached
 %            2022-10-17 - Added filter/observer for psi_d to avoid steps 
-%            2024-04-01 - Added compability to LOSobserver.m
+%            2024-04-01 - Added compatibility to LOSobserver.m
 
 persistent k;        % active waypoint index, initialized by 'clear ILOSpsi'
 persistent xk yk;    % active waypoint (xk, yk) corresponding to integer k
@@ -97,7 +97,7 @@ else                            % else, continue with last bearing
     yk_next = wpt.pos.y(n) + R * sin(bearing); 
 end
 
-%% Compute the path-tangnetial angle w.r.t. North
+%% Compute the path-tangential angle w.r.t. North
 pi_h = atan2( (yk_next-yk), (xk_next-xk) ); 
 
 % Along-track and cross-track errors (x_e, y_e) 

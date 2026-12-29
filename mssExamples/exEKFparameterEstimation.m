@@ -51,7 +51,7 @@ for i=1:N+1
    y = x(1) + 0.1 * randn(1);              % y = h + v
               
    % EKF measurement matrix Cd
-   % where Cd = dh/dx is inearized about x = x_prd
+   % where Cd = dh/dx is linearized about x = x_prd
    Cd     = [1 0 0]; 
    
    % KF gain       

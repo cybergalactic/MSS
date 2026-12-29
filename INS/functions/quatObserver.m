@@ -84,7 +84,7 @@ w_imu = imu_meas(4:6)';
 
 % Nonlinear injection terms (low rate)
 if length(imu_meas) == 9
-    % IMU measuremenst with 3-axis magnetometer measurement: [f_imu' w_imu' m_imu'] 
+    % IMU measurements with 3-axis magnetometer measurement: [f_imu' w_imu' m_imu'] 
     m_imu = imu_meas(7:9)'; % Magnetic field IMU measurements: m_imu[k] in BODY
     v01 = [0 0 -1]'; % Normalized gravity reference vector in NED (measuring -g at rest)
     v1 = f_imu / norm(f_imu); % Normalized specific force measurement
