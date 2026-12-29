@@ -1,4 +1,4 @@
-function [xdot,U] = tanker(x,ui)
+function [xdot,U,steering] = tanker(x,ui)
 % [xdot,U] = tanker(x,ui) returns the speed U in m/s (optionally) and the 
 % time derivative of the state vector: x = [ u v r x y psi delta n ]'  for
 % a the Esso 190,000-dwt tanker L = 304.8 m (Berlekom and Goddhard 1972, 
@@ -20,6 +20,10 @@ function [xdot,U] = tanker(x,ui)
 %   delta_c: commanded rudder angle (rad)
 %   n_c:     commanded shaft velocity (rpm)
 %   h:       water depth, must be larger than draft (m) - draft is 18.46 m
+%
+% The optional steering structure gives the normalized yaw inertia M66,
+% the straight-ahead gain K_delta for -delta, and the rudder angle limit.
+% Evaluate it at the desired controller design speed and shaft rpm.
 %
 % Reference: 
 %   W. B. Van Berlekom and T. A. and Goddard (1972). Maneuvering of Large
@@ -141,11 +145,16 @@ gLN  = Nuv*u*v + L*Nvr*abs(v)*r + Nccd*abs(c)*c*delta +L*d33*u*r ...
 m11 = (m11 - Xudotz*z);
 m22 = (m22 - Yvdotz*z);
 m33 = (m33 - Nrdotz*z);
+M66 = L^2 * m33;
+if nargout > 2
+    steering = struct('M66', M66, 'K_delta', -Nccd * (cun*u*n + cnn*n^2), ...
+                      'delta_max', deg2rad(delta_max));
+end
 
 % Dimensional state derivative
 xdot = [  gX/m11
           gY/m22
-          gLN/(L^2*m33)
+          gLN/M66
           cos(psi) * u - sin(psi) * v
           sin(psi) * u + cos(psi) * v
           r
