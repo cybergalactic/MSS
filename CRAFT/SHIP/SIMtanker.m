@@ -1,14 +1,15 @@
 function SIMtanker()
-% Simulate the 304.8 m Esso 190,000 dwt tanker with the analytical surge,
-% sway, and yaw model in tanker.m. A PD heading autopilot commands the
-% rudder, and the propeller has a constant shaft-speed command.
+% Simulate the 304.8 m ESSO OSAKA tanker in calm water. The nonlinear
+% surge, sway, yaw, rudder, and shaft dynamics are integrated by RK4.
+% The shared PID heading autopilot uses the straight-ahead rudder gain.
 %
 % North and east positions describe the model origin projected onto
 % the design waterline. The autopilot uses heading and yaw rate.
 %
 % Dependencies:
-%   tanker        - Nonlinear 3-DOF tanker model
-%   lowPassFilter - Heading setpoint filter
+%   tanker           - Nonlinear 3-DOF tanker model
+%   headingAutopilot - PID heading control with a third-order reference model
+%   rk4              - Fixed-step integration with a held actuator command
 %
 % Reference:
 %   W. B. van Berlekom and T. A. Goddard (1972). Maneuvering of Large
@@ -21,21 +22,29 @@ function SIMtanker()
 
 close all;
 clearvars;
+clear headingAutopilot;
 
 %% USER INPUTS
 % Define simulation parameters
 T_final = 2000;	        % Final simulation time (s)
 h = 0.1;                % Sampling time (s)
 
-water_depth = 100;      % Water depth must be larger than draft 18.5 m
-psi_ref = deg2rad(5);   % Desired heading
-wn = 0.02;              % Closed-loop natural frequency (rad/s)
-Kp = 10;                % Controller P gain
-Td = 10;                % Controller derivative time
+water_depth = 100;      % Water depth (m)
+psi_ref = deg2rad(5);   % Heading setpoint after the initial course hold
+turn_time = 600;        % Start of the heading change (s)
+n_c = 70;              % Shaft-speed command (rpm)
+wn = 0.07;              % PID natural frequency (rad/s)
+zeta = 0.9;             % Relative damping ratio
+wn_d = 0.02;            % Reference-model natural frequency (rad/s)
+r_max = deg2rad(0.2);   % Maximum desired yaw rate (rad/s)
+U_design = 7.1;         % Controller design speed (m/s)
+n_design = 70;          % Controller design shaft speed (rpm)
 
-% Initial states:
-x = [7 0 0 0 0 0 0 60]';   % x = [ u v r x y psi delta n ]'
-xf_psi_d = 0;
+% State x = [u v r x y psi delta n]' and straight-ahead steering gains.
+x = [7 0 0 0 0 0 0 60]';
+x_design = [U_design 0 0 0 0 0 0 n_design]';
+[~, ~, steering] = tanker(x_design, [0 n_design water_depth]);
+tauN_max = steering.K_delta * steering.delta_max;
 
 % Time vector initialization
 t = 0:h:T_final;                % Time vector from 0 to T_final          
@@ -45,29 +54,25 @@ nTimeSteps = length(t);         % Number of time steps
 displayControlMethod();
 
 %% MAIN LOOP
-simdata = zeros(nTimeSteps, length(x)+2); % Pre-allocate matrix for efficiency
+simdata = zeros(nTimeSteps, length(x)+4);
                 
 for i=1:nTimeSteps
 
     r   = x(3);
     psi = x(6);
     
-    % Control system (constant thrust + PD heading controller)
-    psi_d = 0;
-    if t(i) > 600
-        [xf_psi_d, psi_d] = lowPassFilter(xf_psi_d, psi_ref, wn, h);
+    psi_ref_i = 0;
+    if t(i) >= turn_time
+        psi_ref_i = psi_ref;
     end
-    delta_c = -Kp * ( ssa(psi - psi_d) + Td * r );  % PD controller
-    n_c = 70;
-    
-    % Ship model
-    [xdot,U] = tanker(x,[-delta_c n_c water_depth]);   % Tanker model
-   
-    % Store data for presentation
-    simdata(i,:) = [x', U, psi_d]; 
-    
-    % Euler's integration method (k+1)
-    x = euler2(xdot,x,h);                         
+    tauN = headingAutopilot(psi, r, psi_ref_i, r_max, ...
+        steering.M66, wn, zeta, h, wn_d, tauN_max);
+    % The physical rudder angle is opposite to the positive yaw command.
+    delta_c = sat(-tauN / steering.K_delta, steering.delta_max);
+    ui = [delta_c n_c water_depth];
+
+    simdata(i,:) = [x', hypot(x(1), x(2)), psi_ref_i, delta_c, n_c];
+    x = rk4(@tanker, h, x, ui);
 
 end
 
@@ -83,7 +88,9 @@ psi   = rad2deg(simdata(:,6));
 delta = rad2deg(simdata(:,7));
 n     = simdata(:,8);
 U     = simdata(:,9);
-psi_d = rad2deg(simdata(:,10));
+psi_ref = rad2deg(simdata(:,10));
+delta_c = rad2deg(simdata(:,11));
+n_c = simdata(:,12);
 
 % North-East positions
 figure(1); 
@@ -96,21 +103,16 @@ set(findall(gcf,'type','text'),'FontSize',14)
 % Ship speed, yaw rate, yaw angle, rudder angle, and propeller speed
 figure(2); 
 set(gcf,'Position',[scrSz(3)/2,1,scrSz(3)/2.5,scrSz(4)]);
-subplot(221)
-plot(t,r),xlabel('Time (s)')
+subplot(321),plot(t,r),xlabel('Time (s)')
 title('Yaw rate r (deg/s)'),grid
-subplot(222),plot(t,U),xlabel('Time (s)')
+subplot(322),plot(t,U),xlabel('Time (s)')
 title('Speed U (m/s)'),grid
-subplot(223)
-plot(t,psi,t,psi_d),xlabel('Time (s)')
-title('Yaw angle \psi (deg)'),grid
-subplot(224)
-plot(t,delta),xlabel('Time (s)')
-hold on
-plot(t,n),xlabel('Time (s)')
-hold off
-legend('Rudder angle (deg)','Propeller speed (RPM)', 'Location', 'northeast')
-title('Control inputs'),grid
+subplot(323),plot(t,psi,t,psi_ref),xlabel('Time (s)')
+title('Heading (deg)'),legend('Measured','Setpoint'),grid
+subplot(325),plot(t,delta,t,delta_c),xlabel('Time (s)')
+title('Rudder angle (deg)'),legend('Actual','Command'),grid
+subplot(326),plot(t,n,t,n_c),xlabel('Time (s)')
+title('Propeller speed (rpm)'),legend('Actual','Command'),grid
 set(findall(gcf,'type','line'),'linewidth',2)
 set(findall(gcf,'type','text'),'FontSize',14)
 set(findall(gcf,'type','legend'),'FontSize',14)
@@ -125,7 +127,7 @@ vesselData = {...
     'Nominal speed', '16 knots',...
     'Max rudder angle', '10 deg',...
     'Max propeller speed', '80 RPM'};
-displayVehicleData('Esso 190 000 dwt Tanker', vesselData, 'tanker.jpg', 3);
+displayVehicleData('ESSO OSAKA', vesselData, 'tanker.jpg', 3);
 
 end
 
@@ -133,7 +135,7 @@ end
 function displayControlMethod()
     disp('--------------------------------------------------------------------');
     disp('MSS toolbox: Esso 190 000 dwt Tanker');
-    disp('PD heading autopilot');
+    disp('PID heading autopilot, RK4 integration');
     disp('--------------------------------------------------------------------');
     disp('Simulating...');
 end
