@@ -9,7 +9,7 @@ t_final = 700;           % Final simulation time (sec)
 t_rudderexecute = 100;   % Time rudder is executed (sec)
 h = 0.1;                 % Sampling time (sec)
 
-disp('Turning cirlce for the Mariner-class cargo vessel')
+disp('Turning circle for the Mariner-class cargo vessel')
 
 % Mariner class cargo ship, cruise speed U0 = 7.7 m/s (see mariner.m)
 x  = zeros(7,1);     % x  = [ u v r x y psi delta ]' (initial values)

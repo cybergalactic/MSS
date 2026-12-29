@@ -10,7 +10,7 @@ function [MA,CA] = imlay61(a,b,nu,r44)
 %         nu = [u, v, w, p, q, r]': generalized velocity vector
 %         r44: hydrodynamic added moment MA(4,4) = r44 * Ix in roll.
 %              If r44 is not specified, MA(4,4) = 0.
-%              Typically values for r44 are 0.2-0.4.
+%              Typical values for r44 are 0.2-0.4.
 %
 % Output: MA: 6x6 diagonal hydrodynamic added mass system matrix
 %         CA: 6x6 hydrodynamic added Coriolis and centripetal matrix

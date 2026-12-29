@@ -19,7 +19,7 @@ function SIMnpsauv()
 %   ssa.m                 - Angle wrapping
 %
 % References:
-%   E. M. Coates and T. I. Fossen (2025). Aspherical Amplitude–Phase Formulation 
+%   E. M. Coates and T. I. Fossen (2025). A Spherical Amplitude–Phase Formulation 
 %       for 3-D Adaptive Line-of-Sight (ALOS) Guidance with USGES Stability
 %       Guarantees, Automatica, Submitted. 
 %   T. I. Fossen & P. Aguiar (2024). A Uniform Semiglobal Exponential  

@@ -86,7 +86,7 @@ for i=1:N+1
     w = -alpha * sqrt(abs(sigma)) * s + v;
     delta_c = (T/K) * w;
     
-    % Norrbin model for the Zefakkel
+    % Norrbin model for the Zeefakkel
     [psi_dot,r_dot,delta_dot] = zeefakkel(r,U,delta,delta_c,d_r); 
     
     % store simulation data in a table (for testing)

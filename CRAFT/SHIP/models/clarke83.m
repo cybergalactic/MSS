@@ -5,7 +5,7 @@ function [M,N] = clarke83(U,L,B,T,Cb,R66,xg,T_surge)
 % sets of model tests. The first data set (Yv, Yr, Nv, Nr) is obtained from 
 % rotating arm model experiments, while the second data set 
 % (Yvdot, Yrdot, Nvdot, Nrdot, Yv, Yr, Nv, Nr) was obtained from a PMM model.
-% Added mass in surge is approximated by Sodings formula: 
+% Added mass in surge is approximated by Söding's formula: 
 %
 %   Xudot = -addedMassSurge(m,L)
 %
