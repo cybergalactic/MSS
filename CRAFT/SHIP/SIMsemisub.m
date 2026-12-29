@@ -44,9 +44,9 @@ nu_c = [-1.0 -0.2 0 0 0 0]';    % ocean current velocities
 % Nonlinear PID controller  
 psi_d = deg2rad(10);            % Heading angle step
 eta_ref = [0 0 psi_d]';         % DP system setpoints
-wn = 0.2;                       % Closed-loop natural frequency (rad/s)
-zeta = 1.0;                     % Closed-loop relative damping factor  
-T_f = 5;                        % Low-pass filter time constant (s)
+wn = diag([0.20 0.20 0.25]);     % Surge, sway and yaw natural frequencies (rad/s)
+zeta = diag([1.0 1.0 0.75]);    % Surge, sway and yaw damping ratios
+T_f = 12;                       % Setpoint low-pass filter time constant (s)
 
 % Initial values at CO
 eta = [0 0 0 deg2rad(10) deg2rad(5) 0]';   % Generalized position vector
