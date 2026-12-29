@@ -1,8 +1,8 @@
 function SIMsemisub()
 % This script simulates a semisubmersible with two pontoons and four columns.
-% rig.m supplies the model matrices at CG for integration. Following
-% Fossen (2027), eta, nu, M and the DP wrench refer to the selected CO.
-% The suffix _CG identifies quantities referred to CG.
+% rig('CG') supplies the model matrices at CG. The simulator transfers
+% them to the selected CO, where eta, nu and the DP wrench are expressed.
+% The CO defaults to midships on the design waterline.
 %
 % Main characteristics:
 %   m = 27 162 500 kg (mass)
@@ -30,13 +30,13 @@ clear PIDnonlinearMIMO;        % Clear persistent integrator state
 % ------------------------------------------------------------------------------
 %% USER INPUTS
 % ------------------------------------------------------------------------------
-% Select the craft CO by its offset from CG in FSD metres. Zero selects CG.
+% Select the craft CO by its offset from CG in FSD meters. Zero selects CG.
 craft_CO_shift_m = r_bW_CG;
 craft_CO_description = 'Midships on the design waterline';
 r_bG = -craft_CO_shift_m(:);
 
-T_final = 200;	               % Final simulation time (s)
-h = 0.1;                       % Sampling time (s)
+T_final = 200;	                % Final simulation time (s)
+h = 0.1;                        % Sampling time (s)
 
 % Environmental data
 nu_c = [-1.0 -0.2 0 0 0 0]';    % ocean current velocities
@@ -44,7 +44,7 @@ nu_c = [-1.0 -0.2 0 0 0 0]';    % ocean current velocities
 % Nonlinear PID controller  
 psi_d = deg2rad(10);            % Heading angle step
 eta_ref = [0 0 psi_d]';         % DP system setpoints
-wn = diag([0.20 0.20 0.25]);     % Surge, sway and yaw natural frequencies (rad/s)
+wn = diag([0.20 0.20 0.25]);    % Surge, sway and yaw natural frequencies (rad/s)
 zeta = diag([1.0 1.0 0.75]);    % Surge, sway and yaw damping ratios
 T_f = 12;                       % Setpoint low-pass filter time constant (s)
 
@@ -56,18 +56,13 @@ nu  = zeros(6,1);                          % Generalized velocity vector
 t = 0:h:T_final;                % Time vector from 0 to T_final          
 nTimeSteps = length(t);         % Number of time steps
 
-% nu_CG = H * nu and tau = H' * tau_CG.
+% nu_CG = H * nu and tau = H' * tau_CG. The linearized displacements
+% satisfy eta_CG = H * eta about the upright equilibrium.
 H = Hmtrx(r_bG);
-Hinv = Hmtrx(-r_bG);
-M = H' * M_CG * H;             % System inertia at CO for DP tuning
-Minv_CG = invQR(M_CG);
-
-% The CG heave state is measured from upright hydrostatic equilibrium.
-r_nG_equilibrium = Rzyx(0, 0, eta(6)) * r_bG;
-R = Rzyx(eta(4), eta(5), eta(6));
-eta_CG = eta;
-eta_CG(1:3) = eta(1:3) + (R * r_bG - r_nG_equilibrium);
-nu_CG = H * nu;
+M = H' * M_CG * H;
+D = H' * D_CG * H;
+G = H' * G_CG * H;
+Minv = invQR(M);
 
 % Display simulation options
 fprintf('Coordinate origin (CO): %s\n', craft_CO_description);
@@ -79,12 +74,6 @@ displayControlMethod();
 simdata = zeros(nTimeSteps, 12); % Pre-allocate matrix for efficiency
 
 for i=1:nTimeSteps
-
-    % Position and velocity at CO for DP and logging
-    nu = Hinv * nu_CG;
-    eta = eta_CG;
-    R = Rzyx(eta(4), eta(5), eta(6));
-    eta(1:3) = eta_CG(1:3) + (r_nG_equilibrium - R * r_bG);
 
     % Apply the position and heading perturbations at CO.
     eta(1) = eta(1) + 0.01 * randn;
@@ -101,17 +90,12 @@ for i=1:nTimeSteps
     % Store data for presentation
     simdata(i,:) = [eta', nu'];
 
-    % Shift the perturbed position and the DP wrench to CG for integration.
-    R = Rzyx(eta(4), eta(5), eta(6));
-    eta_CG = eta;
-    eta_CG(1:3) = eta(1:3) + (R * r_bG - r_nG_equilibrium);
-    tau_thr_CG = Hinv' * tau_thr;
-    nudot_CG = Minv_CG * (tau_thr_CG - D_CG * (nu_CG - nu_c) - G_CG * eta_CG);
-
-    % Euler integration at CG (Fossen 2027, Eqs. B27-B28).
+    % At CO, M * nu_dot + D * (nu - nu_c) + G * eta = tau_thr
+    nudot = Minv * (tau_thr - D * (nu - nu_c) - G * eta);
+    % Euler integration at CO (Fossen 2027, Eqs. B27-B28)
     J = eulerang(eta(4), eta(5), eta(6));
-    nu_CG = nu_CG + h * nudot_CG;
-    eta_CG = eta_CG + h * J * nu_CG;
+    nu = nu + h * nudot;
+    eta = eta + h * J * nu;
 
 end
 
