@@ -14,13 +14,10 @@ function tauN = headingAutopilot( ...
 %    Kd = M(6,6) * 2 * zeta * wn
 %    Ki = 1/10 * Kp * wn
 %
-% Persistent variables:
-%    The integral state z_int is a persistent variable that should be cleared by
-%    adding:
+% The integral state z_int and reference states psi_d, r_d, and a_d are
+% persistent. Reset them at the start of each simulation by calling:
 %
 %    clear headingAutopilot;
-%
-% in the top of the script calling the function.
 %
 % Inputs:
 %   psi     : Yaw angle (rad)
@@ -37,8 +34,8 @@ function tauN = headingAutopilot( ...
 %   tauN_max : Positive yaw moment limit (Nm), default Inf. A finite limit
 %              enables anti-windup. Use [] to select a default.
 %
-% Outputs:
-%   tauN    : Autopilot yaw moment command (Nm)
+% Output:
+%   tauN     : Autopilot yaw moment command (Nm)
 %
 % References:
 %
