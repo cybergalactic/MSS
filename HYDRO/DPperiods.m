@@ -50,7 +50,7 @@ M11 = MRB(1,1) + A(1,1,1);
 M22 = MRB(2,2) + A(2,2,1);
 M66 = MRB(6,6) + A(6,6,1);
 
-if flagBV == 0  % if no visocus damping, use 20% of max Bii as LF estimate
+if flagBV == 0  % if no viscous damping, use 20% of max Bii as LF estimate
     B11 = 0.2 * max(B(1,1,:));
     B22 = 0.2 * max(B(2,2,:));
     B66 = 0.2 * max(B(6,6,:));

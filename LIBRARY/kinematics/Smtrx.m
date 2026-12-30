@@ -1,6 +1,6 @@
 function S = Smtrx(a)
 % S = Smtrx(a) computes the 3x3 vector skew-symmetric matrix S(a) = -S(a)'.
-% The corss product satisfies: a x b = S(a)b. The inverse can be computed
+% The cross product satisfies: a x b = S(a)b. The inverse can be computed
 % as: vex(S(a)) = a 
 %
 % Author:   Thor I. Fossen

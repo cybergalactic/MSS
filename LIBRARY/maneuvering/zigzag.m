@@ -10,7 +10,7 @@ function [t,u,v,r,x,y,psi,U] = zigzag(ship,x,ui,t_final,t_rudderexecute, ...
 % t_final:         final simulation time
 % t_rudderexecute: time for which control input is activated
 % h:               sampling time
-% maneuve          [rudder angle, heading angle]. Default 20-20 deg, i.e. 
+% maneuver          [rudder angle, heading angle]. Default 20-20 deg, i.e. 
 %                  maneuver = [20, 20] rudder is changed to maneuver(1) when 
 %                  heading angle is larger than maneuver(2)
 %

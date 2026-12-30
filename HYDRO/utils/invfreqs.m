@@ -200,7 +200,7 @@ function a = apolystab(a,realFlag)
 %APOLYSTAB  Stabilize filter, analog
 %   inputs: a - denominator polynomial
 %           realFlag - 1 for real, 0 for complex
-%   returns stabilized denoninator polynomial
+%   returns stabilized denominator polynomial
 if length(a)>0
     v=roots(a);
     vind=find(real(v)>0);

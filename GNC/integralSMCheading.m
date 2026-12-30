@@ -8,7 +8,7 @@ function delta = integralSMCheading(...
 % 
 % where delta is the rudder angle. The input gain, K_nomoto, is found from 
 % the steady-state condition, r_max = K_nomoto * delta_max, while T_nomoto 
-% is the time constant in yaw observered during steady turning.
+% is the time constant in yaw observed during steady turning.
 %
 % The heading autopilot (Equation 16.479 in Fossen 2027) sliding surface
 % and control law are
@@ -34,7 +34,7 @@ function delta = integralSMCheading(...
 %   a_d: desired yaw acceleration (rad/s^2)
 %   K_d: PID control gain, multiplied with the sliding surface sigma
 %   K_sigma: SMC gain
-%   lambda: constant defining the dynamics on the slideing surface
+%   lambda: constant defining the dynamics on the sliding surface
 %   phi_b: boundary layer thickness
 %   K_nomto: Nomoto gain constant (1/s)
 %   T_nomto: Nomoto time constant (s)

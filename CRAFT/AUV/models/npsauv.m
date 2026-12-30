@@ -52,7 +52,7 @@ function [xdot, U, M, B_delta] = npsauv(x, ui, Vc, betaVc, vD_c)
 %   xdot = npsauv(x,ui,Vc,betaVc)     : Return xdot, horizontal currents
 %
 % M-file Simulators:
-%   SIMnpsauv.m : Script demonstrating MIMO PID heading and deph control
+%   SIMnpsauv.m : Script demonstrating MIMO PID heading and depth control
 %                 as well as 3-D ALOS path-following control.
 %
 % Reference: 
@@ -126,7 +126,7 @@ r3 = (1/2) * rho * L^3;
 r4 = (1/2) * rho * L^4;
 r5 = (1/2) * rho * L^5;
 
-% Nondimensional mass and hydrodynamic derivaties
+% Nondimensional mass and hydrodynamic derivatives
 m = mass / r3;
 
 Xpp   =  7.0e-3; Xqq    = -1.5e-2; Xrr   =  4.0e-3; Xpr   =  7.5e-4;
@@ -208,7 +208,7 @@ tau6 = r3 * u_r^2*Nprop + r3*u_r^2*Ndr*delta_r;
 tau_control = [tau1; tau2; tau3; tau4; tau5; tau6];
 
 % 2-DOF constant input matrix B_delta for the control surfaces in pitch and 
-% yaw, accessable by: [~,~,M, B_delta] = npsauv()
+% yaw, accessible by: [~,~,M, B_delta] = npsauv()
 if nargin == 0
     %   [tau5; tau6] = u^2 * B_delta * u_delta + b0
     %   u_delta = [ delta_r delta_s delta_bp delta_bs ]' 

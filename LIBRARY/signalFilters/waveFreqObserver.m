@@ -9,11 +9,11 @@ function [x_next, omega_e] = waveFreqObserver(x, y, w_f, K_f, h)
 %   x2_dot = w_f^2 * (y - x1) - 2 * w_f * x2
 %   theta_w_dot = K(A) * x1 * (x2_dot - theta_w * x1)
 %
-% The encounter frequency estimate omega_e is implicitely given by 
+% The encounter frequency estimate omega_e is implicitly given by 
 % theta_w = -omega_e^2.
 %
 % Inputs:
-%   x     - Current state vector (3x1 vector), inital value [0; 0; 0.5^2]
+%   x     - Current state vector (3x1 vector), initial value [0; 0; 0.5^2]
 %   y     - Motion measurement with wave-induced disturbance (scalar)
 %   w_f   - Filter natural frequency, larger than the encounter frequency w_e 
 %   K_f   - Observer gain
@@ -27,7 +27,7 @@ function [x_next, omega_e] = waveFreqObserver(x, y, w_f, K_f, h)
 %   exWaveFreqObserver.m
 %
 % Reference:
-%   D. J. Belleter, R. Galeazzi and T. I. Fossen (2015). Experimenal Verification
+%   D. J. Belleter, R. Galeazzi and T. I. Fossen (2015). Experimental Verification
 %   of a Globally Exponentially Stable Nonlinear Wave Encounter Frequency
 %   Estimator. Ocean Engineering 97(15), 48–56.
 %

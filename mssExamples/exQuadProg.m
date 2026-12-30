@@ -16,7 +16,7 @@ Umax = 10;    % Maximum speed
 % Waypoint #0
 t0 = 0;       % Time
 x0 = 10;      % x-position 
-y0 = 10;      % y-psoition
+y0 = 10;      % y-position
 U0 = 0;       % Speed
 
 % waypoint #1 
@@ -30,7 +30,7 @@ psi0 = atan2(y1-y0,x1-x0);
 psi1 = psi0;                  % Last waypoint equals direction of previous
 
 %% MAIN LOOP for computation of the 9 unknowns,
-% Time t1 and the polynominal parameters x = [a3 a2 a1 a0 b3 b2 b1 b0]'
+% Time t1 and the polynomial parameters x = [a3 a2 a1 a0 b3 b2 b1 b0]'
 Jbar_min = 1e10;
 
 for dt = 1:100

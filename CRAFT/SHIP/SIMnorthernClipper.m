@@ -39,7 +39,7 @@ T_f = 10;                       % Setpoint LP-filter time constant
 %   #5 Right main propeller (RPM)
 %   #6 Left main propeller (RPM)
 L    =  76.2;                           % Length of ship (m)
-T_n = 1;                                % Propeler speed time constant (s)
+T_n = 1;                                % Propeller speed time constant (s)
 
 % Thrust_max(i) = K(i) * n_max(i)^2
 n_max = [250, 250, 250, 250, 160, 160]'; % RPM saturation limits

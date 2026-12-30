@@ -10,8 +10,8 @@ clc;
  B = 20.6;              %Breadth overall, m
  Ta = 9;                %Draught Aft, m
  Tf = 8.95;             %Draught Fore, m
- Tm = (Ta+Tf)/2;        %Midle Draught, m
- i = 17;                %Number of theoretial frame from U to V form  of the hull
+ Tm = (Ta+Tf)/2;        %Middle Draught, m
+ i = 17;                %Number of theoretical frame from U to V form  of the hull
  
  Ac = 80;               %Aft underhull area, m^2
  Hc = 0.6886;           %Hull coefficient
@@ -23,17 +23,17 @@ clc;
  hr = 6.8;              %Spindle Rudder Height, m
  Ir = 70;               %Distance from 10-th theoretical frame to rudder, m 
  cr = 1;                %Rudder shape correcting coefficient (for rectangular or trapeze rudders cr = 1)
- k = 1;                 %Addition coefficient (For common rudders k=1, for rudders after ruderpost k = 1.3, for tail rottors k = 0.9)
- %Propeler
+ k = 1;                 %Additional coefficient (For common rudders k=1, for rudders after rudderpost k = 1.3, for tail rotors k = 0.9)
+ %Propeller
  Dp = 5.3;              %Propellers diameter, m
  Pitch = 4.998;         %Propellers pitch, m
  P_Dp = (Pitch/Dp);     %Pitch Ratio
  Z = 4;                 %Number of Blades
  Q = 0.6;               %Disk Ratio (Expanded Area)
-%Miscelanous
+%Miscellaneous
  Ctv = 0.005;           %coarse pitch stop coefficient
  
- %Water resistence forces coefficients
+ %Water resistance forces coefficients
   
  Cbyb = 0.0921;         
  c2 = 0.6101;           
@@ -51,7 +51,7 @@ clc;
  psi1 = (Ta-Tf)/L;      %Static trim
  psi2 = 0;              %Dynamic trim
   Cappa = 1 - 3*Ac/(L*Tm*(20-i))+0.054*(psi1+psi2)*L/Tm; %Corrected hull coefficient
-  Ald = L*Tm*Cappa;     %Corrected area of deepped logitudinal plane's part, m^2 
+  Ald = L*Tm*Cappa;     %Corrected area of deepped longitudinal plane's part, m^2 
   Are = 1.05*Ar;        %Effective rudder area, m^2
   
   Xdp=(Ar0+Ardp*sqrt(1+Ctv))/(Ar0+Ardp*(1+Ctv)); %Propellers influence coefficient
@@ -64,7 +64,7 @@ clc;
   Irm = Ir/L;           %Relative distance from 10-th theoretical frame to rudder
   
  m2 = 0.0271;           %Water resistance coefficient 
- Cwmw =(0.739+8.7*Tm/L)*(1.611*Cappa^2-2.873*Cappa+1.33); %Demphing moment coeffisient
+ Cwmw =(0.739+8.7*Tm/L)*(1.611*Cappa^2-2.873*Cappa+1.33); %Damping moment coefficient
  
  %Kinematic parameters
  

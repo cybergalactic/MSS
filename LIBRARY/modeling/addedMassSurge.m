@@ -1,6 +1,6 @@
 function [A11, ratio] = addedMassSurge(m, L, rho)
 % The function A11 = addedMassSurge(m,L,rho) approximates the added mass 
-% in surge bythe formula of Söding (1982):
+% in surge by the formula of Söding (1982):
 %
 %   A11 = -Xudot = 2.7 * rho * nabla^(5/3) / L^2
 %

@@ -49,7 +49,7 @@ function [CL,CD] = coeffLiftDrag(b,S,CD_0,alpha,sigma,display)
 %   2024-10-31 Bug fixes and added plot for optimal alpha corresponding to max(CL/CD)
 
 % Oswald efficiency number
-% 0.3-0.4 is typically values for a cylinder-shaped AUVs and torpedos
+% 0.3-0.4 are typical values for cylinder-shaped AUVs and torpedoes
 % 0.5-0.7 is typically for streamlined AUVs such as the NPS AUV
 e = 0.3; 
 

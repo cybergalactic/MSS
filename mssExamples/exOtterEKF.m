@@ -8,7 +8,7 @@
 % near 0.2 m/s to illustrate the limits of course estimation and control.
 % Use SIMotter for path following and optional wave excitation.
 %
-% NOTE that the estimates of SOG and COG start to osciallate when the USV
+% NOTE that the estimates of SOG and COG start to oscillate when the USV
 % speed is smaller than or close to 0.2 m/s. In this case, the course angle is
 % not well-defined nor observable by the EKF.
 %

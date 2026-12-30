@@ -1,6 +1,6 @@
 function CY_2D = Hoerner(B,T)
 % Hoerner computes the 2D Hoerner cross-flow form coeff. as a function of B and T.
-% he data is digizied and interpolation is used to compute other data points 
+% The data is digitized and interpolation is used to compute other data points 
 % than those in the table
 %
 %  CY_2D = Hoerner(B,T)

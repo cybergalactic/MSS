@@ -7,7 +7,7 @@ function plot_wamitidf(filename,colorcode,figno)
 %
 % >> plot_wamitidf(filename,colorcode,figno)
 %
-% >> plot_wamitidf(filename);  plot filname.gdf in Figure 1 with default color
+% >> plot_wamitidf(filename);  plot filename.gdf in Figure 1 with default color
 %
 % -------------------------------------------------------------------------
 % Inputs:

@@ -17,7 +17,7 @@ constant = mssConstants();
 rho = constant.rho_water;
 L = 175;                    % Length of ship (m)
  
-% Lineari model using nondimensional matrices and states with dimension; 
+% Linear model using nondimensional matrices and states with dimension; 
 % see Eq. (D.13) in Fossen (2027, Appendix D):
 %   T * M' * inv(T) * v_dot + (U/L) * T * N' * inv(T) * v + 
 %      (U/L)^2 * T * G' * inv(T) * eta = (U^2/L) * T * b' * delta

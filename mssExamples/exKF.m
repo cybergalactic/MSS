@@ -20,7 +20,7 @@
 % Date:      17 Oct 2018
 % Revisions: 28 Feb 2020, minor updates of notation
 %            29 Mar 2020, added ssa() and new logic for no measurements 
-%            8 Dec 2021,  map inital yaw angle to [-pi, pi)
+%            8 Dec 2021,  map initial yaw angle to [-pi, pi)
 
 %% USER INPUTS
 T_final = 100; % Final simulation time (s)
@@ -35,7 +35,7 @@ end
 h  = 1/f_s; 	  % Sampling time: h  = 1/f_s (s) 
 h_m = 1/f_m;
 
-% Model paramters for mass-damper system (x1 = yaw angle, x2 = yaw rate)
+% Model parameters for mass-damper system (x1 = yaw angle, x2 = yaw rate)
 A = [0 1
      0 -0.1 ];
 B = [0
@@ -55,7 +55,7 @@ x = [0 0]';
 u = 0;
 
 % Initialization of Kalman filter
-x_prd = [ssa(10) 0]';                  % Map inital yaw angle to [-pi, pi)
+x_prd = [ssa(10) 0]';                  % Map initial yaw angle to [-pi, pi)
 P_prd = diag([1 1]);
 Qd = 1;
 Rd = 10;

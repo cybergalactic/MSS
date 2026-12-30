@@ -5,8 +5,8 @@ function [Krad,Ainf_hat] = FDIRadMod(W,A,Ainf,B,FDIopt,Dof)
 %
 % Use: [Krad,Ainf_hat]=FDIRadMod(W,A,Ainf,B,FDIopt,Dof)
 %
-% W      - is the vector of frequencies at which A(w) and B(w) are compued.
-% A      - is the vector of frequency dependant added mass coeffiricents A(w),
+% W      - is the vector of frequencies at which A(w) and B(w) are computed.
+% A      - is the vector of frequency dependent added mass coefficients A(w),
 % Ainf   -  is the infinite frequency added mass coefficient,
 % B      - is the vector of potential damping coefficients B(w),
 % FDIopt - is a structure with the following fields,
@@ -16,7 +16,7 @@ function [Krad,Ainf_hat] = FDIRadMod(W,A,Ainf,B,FDIopt,Dof)
 %    FDIopt.AinfFlag - if set to 1, the algorithm uses Ainf (3D hydrodynamic data), 
 %                      if set to 0, the algorithm estimates Ainf (2D hydrodynamic data);
 %    FDIopt.Method   - There are 3 parameter estimation methods (1,2,3). See help
-%                      of fit_siso_fresp. Recomended method 2 
+%                      of fit_siso_fresp. Recommended method 2 
 %                      (best trade off between accuracy and speed)
 %    FDIopt.Iterations - Related to parameter estimation methods 2 and 3. See help of
 %                      fit_siso_fresp. Typical value 20.
@@ -33,25 +33,25 @@ function [Krad,Ainf_hat] = FDIRadMod(W,A,Ainf,B,FDIopt,Dof)
 %                      frequency of the dataset used for identification.
 %                      Typical value 5.
 %
-% Dof [i j] - vector with the coupling to be indentified. i=1,2,..,6. j=1,2,...,6. 
+% Dof [i j] - vector with the coupling to be identified. i=1,2,..,6. j=1,2,...,6. 
 %
 % Description:
 %
-% The function first prompts the user to select the range of freuencies to
-% for idnetification. This is done by clicking with the mouse on a
+% The function first prompts the user to select the range of frequencies to
+% for identification. This is done by clicking with the mouse on a
 % plot of the added mass and damping. The low-frequency data point should be clicked first, 
 % then the high-frequency point, and finally press return. The selected data is
 % then re-plotted.
 %
-% After selecting the freuquency range, the function allows the elimination
+% After selecting the frequency range, the function allows the elimination
 % of data wildpoints. This is done by clicking the points that are to be
 % eliminated. Click on all the points to be eliminated and then press
-% enter. This does not affect the original data, so if a point in deleted
-% accidentaly, the function should can be recalled.
+% enter. This does not affect the original data, so if a point is deleted
+% accidentally, the function can be recalled.
 %
 % After preparing the data, the function estimates a best order
 % approximation based on a measure of fitting of added-mass and damping.
-% This is based on the coefficient of determnation R2 commonly used in
+% This is based on the coefficient of determination R2 commonly used in
 % statistics. 
 %
 % The used has the final option of changing the order via a keyboard input,
@@ -62,7 +62,7 @@ function [Krad,Ainf_hat] = FDIRadMod(W,A,Ainf,B,FDIopt,Dof)
 % Date 2009/9/1, Trondheim, Norway.
 % Revisions:
 
-%% Prepapre data for identification: Select frequency range and eliminate
+%% Prepare data for identification: Select frequency range and eliminate
 [A,B,W]=EditAB(A,B,W);
 
 %% Compute the retardation function Freq response K(jw)

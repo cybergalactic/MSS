@@ -19,7 +19,7 @@ function SIMnpsauv()
 %   ssa.m                 - Angle wrapping
 %
 % References:
-%   E. M. Coates and T. I. Fossen (2025). Aspherical Amplitude–Phase Formulation 
+%   E. M. Coates and T. I. Fossen (2025). A Spherical Amplitude–Phase Formulation 
 %       for 3-D Adaptive Line-of-Sight (ALOS) Guidance with USGES Stability
 %       Guarantees, Automatica, Submitted. 
 %   T. I. Fossen & P. Aguiar (2024). A Uniform Semiglobal Exponential  
@@ -96,7 +96,7 @@ n = 1000;                      % Initial propeller speed (rpm)
 n_d = 1300;                    % Desired propeller speed (rpm)
 rangeCheck(n_d, 0, 1500);      % Check if within operational limits
 
-% Intitial state vector
+% Initial state vector
 x = [U; zeros(5,1); xn; yn; zn; phi; theta; psi; 0; 0; 0; 0; n];
 
 % Time vector initialization
@@ -123,7 +123,7 @@ z_int = 0;                     % Integral state for depth control
 theta_int = 0;                 % Integral state for pitch control
 psi_int = 0;                   % Integral state for yaw control
 
-% Depth controller (suceessive-loop closure)
+% Depth controller (successive-loop closure)
 z_d = zn;                      % Initial depth target (m)
 wn_d_z = 0.02;                 % Natural frequency for depth control
 Kp_z = 0.1;                    % Proportional gain for depth
@@ -156,7 +156,7 @@ gamma_h = 0.001;            % adaptive gain, horizontal plane
 gamma_v = 0.001;            % adaptive gain, vertical plane
 M_theta = deg2rad(20);      % maximum value of estimates, alpha_c, beta_c
 
-% Additional parameter for straigh-line path following
+% Additional parameter for straight-line path following
 R_switch = 5;               % radius of switching circle
 K_f = 0.4;                  % LOS observer gain
 

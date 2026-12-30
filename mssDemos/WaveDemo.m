@@ -8,11 +8,11 @@ echo on; close all
 
 Hs   = 10;          % Significant wave height
 wmax = 3.0;         % Maximum wave frequency
-To   = 5.0;         % Peak period of the wawe spectrum
+To   = 5.0;         % Peak period of the wave spectrum
 wo   = 2 * pi /To;  % Peak frequency 
 
 %  SpecType and Par = [p1, p2, p3,..., pn]:
-%   SpecType = 1 : Bretschneither (p1 = A, p2 = B)
+%   SpecType = 1 : Bretschneider (p1 = A, p2 = B)
 %   SpecType = 2 : Pierson-Moskowitz (p1 = Vwind20) 
 %   SpecType = 3 : ITTC-Modified Pierson-Moskowitz (p1 = Hs, p2 = T0)
 %   SpecType = 4 : ITTC-Modified Pierson-Moskowitz (p1 = Hs, p2 = T1)

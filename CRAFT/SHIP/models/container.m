@@ -31,7 +31,7 @@ function [xdot,U] = container(x,ui)
 %   2001-07-18 : Added output U, changed order of x-vector.
 %   2001-07-20 : Changed my = 0.000238 to my = 0.007049.
 %   2022-07-22 : Corrected the equation for up = u * (...
-%   2024-04-19 : Added compability to GNU Octave.
+%   2024-04-19 : Added compatibility to GNU Octave.
 
 if (length(x) ~= 10), error('x-vector must have dimension 10 !'); end
 if (length(ui) ~= 2), error('u-vector must have dimension  2 !'); end

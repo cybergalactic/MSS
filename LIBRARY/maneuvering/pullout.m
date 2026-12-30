@@ -12,7 +12,7 @@ function [t,r1,r2] = pullout(ship,x,ui,h)
 %
 % Outputs :
 % t         : Time vector
-% r1,r2 =   : Yaw rates for positiv and negative pullouts
+% r1,r2 =   : Yaw rates for positive and negative pullouts
 %
 % Author:   Thor I. Fossen
 % Date:     25th July 2001

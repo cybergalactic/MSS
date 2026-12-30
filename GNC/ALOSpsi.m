@@ -34,7 +34,7 @@ function [psi_ref,y_e,beta_c_hat,k_active] = ALOSpsi(x,y,Delta_h,gamma_h,h,R_swi
 %   wpt.pos.x = [x1, x2,..,xn]' array of waypoints expressed in NED (m)
 %   wpt.pos.y = [y1, y2,..,yn]' array of waypoints expressed in NED (m)
 %
-% Feasibility citerion: 
+% Feasibility criterion: 
 %   The switching parameter R_switch > 0 must satisfy, R_switch < dist, 
 %   where dist is the distance between the two waypoints at k and k+1:
 %     dist = sqrt(   ( wpt.pos.x(k+1) - wpt.pos.x(k) )^2 
@@ -58,7 +58,7 @@ function [psi_ref,y_e,beta_c_hat,k_active] = ALOSpsi(x,y,Delta_h,gamma_h,h,R_swi
 % Author:    Thor I. Fossen
 % Date:      2023-03-23
 % Revisions: 
-%   2024-04-01 - Added compability to LOSobserver.m
+%   2024-04-01 - Added compatibility to LOSobserver.m
 %   2025-12-07 - Added optional outputs beta_c_hat and k_active
 
 persistent k;        % active waypoint index, initialized by 'clear ALOSpsi'

@@ -456,11 +456,11 @@ if exist([filename '.1'])
     
    % check to see if data contain the zero and INF frequencies
    if isempty(find(unique_periods==-1))
-       error('Run WAMIT with periods: -1 0 p1 p2 p3...pn where pi are postive periods');
+       error('Run WAMIT with periods: -1 0 p1 p2 p3...pn where pi are positive periods');
    end
     
    if isempty(find(unique_periods==0))
-       error('Run WAMIT with periods: -1 0 p1 p2 p3...pn where pi are postive periods');
+       error('Run WAMIT with periods: -1 0 p1 p2 p3...pn where pi are positive periods');
    end     
 
     % Frequencies (inf is chosen as 10 rad/s)
@@ -588,7 +588,7 @@ format_string = '%n %n %n %n %n %n %n';   % Wamit manual page 4-8
 
 N = length(per);
 
-% Exstract all unique periods and wave directions 
+% Extract all unique periods and wave directions 
 periods = unique(per);
 ang     = unique(beta);
 
@@ -675,7 +675,7 @@ vessel.drift = readWamitMeanDrift(WDfile, vessel.main.rho, vessel.main.g, ULEN);
 %-------------------------------------------------------------------------
 vessel.headings = (pi/180)*(0:10:350);
 
-% correct sign of flipped motions RAOs by modyfying the phases in sway, 
+% correct sign of flipped motions RAOs by modifying the phases in sway, 
 % roll and yaw (2, 4, 6) by pi
 rao_sign = [0 1 0 1 0 1];
 for i = 1:6

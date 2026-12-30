@@ -9,11 +9,11 @@ function waveresponse345(a, beta,T_0, zeta4,T4,GMT, Cb, U, L, B, T)
 %
 % a      Wave amplitude (m)
 % beta   Wave direction (rad) where beta = pi (i.e. 180 deg) is head seas
-% T_0    Wave periode (s) corresponding to the wave frequency w_0 = 2 pi/T_0
+% T_0    Wave period (s) corresponding to the wave frequency w_0 = 2 pi/T_0
 % zeta4  Relative damping factor in roll
-% T4     Natural roll periode (s)
-% GMT    Transver metacentric height (m)
-% Cb     Block coefficeint 
+% T4     Natural roll period (s)
+% GMT    Transverse metacentric height (m)
+% Cb     Block coefficient 
 % U      Ship speed (m/s)
 % L      Length (m)
 % B      Breadth (m)
@@ -57,9 +57,9 @@ G = kappa * f * (6/L) * (1/sigma) * ( sin(sigma)/sigma - cos(sigma) );
 wn  = sqrt(g/(2*T));
 zeta = (A^2/(B*alpha^3)) * sqrt(1/(8*k^3*T));
 
-% Roll model (simplifed version of Jensen et al., 2004)
+% Roll model (simplified version of Jensen et al., 2004)
 w4 = 2*pi/T4;                    % natural frequency
-C44 = rho * g * nabla * GMT;     % spring coeffient
+C44 = rho * g * nabla * GMT;     % spring coefficient
 M44 = C44/w4^2;                  % moment of inertia including added mass
 B44 = 2 * zeta4 * w4 * M44;      % damping coefficient
 M = sin(beta) * sqrt( B44 * rho*g^2/w_e );   % roll moment amplitude

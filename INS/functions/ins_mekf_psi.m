@@ -230,7 +230,7 @@ v_ins = v_ins + h * a_ins;                   % Exact discretization
 % exponential map for matrix Lie groups, ensuring an exact discretization 
 % of the quaternion differential equation: 
 %    q_ins_dot = Tquat(w_ins) * q_ins
-% You can replace the build-in Matlab function expm.m with the custom-made 
+% You can replace the built-in Matlab function expm.m with the custom-made 
 % MSS function expm_squaresPade.m for this computation.
 q_ins = expm(Tquat(w_ins) * h) * q_ins;      % Exponential map
 q_ins = q_ins / norm(q_ins);                 % Normalization

@@ -13,7 +13,7 @@
 %   quatMEKF.m  - MEKF using reference vectors
 %   magneticField.m - Magnetic field vectors for different cities
 % 
-% See also: SIMquatObserver.m (nonlinear quaternion.based obsever)
+% See also: SIMquatObserver.m (nonlinear quaternion-based observer)
 %  
 % References:
 %   Crassidis, J. L., F. L. Markley and Y. Cheng (2007). Survey of Nonlinear 

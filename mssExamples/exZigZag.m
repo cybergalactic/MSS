@@ -21,7 +21,7 @@ zigzag('mariner',x,ui,t_final,t_rudderexecute,0.1,[20,20]);
 % 20-10 zigzag maneuver for the  container ship (container.m)
 % Cruise speed 8.0 m/s
 disp(' '); 
-disp('Press a key to simulate: 20-10 zigzag manuver for a container ship'); 
+disp('Press a key to simulate: 20-10 zigzag maneuver for a container ship'); 
 pause;
  
 x     = [8.0 0 0 0 0 0 0 0 0 70]';   % x = [ u v r x y psi delta n ]' (initial values)
@@ -33,7 +33,7 @@ zigzag('container',x,ui,t_final,t_rudderexecute,0.1,[20,10]);
 
 % 10-10 zigzag maneuver for the Remus 100 AUV (remus100.m)
 disp(' '); 
-disp('Press a key to simulate: 20-20 zigzag manuver for the Remus100 AUV'); 
+disp('Press a key to simulate: 20-20 zigzag maneuver for the Remus100 AUV'); 
 pause;
 
 t_final = 100;           % final simulation time (sec) 

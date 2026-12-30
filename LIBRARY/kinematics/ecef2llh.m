@@ -1,6 +1,6 @@
 function [l,mu,h] = ecef2llh(x,y,z)
 % [l,mu,h] = ecef2llh(x,y,z) computes the longitude l (rad), latitude mu (rad)
-% and height h (m) above the surface of the WGS-84 elipsoid from the
+% and height h (m) above the surface of the WGS-84 ellipsoid from the
 % ECEF positions (x,y,z).
 %
 % Author:   Thor I. Fossen

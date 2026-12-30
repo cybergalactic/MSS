@@ -41,7 +41,7 @@ T_final = 200;                  % Duration of the simulation (s)
 RAO_update_period = 0.1;        % Compute RAO every ar 10 Hz
 nextRAOtime = 0;                % Next RAO update time
 
-% numFreqIntervals - Number of frequency intervals in wave spetrcum S(Omega)
+% numFreqIntervals - Number of frequency intervals in wave spectrum S(Omega)
 % numDirctions     - Number of wave directions in directional spectrum M(mu)
 numFreqIntervals = 60;          % Number of wave frequency intervals (>50)
 numDirections = 24;             % Number of wave directions (>15)

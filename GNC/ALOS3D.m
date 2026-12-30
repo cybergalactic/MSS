@@ -37,8 +37,8 @@ function [psi_ref, theta_ref, y_e, z_e, alpha_c_hat, beta_c_hat] = ...
 %   (x,y,z):  craft North-East-Down positions (m)
 %   Delta_h:  positive look-ahead distance, horizontal plane (m)
 %   Delta_v:  positive look-ahead distance, vertical plane (m)
-%   gamma_h:  positive parameter adapation gain, horizontal plane
-%   gamma_v:  positive parameter adapation gain, vertical plane
+%   gamma_h:  positive parameter adaptation gain, horizontal plane
+%   gamma_v:  positive parameter adaptation gain, vertical plane
 %   M_theta:  maximum parameter: abs(alpha_c) < M_theta, abs(beta_c) < M_theta
 %   h:        sampling time (s)
 %   R_switch: go to next waypoint when the inside the circle of radius R_switch (m)
@@ -46,7 +46,7 @@ function [psi_ref, theta_ref, y_e, z_e, alpha_c_hat, beta_c_hat] = ...
 %   wpt.pos.y = [y1, y2,..,yn]' 
 %   wpt.pos.z = [z1, z2,..,zn]' 
 %
-% Feasibility citerion: 
+% Feasibility criterion: 
 %   The switching parameter R_switch > 0 must satisfy, R_switch < dist, 
 %   where dist is the distance between the two waypoints at k and k+1:
 %      dist = sqrt(  ( wpt.pos.x(k+1) - wpt.pos.x(k))^2 
@@ -67,7 +67,7 @@ function [psi_ref, theta_ref, y_e, z_e, alpha_c_hat, beta_c_hat] = ...
 %  
 % Author:    Thor I. Fossen
 % Date:      2022-10-16
-% Revisions: 2024-04-01 - Added compability to LOSobserver.m
+% Revisions: 2024-04-01 - Added compatibility to LOSobserver.m
 
 % Persistent states
 persistent k;         % active waypoint index
@@ -118,7 +118,7 @@ else                            % else, continue with last bearing and depth
     zk_next = wpt.pos.z(n);
 end
 
-%% Compute azimuth ane elevation angles for straigh-line path
+%% Compute azimuth and elevation angles for straight-line path
 pi_h = atan2(  (yk_next-yk) , (xk_next-xk) );  
 pi_v = atan2( -(zk_next-zk) , sqrt( (xk_next-xk)^2 + (yk_next-yk)^2 ) );  
 

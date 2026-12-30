@@ -194,11 +194,11 @@ wageningen          % Thrust and torque coefficients of the Wageningen B-series 
 ### Kinematics
 
 ```matlab
-ecef2llh            % Longitude, latitude, and height from ECEEF positions x, y, and z
+ecef2llh            % Longitude, latitude, and height from ECEF positions x, y, and z
 euler2q             % Unit quaternion from Euler angles
 eulerang            % Computes the Euler angle transformation matrices J, Rzyx and Tzyx
 flat2llh            % Longitude, latitude, and height from flat-earth positions x, y, and z
-llh2ecef            % ECEEF positions x, y, and z from longitude, latitude, and height
+llh2ecef            % ECEF positions x, y, and z from longitude, latitude, and height
 llh2flat            % Flat-Earth positions x, y, and z from longitude, latitude, and height
 modalFromMDG        % Compute modal properties (time const., natural freqs., damping ratios) of a linear 6-DOF model
 R2euler             % Euler angles from rotation matrix elements
@@ -331,7 +331,7 @@ staticRollPitchYaw   % Static roll, pitch, and magnetic heading from IMU specifi
 exAUVHydrostatics  % Computation of the hydrostatic quantities for a cylinder-shaped AUV
 exBoxShapedShip    % Computation of the transverse metacentric height and the heave/roll periods of a box-shaped ship
 exEKF              % Discrete-time extended Kalman filter for a nonlinear second-order system
-exEKFparamterEstimation % Extended Kalman filter for simultaneous state and parameter estimation
+exEKFparameterEstimation % Extended Kalman filter for simultaneous state and parameter estimation
 exFeedback         % For-loop implementation for numerical integration of a 1st-order system under feedback and feedforward control
 exFFT              % Estimation of the wave encounter frequency from time series using the fast-Fourier transform (FFT)
 exPlotGM           % Compute and plot the GM_T and BM_T for an AUV diving from the surface to a given depth

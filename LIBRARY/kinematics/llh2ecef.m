@@ -1,7 +1,7 @@
 function [x,y,z] = llh2ecef(l,mu,h)
 % [x,y,z] = LLH2ECEF(l,mu,h) computes the  ECEF positions (x,y,z)
 % from longitude l (rad), latitude mu (rad) and height h above the surface 
-% of the WGS-84 elipsoid.
+% of the WGS-84 ellipsoid.
 %
 % Author:    Thor I. Fossen
 % Date:      2001-06-14

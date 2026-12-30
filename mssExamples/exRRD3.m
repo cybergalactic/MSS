@@ -13,7 +13,7 @@
 conversion % Load conversion factors
 
 u0     = 7.3;  % Initial speed (m/s)
-n_ref =  70;   % Desried propeller speed (RPM)
+n_ref =  70;   % Desired propeller speed (RPM)
 
 N = 10000;     % No. of samples
 h = 0.05;      % Sample time in seconds

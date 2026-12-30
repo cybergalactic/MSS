@@ -30,11 +30,11 @@ flag = 3;     % 1 = conventional SMC using sgn(sigma)
 T_hat = 30;             % ship time constant
 K_hat = 0.3;            % ship gain constant 
 n3 = 0.4;               % 3rd-order maneuvering coefficient
-n1 = 1;                 % 1st-order maneuvering coeffiecient, stable ship
+n1 = 1;                 % 1st-order maneuvering coefficient, stable ship
 K_sigma = 0.1;          % SMC gain
 phi = 0.001;            % boundary layer parameter tanh(sigma/phi)
 lambda = 0.1;           % sliding variable parameter lambda > 0
-z_psi = 0;              % intial integral state
+z_psi = 0;              % initial integral state
 
 % ship model parameters
 psi = 0;                % initial yaw angle (rad)
@@ -44,8 +44,8 @@ U = 4;                  % ship cruise speed (m/s)
 d_r = 0.37*deg2rad(1);  % d_r = K delta_0 (1 degree unknown rudder bias)
 
 % reference model
-wn = 0.1;               % reference model nataural frequnecy
-xd = [0 0 0]';          % inital reference model states (3rd order)
+wn = 0.1;               % reference model natural frequency
+xd = [0 0 0]';          % initial reference model states (3rd order)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% MAIN LOOP
@@ -68,7 +68,7 @@ for i=1:N+1
     xd_dot = Ad * xd + Bd * psi_ref;    
     
     % Conventional sliding mode controller 
-    % The rudder rudder dynamics is unknown and |d_r | < d_r^max
+    % The rudder dynamics is unknown and |d_r | < d_r^max
     e_psi   = ssa( psi - xd(1) );
     e_r     = r - xd(2);
     sigma = e_r + 2 * lambda * e_psi + lambda^2 * z_psi; 
@@ -92,7 +92,7 @@ for i=1:N+1
             end
     end
     
-    % Norrbin model for the ROV Zefakkel
+    % Norrbin model for the ROV Zeefakkel
     [psi_dot, r_dot, delta_dot] = zeefakkel(r,U,delta,delta_c,d_r); 
     
     % store simulation data in a table (for testing)

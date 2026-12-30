@@ -1,5 +1,5 @@
 function [As]=ident_retardation_FDna(W,Ajw,order,MethOpt,PlotOpt)
-%Script for the indentification of a parametric model
+%Script for the identification of a parametric model
 %of the A(jw) = B(w)/(jw) - A(w) 
 %
 %Theta_opt = argmin Sum_i |A(jwi)-P(Theta,jwi)/Q(Theta,jwi)|^2
@@ -7,24 +7,24 @@ function [As]=ident_retardation_FDna(W,Ajw,order,MethOpt,PlotOpt)
 % Use: [As]=ident_retardation_FD(W,Ajw,order,MethOpt,PlotOpt)
 %
 % Output:
-% Ks - the indetified transfer function object 
+% Ks - the identified transfer function object 
 %
 % Inputs:
-% W,Ajw - are the vectors of frequencuies and the complex 
+% W,Ajw - are the vectors of frequencies and the complex 
 %        frequency response A(jw) = B(w)/(jw) - A(w).
 % order -order of the parametric model to identify.
 % MethOpt - [method,iter] method options for LS freq dom regression: 
-%           1-quasilinar, 2-iterative quasilinear
+%           1-quasilinear, 2-iterative quasilinear
 %           3 - nonlinear iterative. (see fit_siso_fresp.m)
-% PlotOpt - Ploting options for the indetified model freq response
+% PlotOpt - Plotting options for the identified model freq response
 %           PlotOpt= [PlotFlag,LogScale,wsFactor,wminFactor,wmaxFactor]
 %           PlotFlag = 1-plot/0-no plot.
-%           LogScale = 1-logaritmic/0-linear.
+%           LogScale = 1-logarithmic/0-linear.
 %           wsFactor = sampling freq as a factor of W(2)-W(1);
 %           wminFactor = min freq as a factor of W(1);
 %           wmaxFactor = max freq as a factor of W(N);
 %
-%           Example: PlotOpt=[1,1,0.1,0.5,2], plots in logaritmic scale
+%           Example: PlotOpt=[1,1,0.1,0.5,2], plots in logarithmic scale
 %           the sampling freq to compute the frequency response is 
 %           ws=0.1*(W(2)-W(1)); wmin = 0.5*W(1), and wmax=2*W(N).
 %

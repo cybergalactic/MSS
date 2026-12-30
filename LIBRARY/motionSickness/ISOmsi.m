@@ -14,7 +14,7 @@ function [a_z,w_e] = ISOmsi(t)
 %
 % Refs.  
 %   - A. R. J. M. Lloyd (1989). Seakeeping Behaviour in Rough Water. Ellis
-%     Horwoowd Ltd.
+%     Horwood Ltd.
 %   - E. V. Lewis (Ed.) (1989). Principles of Naval Architecture. Vol III 
 %     Motions in Waves and Controllability, 2nd. ed., SNAME. 
 %   - J.F. O'Hanlon and M. E. McCauley (1974). Motion Sickness Incidence as 

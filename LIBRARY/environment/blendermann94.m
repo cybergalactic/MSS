@@ -1,7 +1,7 @@
 function [tau_w, CX, CY, CK, CN] = blendermann94(...
     gamma_r, V_r, AFw, ALw, sH, sL, Loa, vessel_no)
 % The function [tau_w,CX,CY,CK,CN] = blendermann94(gamma_r,V_r,AFw,ALw,sH,
-% sL,Loa,vessel_no) returns the the wind force/moment vector 
+% sL,Loa,vessel_no) returns the wind force/moment vector 
 % tau_w = [tausX, tauY, tauN] and the optionally wind coefficients CX, CY,
 % CK, and CN for merchant ships using the formulas of Blendermann (1994). 
 %

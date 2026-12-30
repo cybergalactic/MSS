@@ -11,8 +11,8 @@ function plot_tecplot(filename,colorcode,figno)
 %
 % -------------------------------------------------------------------------
 % Inputs:
-%    filename:    Wamit generated Techplot file without extension
-%    colorcode:   'r','g','b','c','m','y','w','k' or coslormaps [0 0 1] etc.
+%    filename:    Wamit generated Tecplot file without extension
+%    colorcode:   'r','g','b','c','m','y','w','k' or colormaps [0 0 1] etc.
 %    figno:       figure number
 %
 % -------------------------------------------------------------------------
@@ -36,7 +36,7 @@ end
 
 
 % -------------------------------------------------------------------------
-% Read Techplot panels
+% Read Tecplot panels
 % -------------------------------------------------------------------------
 fid1 = fopen([filename '.dat']);   % open Wamit file
 

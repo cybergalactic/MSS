@@ -43,8 +43,8 @@ U = 4;                  % ship cruise speed (m/s)
 d_r = K * deg2rad(1);   % d_r = K delta_0 (1 degree unknown rudder bias)
 
 % reference model
-wn = 0.1;               % reference model nataural frequnecy
-xd = [0 0 0]';          % inital reference model states (3rd order)
+wn = 0.1;               % reference model natural frequency
+xd = [0 0 0]';          % initial reference model states (3rd order)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% MAIN LOOP
@@ -86,7 +86,7 @@ for i=1:N+1
     w = -alpha * sqrt(abs(sigma)) * s + v;
     delta_c = (T/K) * w;
     
-    % Norrbin model for the Zefakkel
+    % Norrbin model for the Zeefakkel
     [psi_dot,r_dot,delta_dot] = zeefakkel(r,U,delta,delta_c,d_r); 
     
     % store simulation data in a table (for testing)

@@ -1,5 +1,5 @@
 function [ph]=rand_phases(nc)
-%Function to generate a uniformely 
+%Function to generate a uniformly 
 %distributed vector of random phases 
 %in the interval [-pi pi].
 %

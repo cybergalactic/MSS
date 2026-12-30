@@ -1,5 +1,5 @@
 function [Ks]=ident_retardation_FD(W,Kw,order,MethOpt,PlotOpt)
-%Script for the indentification of a parametric
+%Script for the identification of a parametric
 %radiation convolution model. The non parametric
 %data Kw(jw) is used to estimate the parameters of a parametric model
 %K(s) = P(s)/Q(s), and the parameters of P(s) and Q(s) are estimated
@@ -10,24 +10,24 @@ function [Ks]=ident_retardation_FD(W,Kw,order,MethOpt,PlotOpt)
 % Use: [Ks]=ident_retardation_FD(W,Kw,order,MethOpt,PlotOpt)
 %
 % Output:
-% Ks - the indetified transfer function object 
+% Ks - the identified transfer function object 
 %
 % Inputs:
-% W,Kw - are the vectors of frequencuies and the complex 
+% W,Kw - are the vectors of frequencies and the complex 
 %        frequency response Kw(jw) = (B(w)-Binf)+jw*[A(w)-Ainf].
 % order -order of the parametric model to identify.
 % MethOpt - [method,iter] method options for LS freq dom regression: 
-%           1-quasilinar, 2-iterative quasilinear
+%           1-quasilinear, 2-iterative quasilinear
 %           3 - nonlinear iterative. (see fit_siso_fresp.m)
-% PlotOpt - Ploting options for the indetified model freq response
+% PlotOpt - Plotting options for the identified model freq response
 %           PlotOpt= [PlotFlag,LogScale,wsFactor,wminFactor,wmaxFactor]
 %           PlotFlag = 1-plot/0-no plot.
-%           LogScale = 1-logaritmic/0-linear.
+%           LogScale = 1-logarithmic/0-linear.
 %           wsFactor = sampling freq as a factor of W(2)-W(1);
 %           wminFactor = min freq as a factor of W(1);
 %           wmaxFactor = max freq as a factor of W(N);
 %
-%           Example: PlotOpt=[1,1,0.1,0.5,2], plots in logaritmic scale
+%           Example: PlotOpt=[1,1,0.1,0.5,2], plots in logarithmic scale
 %           the sampling freq to compute the frequency response is 
 %           ws=0.1*(W(2)-W(1)); wmin = 0.5*W(1), and wmax=2*W(N).
 %

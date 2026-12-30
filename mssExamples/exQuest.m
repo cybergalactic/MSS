@@ -8,7 +8,7 @@
 % quest.m.   
 %
 % References: 
-%   Schuster, M. D., Oh, S. D., 1981, Three-axis attitude determination 
+%   Shuster, M. D., Oh, S. D., 1981, Three-axis attitude determination 
 %   from vector observations, Journal of Guidance, Dynamics and Control 
 %   JGC-4(1):70-77.
 %

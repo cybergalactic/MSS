@@ -16,7 +16,7 @@ function [Num,Den,Fresp_hat,stable]=fit_siso_fresp(Omega,Fresp,Weight,ord_num,or
 % inputs:
 % Omega -  vector of freqs rad/sec
 % Fresp -  complex freq response of the system to approximate
-% Weight-  vector of wightings for LS
+% Weight-  vector of weightings for LS
 % ord_num- order of numerator
 % ord_den- order of denominator
 % iter   - number of iterations

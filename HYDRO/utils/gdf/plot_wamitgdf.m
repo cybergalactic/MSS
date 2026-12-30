@@ -17,7 +17,7 @@ function gdf_data = plot_wamitgdf(filename,colorcode,figno,waterline,half)
 %
 % >> plot_wamitgdf(filename,colorcode,figno,waterline,half);
 %
-% >> plot_wamitgdf(filename);  plot filname.gdf in Figure 1 with default color
+% >> plot_wamitgdf(filename);  plot filename.gdf in Figure 1 with default color
 % >> gdf_data = plot_wamitgdf(filename);  returns data in table gdf_data
 %
 % Use the following command to check/debug the free surface points needed to
@@ -44,7 +44,7 @@ function gdf_data = plot_wamitgdf(filename,colorcode,figno,waterline,half)
 % Revisions: 2005-10-20 (TIF): handles both WAMIT GDF-data formats, e.g.:
 %                              1 point on each line
 %                              4 points on each line
-%            2008-01-12 (TIF): imrpoved handling of text strings
+%            2008-01-12 (TIF): improved handling of text strings
 % _________________________________________________________________________
 %
 % MSS HYDRO is a Matlab toolbox for guidance, navigation and control.

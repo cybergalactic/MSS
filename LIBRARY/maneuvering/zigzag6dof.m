@@ -3,7 +3,7 @@ function zigzag6dof(vehicle,x,ui,t_final,t_rudderexecute,h,maneuver)
 % zigzag maneuver for 6-DOF models, see exZigZag.m
 %
 % Inputs:
-% 'vehicle':       vehicle model. Compatible with the Remmus 100 AUV located
+% 'vehicle':       vehicle model. Compatible with the Remus 100 AUV located
 %                  under MSS/VESSELS/
 % x:               initial state vector for vehicle model
 % ui:              [delta,:] where delta=0 and the other values are nonzero if any

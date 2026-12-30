@@ -248,7 +248,7 @@ while th<1
     
     i = i+1;
     
-    % cubic polynominal between waypoints 0 and 1
+    % cubic polynomial between waypoints 0 and 1
     xth = polyval([0 3*Acoeff(1,1) 2*Acoeff(1,2) Acoeff(1,3)],th);
     yth = polyval([0 3*Bcoeff(1,1) 2*Bcoeff(1,2) Bcoeff(1,3)],th);
     
@@ -262,7 +262,7 @@ end
 
 
 
-%% Plotiing
+%% Plotting
 t = simdata(:,1);
 U = simdata(:,2);
 th = simdata(:,3);

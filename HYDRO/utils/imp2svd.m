@@ -1,5 +1,5 @@
 function [SVD]=imp2svd(Y)
-% Y - is verctor containg the samples of the impulse
+% Y - is vector containing the samples of the impulse
 %       response of a SISO system.
 %
 % Author: Tristan Perez 
