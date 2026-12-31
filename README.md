@@ -2,6 +2,14 @@
 
 The Marine Systems Simulator (MSS) is a MATLAB library (www.mathworks.com) for designing and testing marine control systems. The m-files are compatible with the free software GNU Octave (www.octave.org). MSS includes models for ships, underwater vehicles, uncrewed surface vehicles, and floating structures. The library also contains guidance, navigation, and control (GNC) functions for time-domain simulation.
 
+### Related software
+
+| Repository | Purpose |
+| --- | --- |
+| [**MSS**](https://github.com/cybergalactic/MSS) | Marine Systems Simulator for MATLAB and GNU Octave |
+| [**MSSpy**](https://github.com/Gjacquenot/MSSpy) | Python port of MSS by G. Jacquenot (2027) |
+| [**MSS-Capytaine**](https://github.com/cybergalactic/MSS-Capytaine) | Open-source Python add-on for computing hydrodynamic data for MSS |
+
 See [Getting Started with MSS](DOCS/GETTING-STARTED.md) to install the toolbox, run a first simulation, and choose a craft model.
 
 Follow [How to Build Your Own Marine Craft Simulator](DOCS/BUILD-YOUR-OWN-SIMULATOR.md) from generating hydrodynamic data to building a craft-specific model and simulation.
