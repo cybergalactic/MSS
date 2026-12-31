@@ -1,133 +1,151 @@
-% GDF_WATERLINE script for generation of a new Wamit low-order GDF file
-% where points above the waterline are removed.
+function gdf_new = gdf_waterline(filename,draft,plotFlag)
+% GDF_WATERLINE Clip low-order WAMIT panels at a specified draft (m).
+%   gdf_waterline uses the MSS tanker at 7 m draft and writes tankernew.gdf
+%   in the current folder. An existing local tanker.gdf takes precedence.
+%   panels = gdf_waterline('ship.gdf',5,false) writes shipnew.gdf without
+%   plotting. Each output row contains four consecutive (x,y,z) vertices.
+%   The baseline is the lowest vertex. Input panels must be convex and
+%   ordered counterclockwise as viewed from the fluid.
 %
 % Author: Thor I. Fossen
-% _________________________________________________________________________
-%
-% MSS HYDRO is a Matlab toolbox for guidance, navigation and control.
-% The toolbox is part of the Marine Systems Simulator (MSS).
+% 2026-12-31: Read and clip panels without external geometry functions.
 
-filename = 'tanker'  % *.gdf
-draft  = 7;          % desired  draft w.r.t. base line, remove panels above this
-
-%--------------------------------------------------------------------------
-% plot original GDF data in Figures 1
-%--------------------------------------------------------------------------
-%gdf_data = plot_wamitgdf(filename,'b',1);
-[Npanels,dummy] = size(gdf_data);
-
-% shift z-axis to new draft (GDF file should have z=0 in waterline)
-z_base = min(gdf_data(:,3));   % baseline z-coordinate in GDF file
-
-for i = 1:Npanels
-    gdf_data(i,3)  = gdf_data(i,3)  - z_base - draft;
-    gdf_data(i,6)  = gdf_data(i,6)  - z_base - draft;
-    gdf_data(i,9)  = gdf_data(i,9)  - z_base - draft;    
-    gdf_data(i,12) = gdf_data(i,12) - z_base - draft;   
+if nargin < 1
+    filename = 'tanker';
 end
-%--------------------------------------------------------------------------
-%header
-%ULEN GRAV
-%ISX ISY
-%NPAN
-%X1(1) Y1(1) Z1(1) X2(1) Y2(1) Z2(1) X3(1) Y3(1) Z3(1) X4(1) Y4(1) Z4(1)
-%X1(2) Y1(2) Z1(2) X2(2) Y2(2) Z2(2) X3(2) Y3(2) Z3(2) X4(2) Y4(2) Z4(2)
-%.
-%. . . . . . . . . . . . . . . . . . . . . . . X4(NPAN) Y4(NPAN) Z4(NPAN)
-%
-% The vertices must be numbered in the counter-clockwise direction when the
-% panel is viewed from the fluid domain.
-%--------------------------------------------------------------------------
-
-% check to see if numbering av vertices is OK - NOT IMPLEMENTED
-disp('Warning: GDF data must be numbered counter-clockwise, this is not tested')
-
-%--------------------------------------------------------------------------
-% project panels above the waterline on the waterline
-%--------------------------------------------------------------------------
-gdf_new = [];
-k = 1;
-
-% waterline plane, z positive upwards
-WL = createPlane([0 0 0],[0 0 1]);
-
-for i = 1:Npanels
-
-    p{1} = gdf_data(i,1:3);
-    p{2} = gdf_data(i,4:6); 
-    p{3} = gdf_data(i,7:9); 
-    p{4} = gdf_data(i,10:12);
-    
-    % criterion for waterline test
-    criterion = ([p{1}(3),p{2}(3),p{3}(3),p{4}(3)] < 0);
-    
-    % all vertices under the waterline
-    if sum(criterion) == 4 
-      
-        gdf_new(k,:) = [p{1} p{2} p{3} p{4}];
-        k = k+1;     
-
-    % 1, 2 and 3 points under waterline    
-    elseif sum(criterion) == 1 | sum(criterion) == 2 | sum(criterion) == 3
-        if sum(cross(p{1},p{2})) == 0           % 3 vertices / triangles
-            POLY1 = [p{1}; p{3}; p{4}];
-        elseif sum(cross(p{1},p{3})) == 0
-            POLY1 = [p{1}; p{2}; p{4}];
-        elseif sum(cross(p{1},p{4})) == 0
-            POLY1 = [p{1}; p{2}; p{3}];
-        elseif sum(cross(p{2},p{3})) == 0
-            POLY1 = [p{1}; p{2}; p{4}]; 
-        elseif sum(cross(p{2},p{4})) == 0
-            POLY1 = [p{1}; p{2}; p{3}];
-        elseif sum(cross(p{3},p{4})) == 0
-            POLY1 = [p{1}; p{2}; p{4}];            
-        else 
-            POLY1 = [p{1}; p{2}; p{3}; p{4}];    % 4 vertices
-        end
-        
-        POLY2 = clipConvexPolygon3dPlane(POLY1, WL);
-        [mx,my] = size(POLY1);
-
-        % add 4th point for triangles, THIS IS NOT ROBUST
-        if mx == 3  
-            POLY2(4,:) = POLY2(3,:);
-        end
-        
-        gdf_new(k,:) = [POLY2(1,:) POLY2(2,:) POLY2(3,:) POLY2(4,:)];
-        k = k+1;    
-        
+if nargin < 2
+    draft = 7;
+end
+if nargin < 3
+    plotFlag = true;
+    if exist('OCTAVE_VERSION','builtin')
+        plotFlag = ~isempty(available_graphics_toolkits());
     end
-           
+end
+validateattributes(draft,{'numeric'},{'real','scalar','finite','positive'})
+[folder,name,ext] = fileparts(char(filename));
+if isempty(ext)
+    ext = '.gdf';
+end
+source = fullfile(folder,[name ext]);
+if isempty(folder) && strcmp(name,'tanker') && ~isfile(source)
+    hydro = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    source = fullfile(hydro,'vessels_wamit','tanker_wamitData','tanker.gdf');
+end
+target = fullfile(folder,[name 'new.gdf']);
+[data,units,symmetry] = readPanels(source);
+
+% Shift all four vertex elevations so the new waterline is z = 0.
+z = data(:,3:3:12);
+z = z - (min(z(:)) + draft);
+shifted = data;
+shifted(:,3:3:12) = z;
+gdf_new = zeros(2*size(data,1),12);
+count = 0;
+for i = 1:size(data,1)
+    if all(z(i,:) >= 0)
+        continue
+    elseif all(z(i,:) <= 0)
+        count = count + 1;
+        gdf_new(count,:) = shifted(i,:);
+    else
+        vertices = reshape(shifted(i,:),3,4).';
+        panels = clipPanel(vertices);
+        rows = size(panels,1);
+        gdf_new(count+(1:rows),:) = panels;
+        count = count + rows;
+    end
+end
+gdf_new = gdf_new(1:count,:);
+
+fid = fopen(target,'w');
+if fid < 0
+    error('Cannot write %s.',target)
+end
+cleanup = onCleanup(@() fclose(fid));
+fprintf(fid,'Modified GDF file with draft: %g m\n%s\n%s\n%d\n', ...
+    draft,units,symmetry,count);
+fprintf(fid,[repmat(' %.17g',1,12) '\n'],gdf_new.');
+clear cleanup
+fprintf('Wrote %d panels to %s\n',count,target)
+
+if plotFlag
+    flags = sscanf(symmetry,'%d',2);
+    plotPanels(data,flags,1,'b',[name ext])
+    plotPanels(gdf_new,flags,2,'g',[name 'new.gdf'])
+end
 end
 
-[Npanels_new, dummy] = size(gdf_new);
-
-%-------------------------------------------------------------------------
-% save modified data as 'filename'new.gdf
-%-------------------------------------------------------------------------
-fid1 = fopen([filename '.gdf']);            % open Wamit file
-fid2 = fopen([filename 'new.gdf'],'w');
-
-txt1 = fgetl(fid1);
-txt2 = fgetl(fid1);
-txt3 = fgetl(fid1);
-txt4 = fgetl(fid1);
-
-fprintf(fid2,'%s\n',['Modified GDF file with draft: ' num2str(draft) ' m' ]);
-fprintf(fid2,'%s\n',txt2);                  % old data
-fprintf(fid2,'%s\n',txt3);                  % old data
-fprintf(fid2,'%s\n',num2str(Npanels_new));  % new panel number
-
-for i=1:Npanels_new
-    fprintf(fid2,' %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f %6.3f\n',gdf_new(i,:));
+function [data,units,symmetry] = readPanels(source)
+fid = fopen(source,'r');
+if fid < 0
+    error('Cannot open %s.',source)
+end
+cleanup = onCleanup(@() fclose(fid));
+fgetl(fid);
+units = fgetl(fid);
+symmetry = fgetl(fid);
+header = sscanf(fgetl(fid),'%f',2);
+if isempty(header) || header(1) <= 0 || header(1) ~= fix(header(1)) || ...
+        (numel(header) > 1 && header(2) ~= 0)
+    error('Expected a low-order WAMIT panel file in %s.',source)
+end
+% Whitespace separates coordinates in both one- and four-vertex records.
+values = fscanf(fid,'%f');
+if numel(values) ~= 12*header(1) || any(~isfinite(values))
+    error('Expected four vertices per panel in %s.',source)
+end
+data = reshape(values,12,[]).';
 end
 
-fclose(fid1);
-fclose(fid2);
+function panels = clipPanel(v)
+% Walk the perimeter in its original order. Insert an intersection only
+% for strict crossings so vertices on the waterline appear once.
+v = unique(v,'rows','stable');
+p = zeros(0,3);
+a = v(end,:);
+for j = 1:size(v,1)
+    b = v(j,:);
+    if a(3)*b(3) < 0
+        xy = (a(3)*b(1:2) - b(3)*a(1:2)) / (a(3)-b(3));
+        p(end+1,:) = [xy 0];
+    end
+    if b(3) <= 0
+        p(end+1,:) = b;
+    end
+    a = b;
+end
 
-%-------------------------------------------------------------------------
-% plot new data in Figures 2
-%-------------------------------------------------------------------------
-plot_wamitgdf([filename 'new'],'g',2);
+% WAMIT represents a triangle by repeating its last vertex. A quadrilateral
+% with one dry corner gives a pentagon, split along an internal diagonal.
+switch size(p,1)
+    case 3
+        panels = reshape(p([1 2 3 3],:).',1,12);
+    case 4
+        panels = reshape(p.',1,12);
+    case 5
+        panels = [reshape(p(1:4,:).',1,12); ...
+                  reshape(p([1 4 5 5],:).',1,12)];
+    otherwise
+        error('Expected a convex triangular or quadrilateral panel.')
+end
+end
 
-
+function plotPanels(data,flags,number,color,label)
+figure(number)
+clf
+hold on
+for sx = [1 -ones(1,flags(1))]
+    for sy = [1 -ones(1,flags(2))]
+        patch(sx*data(:,1:3:12).',sy*data(:,2:3:12).',data(:,3:3:12).',color)
+    end
+end
+hold off
+axis equal
+grid on
+xlabel('X-axis (m)')
+ylabel('Y-axis (m)')
+zlabel('Z-axis (m)')
+title(label,'Interpreter','none')
+view(45,16)
+end
