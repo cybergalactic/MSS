@@ -32,6 +32,11 @@ Both demonstrations load the shared [WAMIT FPSO dataset](../HYDRO/vessels_wamit/
 
 ## Getting Started
 
+`fit_siso_fresp.m` implements Levy, iterative Levy and Gauss-Newton fitting
+using standard MATLAB and GNU Octave operations. The fitting routine requires
+no Signal Processing Toolbox. The identification routines use `tf` and
+`freqresp` from MATLAB's Control System Toolbox or GNU Octave's control package.
+
 Refresh the MSS search path, then run one of the demonstrations from the
 MATLAB Command Window:
 
