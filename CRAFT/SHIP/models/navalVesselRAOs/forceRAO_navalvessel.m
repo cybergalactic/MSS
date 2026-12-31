@@ -1,26 +1,7 @@
-
-% Processed VERES data from file  input.re8
+% Processed VERES data from file input.re8
 %
-% MSS GNC is a Matlab toolbox for guidance, navigation and control.
-% The toolbox is part of the Marine Systems Simulator (MSS).
-%
-% Copyright (C) 2004 Thor I. Fossen and Tristan Perez
-% 
-% This program is free software: you can redistribute it and/or modify
-% it under the terms of the GNU General Public License as published by
-% the Free Software Foundation, either version 3 of the License, or
-% (at your option) any later version.
-% 
-% This program is distributed in the hope that it will be useful, but
-% WITHOUT ANY WARRANTY; without even the implied warranty of
-% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the 
-% GNU General Public License for more details.
-% 
-% You should have received a copy of the GNU General Public License
-% along with this program.  If not, see <http://www.gnu.org/licenses/>.
-% 
-% E-mail: contact@marinecontrol.org
-% URL:    <http://www.marinecontrol.org>
+% Copyright (c) 2004 Thor I. Fossen and Tristan Perez
+% Licensed under the MIT License. See LICENSE in the MSS root directory.
 
 % Vector of Frequencies in the RAO [rad/s]
 RAO.Freq = [ 0.250 0.412 0.465 0.507 0.546 0.574 0.593 0.628 0.644 0.661 0.668 0.676 0.698 0.722 0.736 0.774 0.816 0.832 0.855 0.879 0.911 0.917 0.931 0.935 0.945 0.959 0.979 1.060 1.140 1.222 1.343 1.422 1.571 1.745 1.790 1.951 2.094 2.116 2.353 2.618];
