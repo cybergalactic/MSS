@@ -64,6 +64,7 @@ For the original MSS development and historical background, use:
   You can update an existing path automatically and remove dead links using the command 'mssPath'.
 - [How to install MSS for GNU Octave](How%20to%20install%20MSS%20for%20GNU%20Octave.md)  
   To update an existing path and remove dead links, the old path in the startup file (https://docs.octave.org/latest/Startup-Files.html) must be deleted before a new path with subfolders is saved under GNU Octave.
+- [How to install MSS for Python](How%20to%20install%20MSS%20for%20Python.md)
 
 ### Get Started
 
